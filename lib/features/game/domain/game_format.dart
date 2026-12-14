@@ -1,0 +1,15 @@
+enum GameFormat {
+  commander,
+  standard,
+  pioneer,
+  modern,
+  legacy,
+  vintage,
+  pauper,
+  brawl,
+  twoHeadedGiant,
+  draft,
+  sealed,
+  casual,
+  custom,
+}
