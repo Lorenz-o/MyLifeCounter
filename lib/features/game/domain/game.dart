@@ -181,6 +181,68 @@ class Game {
     return _copyWith(status: GameStatus.inProgress, startedAt: startedAt);
   }
 
+  Game adjustPlayerLife(String playerId, int amount) {
+    final player = _requireActivePlayer(playerId);
+
+    return _updatePlayer(player.copyWith(life: player.life + amount));
+  }
+
+  Game addPoisonCounters(String playerId, int amount) {
+    final player = _requireActivePlayer(playerId);
+
+    if (amount < 0) {
+      throw ArgumentError.value(amount, 'amount');
+    }
+
+    return _updatePlayer(player.addPoisonCounters(amount));
+  }
+
+  Game addCommanderDamage({
+    required String playerId,
+    required String commanderId,
+    required int amount,
+  }) {
+    final player = _requireActivePlayer(playerId);
+
+    if (amount < 0) {
+      throw ArgumentError.value(amount, 'amount');
+    }
+
+    return _updatePlayer(
+      player.addCommanderDamage(commanderId: commanderId, amount: amount),
+    );
+  }
+
+  GamePlayer _requireActivePlayer(String playerId) {
+    _requireStatus(GameStatus.inProgress);
+
+    final index = players.indexWhere((player) => player.id == playerId);
+
+    if (index == -1) {
+      throw ArgumentError('Player not found');
+    }
+
+    final player = players[index];
+
+    if (player.isWithdrawn) {
+      throw StateError('Withdrawn player cannot be modified');
+    }
+
+    if (player.isEliminated) {
+      throw StateError('Eliminated player cannot be modified');
+    }
+
+    return player;
+  }
+
+  Game _updatePlayer(GamePlayer updatedPlayer) {
+    final updatedPlayers = players.map((player) {
+      return player.id == updatedPlayer.id ? updatedPlayer : player;
+    }).toList();
+
+    return _copyWith(players: updatedPlayers);
+  }
+
   Game withdrawPlayer(String playerId, {required DateTime withdrawnAt}) {
     _requireStatus(GameStatus.inProgress);
 

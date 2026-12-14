@@ -217,6 +217,16 @@ void main() {
       expect(newPlayer.life, 40);
     });
 
+    test('creates players with multiple commanders', () {
+      final newPlayer = game.createPlayer(
+        id: 'gp-new',
+        displayName: 'New Player',
+        commanderIds: ['commander-1', 'commander-2'],
+      );
+
+      expect(newPlayer.commanderIds, ['commander-1', 'commander-2']);
+    });
+
     test('normalizes added player life to game configuration', () {
       final player = GamePlayer(
         id: 'gp-3',
@@ -316,14 +326,100 @@ void main() {
       );
     });
 
-    test('creates players with multiple commanders', () {
-      final newPlayer = game.createPlayer(
-        id: 'gp-new',
-        displayName: 'New Player',
-        commanderIds: ['commander-1', 'commander-2'],
-      );
+    group('Player elimination', () {
+      late Game startedGame;
 
-      expect(newPlayer.commanderIds, ['commander-1', 'commander-2']);
+      setUp(() {
+        startedGame = game.start(startedAt: startedAt);
+      });
+
+      test('eliminates a player when life reaches zero', () {
+        final updated = startedGame.adjustPlayerLife('gp-1', -40);
+
+        expect(updated.players.first.life, 0);
+        expect(updated.players.first.isEliminated, isTrue);
+        expect(
+          updated.players.first.resolvedEliminationReason,
+          EliminationReason.life,
+        );
+        expect(updated.players.length, 2);
+        expect(startedGame.players.first.life, 40);
+      });
+
+      test('eliminates a player at 10 poison counters', () {
+        final updated = startedGame.addPoisonCounters('gp-1', 10);
+
+        expect(updated.players.first.poisonCounters, 10);
+        expect(updated.players.first.isEliminated, isTrue);
+        expect(
+          updated.players.first.resolvedEliminationReason,
+          EliminationReason.poison,
+        );
+      });
+
+      test('eliminates a player at 21 damage from one commander', () {
+        final updated = startedGame.addCommanderDamage(
+          playerId: 'gp-1',
+          commanderId: 'commander-1',
+          amount: 21,
+        );
+
+        expect(updated.players.first.isEliminated, isTrue);
+        expect(
+          updated.players.first.resolvedEliminationReason,
+          EliminationReason.commanderDamage,
+        );
+      });
+
+      test('does not combine damage from different commanders', () {
+        final updated = startedGame
+            .addCommanderDamage(
+              playerId: 'gp-1',
+              commanderId: 'commander-1',
+              amount: 15,
+            )
+            .addCommanderDamage(
+              playerId: 'gp-1',
+              commanderId: 'commander-2',
+              amount: 15,
+            );
+
+        expect(updated.players.first.isEliminated, isFalse);
+      });
+
+      test('keeps eliminated player in the game', () {
+        final updated = startedGame.adjustPlayerLife('gp-1', -40);
+
+        expect(updated.players.length, 2);
+        expect(updated.players.first.id, 'gp-1');
+        expect(updated.players.first.isEliminated, isTrue);
+      });
+
+      test('prevents modifying an eliminated player', () {
+        final eliminated = startedGame.adjustPlayerLife('gp-1', -40);
+
+        expect(() => eliminated.adjustPlayerLife('gp-1', 5), throwsStateError);
+      });
+
+      test('prevents modifying a withdrawn player', () {
+        final withdrawn = startedGame.withdrawPlayer(
+          'gp-1',
+          withdrawnAt: finishedAt,
+        );
+
+        expect(() => withdrawn.adjustPlayerLife('gp-1', -5), throwsStateError);
+      });
+
+      test('rejects actions for unknown players', () {
+        expect(
+          () => startedGame.adjustPlayerLife('unknown', -1),
+          throwsArgumentError,
+        );
+      });
+
+      test('does not allow counter changes before starting', () {
+        expect(() => game.addPoisonCounters('gp-1', 1), throwsStateError);
+      });
     });
   });
 }
