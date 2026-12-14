@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:my_life_counter/features/game/domain/game.dart';
+import 'package:my_life_counter/features/game/domain/game_configuration.dart';
 import 'package:my_life_counter/features/game/domain/game_format.dart';
 import 'package:my_life_counter/features/game/domain/game_player.dart';
 import 'package:my_life_counter/features/game/domain/game_status.dart';
@@ -13,23 +14,27 @@ void main() {
     late Game game;
     late GamePlayer player1;
     late GamePlayer player2;
+    late GameConfiguration configuration;
 
     setUp(() {
+      configuration = GameConfiguration.defaultsFor(GameFormat.commander);
+
       player1 = GamePlayer(
         id: 'gp-1',
         displayName: 'Player 1',
-        startingLife: 40,
+        startingLife: configuration.startingLife,
       );
 
       player2 = GamePlayer(
         id: 'gp-2',
         displayName: 'Player 2',
-        startingLife: 40,
+        startingLife: configuration.startingLife,
       );
 
       game = Game(
         id: 'game-1',
         format: GameFormat.commander,
+        configuration: configuration,
         players: [player1, player2],
         createdAt: createdAt,
       );
@@ -77,6 +82,7 @@ void main() {
       final singlePlayerGame = Game(
         id: 'game-2',
         format: GameFormat.commander,
+        configuration: configuration,
         players: [player1],
         createdAt: createdAt,
       );
@@ -186,6 +192,138 @@ void main() {
         ),
         throwsArgumentError,
       );
+    });
+
+    test('creates a game with default format configuration', () {
+      final newGame = Game.create(
+        id: 'game-new',
+        format: GameFormat.commander,
+        createdAt: createdAt,
+      );
+
+      expect(newGame.configuration.startingLife, 40);
+      expect(newGame.configuration.commanderEnabled, isTrue);
+      expect(newGame.players, isEmpty);
+      expect(newGame.status, GameStatus.preparing);
+    });
+
+    test('creates players using configured starting life', () {
+      final newPlayer = game.createPlayer(
+        id: 'gp-new',
+        displayName: 'New Player',
+      );
+
+      expect(newPlayer.startingLife, 40);
+      expect(newPlayer.life, 40);
+    });
+
+    test('normalizes added player life to game configuration', () {
+      final player = GamePlayer(
+        id: 'gp-3',
+        displayName: 'Player 3',
+        startingLife: 20,
+        life: 10,
+      );
+
+      final updated = game.addPlayer(player);
+
+      expect(updated.players.last.startingLife, 40);
+      expect(updated.players.last.life, 40);
+    });
+
+    test('rejects adding players beyond configured maximum', () {
+      var updated = game;
+
+      for (var i = 3; i <= 6; i++) {
+        updated = updated.addPlayer(
+          GamePlayer(id: 'gp-$i', displayName: 'Player $i', startingLife: 40),
+        );
+      }
+
+      expect(updated.players.length, 6);
+
+      expect(
+        () => updated.addPlayer(
+          GamePlayer(id: 'gp-7', displayName: 'Player 7', startingLife: 40),
+        ),
+        throwsStateError,
+      );
+    });
+
+    test('updates configuration during preparation', () {
+      final newConfiguration = configuration.copyWith(
+        startingLife: 30,
+        maxPlayers: 4,
+      );
+
+      final updated = game.updateConfiguration(newConfiguration);
+
+      expect(updated.configuration.startingLife, 30);
+      expect(updated.players.first.life, 30);
+      expect(updated.players.first.startingLife, 30);
+      expect(game.players.first.life, 40);
+    });
+
+    test('rejects configuration exceeding current player count', () {
+      final updated = game
+          .addPlayer(
+            GamePlayer(id: 'gp-3', displayName: 'Player 3', startingLife: 40),
+          )
+          .addPlayer(
+            GamePlayer(id: 'gp-4', displayName: 'Player 4', startingLife: 40),
+          );
+
+      final configurationForTwo = configuration.copyWith(maxPlayers: 2);
+
+      expect(
+        () => updated.updateConfiguration(configurationForTwo),
+        throwsArgumentError,
+      );
+    });
+
+    test('rejects starting with unsupported player count', () {
+      final restrictiveConfiguration = GameConfiguration(
+        startingLife: 20,
+        minPlayers: 3,
+        maxPlayers: 4,
+      );
+
+      final restrictedGame = Game(
+        id: 'restricted-game',
+        format: GameFormat.standard,
+        configuration: restrictiveConfiguration,
+        players: [
+          GamePlayer(id: 'gp-1', displayName: 'Player 1', startingLife: 20),
+          GamePlayer(id: 'gp-2', displayName: 'Player 2', startingLife: 20),
+        ],
+        createdAt: createdAt,
+      );
+
+      expect(
+        () => restrictedGame.start(startedAt: startedAt),
+        throwsStateError,
+      );
+    });
+
+    test('cannot update configuration after starting', () {
+      final started = game.start(startedAt: startedAt);
+
+      expect(
+        () => started.updateConfiguration(
+          configuration.copyWith(startingLife: 30),
+        ),
+        throwsStateError,
+      );
+    });
+
+    test('creates players with multiple commanders', () {
+      final newPlayer = game.createPlayer(
+        id: 'gp-new',
+        displayName: 'New Player',
+        commanderIds: ['commander-1', 'commander-2'],
+      );
+
+      expect(newPlayer.commanderIds, ['commander-1', 'commander-2']);
     });
   });
 }

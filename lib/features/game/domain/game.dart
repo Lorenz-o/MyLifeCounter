@@ -1,3 +1,4 @@
+import 'package:my_life_counter/features/game/domain/game_configuration.dart';
 import 'package:my_life_counter/features/game/domain/game_format.dart';
 import 'package:my_life_counter/features/game/domain/game_player.dart';
 import 'package:my_life_counter/features/game/domain/game_status.dart';
@@ -5,19 +6,18 @@ import 'package:my_life_counter/features/game/domain/game_status.dart';
 class Game {
   final String id;
   final GameFormat format;
+  final GameConfiguration configuration;
   final List<GamePlayer> players;
   final DateTime createdAt;
   final DateTime? startedAt;
   final DateTime? finishedAt;
   final GameStatus status;
-
-  // Chiave: ID del partecipante. Valore: posizione finale.
-  // Più partecipanti possono condividere la stessa posizione.
   final Map<String, int> placements;
 
   Game({
     required this.id,
     required this.format,
+    required this.configuration,
     required List<GamePlayer> players,
     required this.createdAt,
     this.startedAt,
@@ -32,6 +32,16 @@ class Game {
 
     if (players.map((p) => p.id).toSet().length != players.length) {
       throw ArgumentError('Player IDs must be unique');
+    }
+
+    if (players.length > configuration.maxPlayers) {
+      throw ArgumentError('Too many players for this configuration');
+    }
+
+    if (players.any(
+      (player) => player.startingLife != configuration.startingLife,
+    )) {
+      throw ArgumentError('Player starting life must match game configuration');
     }
 
     if (this.placements.values.any((position) => position < 1)) {
@@ -68,6 +78,20 @@ class Game {
     }
   }
 
+  factory Game.create({
+    required String id,
+    required GameFormat format,
+    required DateTime createdAt,
+  }) {
+    return Game(
+      id: id,
+      format: format,
+      configuration: GameConfiguration.defaultsFor(format),
+      players: const [],
+      createdAt: createdAt,
+    );
+  }
+
   Set<String> get winnerIds => Set.unmodifiable(
     placements.entries
         .where((entry) => entry.value == 1)
@@ -78,14 +102,59 @@ class Game {
   bool get isInProgress => status == GameStatus.inProgress;
   bool get isCompleted => status == GameStatus.completed;
 
+  Game updateConfiguration(GameConfiguration newConfiguration) {
+    _requireStatus(GameStatus.preparing);
+
+    if (players.length > newConfiguration.maxPlayers) {
+      throw ArgumentError('Current player count exceeds the new maximum');
+    }
+
+    final updatedPlayers = players.map((player) {
+      return player.copyWith(
+        startingLife: newConfiguration.startingLife,
+        life: newConfiguration.startingLife,
+      );
+    }).toList();
+
+    return _copyWith(configuration: newConfiguration, players: updatedPlayers);
+  }
+
+  GamePlayer createPlayer({
+    required String id,
+    required String displayName,
+    String? playerId,
+    List<String> commanderIds = const [],
+    String? teamId,
+  }) {
+    _requireStatus(GameStatus.preparing);
+
+    return GamePlayer(
+      id: id,
+      playerId: playerId,
+      displayName: displayName,
+      startingLife: configuration.startingLife,
+      commanderIds: commanderIds,
+      teamId: teamId,
+    );
+  }
+
   Game addPlayer(GamePlayer player) {
     _requireStatus(GameStatus.preparing);
+
+    if (players.length >= configuration.maxPlayers) {
+      throw StateError('Maximum player count reached');
+    }
 
     if (players.any((p) => p.id == player.id)) {
       throw ArgumentError('Player already exists in this game');
     }
 
-    return _copyWith(players: [...players, player]);
+    final configuredPlayer = player.copyWith(
+      startingLife: configuration.startingLife,
+      life: configuration.startingLife,
+    );
+
+    return _copyWith(players: [...players, configuredPlayer]);
   }
 
   Game removePlayer(String playerId) {
@@ -101,8 +170,12 @@ class Game {
   Game start({required DateTime startedAt}) {
     _requireStatus(GameStatus.preparing);
 
-    if (players.length < 2) {
-      throw StateError('At least two players are required');
+    if (!configuration.supportsPlayerCount(players.length)) {
+      throw StateError('Player count is not supported by this configuration');
+    }
+
+    if (startedAt.isBefore(createdAt)) {
+      throw ArgumentError('Start date cannot precede creation date');
     }
 
     return _copyWith(status: GameStatus.inProgress, startedAt: startedAt);
@@ -141,8 +214,8 @@ class Game {
       throw ArgumentError('Every player must have a final placement');
     }
 
-    if (!placements.values.any((position) => position == 1)) {
-      throw ArgumentError('At least one winner is required');
+    if (placements.values.any((position) => position < 1)) {
+      throw ArgumentError('Placements must be positive');
     }
 
     if (finishedAt.isBefore(startedAt!)) {
@@ -159,11 +232,19 @@ class Game {
   Game cancel({required DateTime cancelledAt}) {
     _requireStatus(GameStatus.preparing);
 
+    if (cancelledAt.isBefore(createdAt)) {
+      throw ArgumentError('Cancellation date cannot precede creation date');
+    }
+
     return _copyWith(status: GameStatus.cancelled, finishedAt: cancelledAt);
   }
 
   Game abandon({required DateTime abandonedAt}) {
     _requireStatus(GameStatus.inProgress);
+
+    if (abandonedAt.isBefore(startedAt!)) {
+      throw ArgumentError('Abandonment date cannot precede start date');
+    }
 
     return _copyWith(status: GameStatus.abandoned, finishedAt: abandonedAt);
   }
@@ -177,6 +258,7 @@ class Game {
   }
 
   Game _copyWith({
+    GameConfiguration? configuration,
     List<GamePlayer>? players,
     DateTime? startedAt,
     DateTime? finishedAt,
@@ -186,6 +268,7 @@ class Game {
     return Game(
       id: id,
       format: format,
+      configuration: configuration ?? this.configuration,
       players: players ?? this.players,
       createdAt: createdAt,
       startedAt: startedAt ?? this.startedAt,
