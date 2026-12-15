@@ -10,16 +10,10 @@ class GameSessionController extends ChangeNotifier {
   Game get game => _game!;
 
   GameSessionController() {
-    startNewGame(
-      format: GameFormat.commander,
-      playerCount: 4,
-    );
+    startNewGame(format: GameFormat.commander, playerCount: 4);
   }
 
-  void startNewGame({
-    required GameFormat format,
-    required int playerCount,
-  }) {
+  void startNewGame({required GameFormat format, required int playerCount}) {
     var next = Game.create(
       id: 'game-${DateTime.now().microsecondsSinceEpoch}',
       format: format,
@@ -93,10 +87,7 @@ class GameSessionController extends ChangeNotifier {
   }
 
   void withdraw(String playerId) {
-    _game = game.withdrawPlayer(
-      playerId,
-      withdrawnAt: DateTime.now(),
-    );
+    _game = game.withdrawPlayer(playerId, withdrawnAt: DateTime.now());
 
     notifyListeners();
   }
