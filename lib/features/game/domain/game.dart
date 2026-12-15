@@ -716,6 +716,7 @@ class Game {
     );
   }
 
+
   Map<String, int> _buildIndividualPlacements(String winnerId) {
     final result = <String, int>{winnerId: 1};
 
@@ -733,10 +734,12 @@ class Game {
     for (final timestamp in timestamps) {
       final events = eventsByTime[timestamp]!;
 
+      // Tutti gli eventi simultanei condividono il piazzamento.
       for (final event in events) {
         result[event.playerId] = position;
       }
 
+      // La posizione successiva salta tutti i posti occupati.
       position += events.length;
     }
 
@@ -757,9 +760,9 @@ class Game {
     for (final event in exitEvents) {
       final teamId =
           event.teamId ??
-          _teamForPlayer(
-            players.firstWhere((player) => player.id == event.playerId),
-          ).id;
+              _teamForPlayer(
+                players.firstWhere((player) => player.id == event.playerId),
+              ).id;
 
       eventsByTime.putIfAbsent(event.occurredAt, () => {}).add(teamId);
     }
@@ -772,6 +775,7 @@ class Game {
     for (final timestamp in timestamps) {
       final exitedTeams = eventsByTime[timestamp]!;
 
+      // Le squadre eliminate nello stesso istante sono a pari merito.
       for (final teamId in exitedTeams) {
         result[teamId] = position;
       }
@@ -787,6 +791,7 @@ class Game {
 
     return result;
   }
+
 
   Game withdrawPlayer(String playerId, {required DateTime withdrawnAt}) {
     _requireStatus(GameStatus.inProgress);
