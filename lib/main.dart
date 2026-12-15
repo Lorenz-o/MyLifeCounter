@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 void main() {
@@ -65,14 +64,11 @@ class _GameScreenState extends State<GameScreen> {
       body: SafeArea(
         child: LayoutBuilder(
           builder: (context, constraints) {
-            final bool landscape =
-                constraints.maxWidth > constraints.maxHeight;
+            final bool landscape = constraints.maxWidth > constraints.maxHeight;
 
             final int columns = landscape
                 ? (playerCount <= 2 ? 2 : 3)
                 : (playerCount <= 2 ? 1 : 2);
-
-            final int rows = (playerCount / columns).ceil();
 
             return Column(
               children: [
@@ -104,7 +100,7 @@ class _GameScreenState extends State<GameScreen> {
                                     isExpanded: true,
                                     items: List.generate(
                                       5,
-                                          (i) => DropdownMenuItem(
+                                      (i) => DropdownMenuItem(
                                         value: i + 2,
                                         child: Text('${i + 2} giocatori'),
                                       ),
@@ -124,10 +120,7 @@ class _GameScreenState extends State<GameScreen> {
                           IconButton(
                             onPressed: () {
                               setState(() {
-                                lives = List.filled(
-                                  playerCount,
-                                  startingLife,
-                                );
+                                lives = List.filled(playerCount, startingLife);
                               });
                             },
                             icon: const Icon(Icons.refresh),
@@ -140,8 +133,7 @@ class _GameScreenState extends State<GameScreen> {
                 Expanded(
                   child: GridView.builder(
                     padding: const EdgeInsets.all(8),
-                    gridDelegate:
-                    SliverGridDelegateWithFixedCrossAxisCount(
+                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                       crossAxisCount: columns,
                       crossAxisSpacing: 8,
                       mainAxisSpacing: 8,
@@ -152,8 +144,7 @@ class _GameScreenState extends State<GameScreen> {
                       return PlayerPanel(
                         playerNumber: index + 1,
                         life: lives[index],
-                        onChange: (amount) =>
-                            changeLife(index, amount),
+                        onChange: (amount) => changeLife(index, amount),
                       );
                     },
                   ),
@@ -185,10 +176,7 @@ class PlayerPanel extends StatelessWidget {
       decoration: BoxDecoration(
         color: const Color(0xFF142235),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: const Color(0xFF31536B),
-          width: 1.5,
-        ),
+        border: Border.all(color: const Color(0xFF31536B), width: 1.5),
       ),
       padding: const EdgeInsets.all(10),
       child: Column(
