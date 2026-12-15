@@ -4,18 +4,28 @@ import 'package:my_life_counter/features/game/domain/game_player.dart';
 import 'package:my_life_counter/features/game/domain/game_status.dart';
 
 import 'game_exit.dart';
+import 'game_team.dart';
 
 class Game {
+  static const int twoHeadedGiantPoisonThreshold = 15;
+
   final String id;
   final GameFormat format;
   final GameConfiguration configuration;
   final List<GamePlayer> players;
+  final List<GameTeam> teams;
   final List<GameExit> exitEvents;
   final DateTime createdAt;
   final DateTime? startedAt;
   final DateTime? finishedAt;
   final GameStatus status;
+
+  /// Piazzamenti individuali.
+  /// In 2HG i componenti della stessa squadra hanno lo stesso piazzamento.
   final Map<String, int> placements;
+
+  /// Piazzamenti delle squadre, indicizzati per team ID.
+  final Map<String, int> teamPlacements;
 
   Game({
     required this.id,
@@ -23,14 +33,18 @@ class Game {
     required this.configuration,
     required List<GamePlayer> players,
     required this.createdAt,
+    List<GameTeam> teams = const [],
     List<GameExit> exitEvents = const [],
     this.startedAt,
     this.finishedAt,
     this.status = GameStatus.preparing,
     Map<String, int> placements = const {},
+    Map<String, int> teamPlacements = const {},
   }) : players = List.unmodifiable(players),
+       teams = List.unmodifiable(teams),
        exitEvents = List.unmodifiable(exitEvents),
-       placements = Map.unmodifiable(placements) {
+       placements = Map.unmodifiable(placements),
+       teamPlacements = Map.unmodifiable(teamPlacements) {
     if (id.trim().isEmpty) {
       throw ArgumentError.value(id, 'id', 'Game ID cannot be empty');
     }
@@ -49,7 +63,8 @@ class Game {
       throw ArgumentError('Player starting life must match game configuration');
     }
 
-    if (this.placements.values.any((position) => position < 1)) {
+    if (this.placements.values.any((position) => position < 1) ||
+        this.teamPlacements.values.any((position) => position < 1)) {
       throw ArgumentError('Placements must be positive');
     }
 
@@ -59,7 +74,48 @@ class Game {
       throw ArgumentError('Placements contain unknown players');
     }
 
-    // Validazione degli eventi di uscita.
+    final teamIds = teams.map((team) => team.id).toSet();
+
+    if (teamIds.length != teams.length) {
+      throw ArgumentError('Team IDs must be unique');
+    }
+
+    if (!teamIds.containsAll(this.teamPlacements.keys)) {
+      throw ArgumentError('Team placements contain unknown teams');
+    }
+
+    final assignedPlayerIds = <String>{};
+
+    for (final team in teams) {
+      if (team.startingLife != configuration.startingLife) {
+        throw ArgumentError('Team starting life must match game configuration');
+      }
+
+      for (final playerId in team.playerIds) {
+        if (!playerIds.contains(playerId)) {
+          throw ArgumentError('Team contains an unknown player');
+        }
+
+        if (!assignedPlayerIds.add(playerId)) {
+          throw ArgumentError('A player cannot belong to multiple teams');
+        }
+
+        final player = players.firstWhere((p) => p.id == playerId);
+
+        if (player.teamId != team.id) {
+          throw ArgumentError(
+            'Player teamId must match the corresponding team',
+          );
+        }
+      }
+    }
+
+    if (!configuration.teamMode && teams.isNotEmpty) {
+      throw ArgumentError(
+        'Teams cannot be assigned when team mode is disabled',
+      );
+    }
+
     final exitedPlayerIds = this.exitEvents
         .map((event) => event.playerId)
         .toSet();
@@ -70,6 +126,12 @@ class Game {
 
     if (!playerIds.containsAll(exitedPlayerIds)) {
       throw ArgumentError('Exit events contain unknown players');
+    }
+
+    for (final event in this.exitEvents) {
+      if (event.teamId != null && !teamIds.contains(event.teamId)) {
+        throw ArgumentError('Exit event contains an unknown team');
+      }
     }
 
     if (startedAt == null && this.exitEvents.isNotEmpty) {
@@ -96,12 +158,22 @@ class Game {
       throw ArgumentError('Invalid in-progress dates');
     }
 
-    if (status == GameStatus.completed &&
-        (startedAt == null ||
-            finishedAt == null ||
-            this.placements.length != players.length ||
-            this.placements.isEmpty)) {
-      throw ArgumentError('Completed game requires dates and full placements');
+    if (status == GameStatus.completed) {
+      if (startedAt == null ||
+          finishedAt == null ||
+          this.placements.length != players.length ||
+          this.placements.isEmpty) {
+        throw ArgumentError(
+          'Completed game requires dates and full placements',
+        );
+      }
+
+      if (configuration.teamMode &&
+          this.teamPlacements.length != teams.length) {
+        throw ArgumentError(
+          'Completed team game requires full team placements',
+        );
+      }
     }
 
     if ((status == GameStatus.cancelled || status == GameStatus.abandoned) &&
@@ -124,8 +196,19 @@ class Game {
     );
   }
 
+  bool get usesSharedTeamLife =>
+      configuration.teamMode && configuration.sharedTeamLife;
+
+  bool get usesSharedTeamPoison => format == GameFormat.twoHeadedGiant;
+
   Set<String> get winnerIds => Set.unmodifiable(
     placements.entries
+        .where((entry) => entry.value == 1)
+        .map((entry) => entry.key),
+  );
+
+  Set<String> get winningTeamIds => Set.unmodifiable(
+    teamPlacements.entries
         .where((entry) => entry.value == 1)
         .map((entry) => entry.key),
   );
@@ -143,14 +226,37 @@ class Game {
       throw ArgumentError('Current player count exceeds the new maximum');
     }
 
+    if (teams.isNotEmpty &&
+        (!newConfiguration.teamMode ||
+            teams.any(
+              (team) => team.startingLife != newConfiguration.startingLife,
+            ))) {
+      throw ArgumentError(
+        'Remove or rebuild teams before changing this configuration',
+      );
+    }
+
     final updatedPlayers = players.map((player) {
       return player.copyWith(
+        startingLife: newConfiguration.startingLife,
+        life: newConfiguration.startingLife,
+        usesSharedTeamPoison:
+            newConfiguration.teamMode && format == GameFormat.twoHeadedGiant,
+      );
+    }).toList();
+
+    final updatedTeams = teams.map((team) {
+      return team.copyWith(
         startingLife: newConfiguration.startingLife,
         life: newConfiguration.startingLife,
       );
     }).toList();
 
-    return _copyWith(configuration: newConfiguration, players: updatedPlayers);
+    return _copyWith(
+      configuration: newConfiguration,
+      players: updatedPlayers,
+      teams: updatedTeams,
+    );
   }
 
   GamePlayer createPlayer({
@@ -169,6 +275,8 @@ class Game {
       startingLife: configuration.startingLife,
       commanderIds: commanderIds,
       teamId: teamId,
+      usesSharedTeamPoison:
+          configuration.teamMode && format == GameFormat.twoHeadedGiant,
     );
   }
 
@@ -186,6 +294,8 @@ class Game {
     final configuredPlayer = player.copyWith(
       startingLife: configuration.startingLife,
       life: configuration.startingLife,
+      usesSharedTeamPoison:
+          configuration.teamMode && format == GameFormat.twoHeadedGiant,
     );
 
     return _copyWith(players: [...players, configuredPlayer]);
@@ -198,7 +308,72 @@ class Game {
       throw ArgumentError('Player not found');
     }
 
+    if (teams.any((team) => team.containsPlayer(playerId))) {
+      throw StateError(
+        'Remove the player from the team before removing them from the game',
+      );
+    }
+
     return _copyWith(players: players.where((p) => p.id != playerId).toList());
+  }
+
+  Game addTeam(GameTeam team) {
+    _requireStatus(GameStatus.preparing);
+
+    if (!configuration.teamMode) {
+      throw StateError('Team mode is not enabled');
+    }
+
+    if (teams.any((existing) => existing.id == team.id)) {
+      throw ArgumentError('Team already exists');
+    }
+
+    if (team.playerIds.any(
+      (playerId) => !players.any((player) => player.id == playerId),
+    )) {
+      throw ArgumentError('Team contains an unknown player');
+    }
+
+    if (teams.any(
+      (existing) => existing.playerIds.any(team.playerIds.contains),
+    )) {
+      throw ArgumentError('A player cannot belong to multiple teams');
+    }
+
+    if (team.startingLife != configuration.startingLife) {
+      throw ArgumentError('Team starting life must match game configuration');
+    }
+
+    final updatedPlayers = players.map((player) {
+      if (team.containsPlayer(player.id)) {
+        return player.copyWith(teamId: team.id);
+      }
+      return player;
+    }).toList();
+
+    return _copyWith(players: updatedPlayers, teams: [...teams, team]);
+  }
+
+  Game removeTeam(String teamId) {
+    _requireStatus(GameStatus.preparing);
+
+    final team = teams.where((team) => team.id == teamId);
+
+    if (team.isEmpty) {
+      throw ArgumentError('Team not found');
+    }
+
+    final updatedPlayers = players.map((player) {
+      if (player.teamId == teamId) {
+        return player.copyWith(clearTeamId: true, usesSharedTeamPoison: false);
+      }
+      return player;
+    }).toList();
+
+    return _copyWith(
+      players: updatedPlayers,
+      teams: teams.where((team) => team.id != teamId).toList(),
+    );
   }
 
   Game start({required DateTime startedAt}) {
@@ -212,16 +387,78 @@ class Game {
       throw ArgumentError('Start date cannot precede creation date');
     }
 
+    if (configuration.teamMode) {
+      if (teams.isEmpty ||
+          players.any(
+            (player) => !teams.any((team) => team.containsPlayer(player.id)),
+          )) {
+        throw StateError(
+          'Every player must be assigned to a team before starting',
+        );
+      }
+    }
+
+    if (format == GameFormat.twoHeadedGiant) {
+      if (players.length != 4 ||
+          teams.length != 2 ||
+          teams.any((team) => team.playerCount != 2)) {
+        throw StateError(
+          'Two-Headed Giant requires four players in two teams of two',
+        );
+      }
+    }
+
     return _copyWith(status: GameStatus.inProgress, startedAt: startedAt);
   }
 
   Game adjustPlayerLife(String playerId, int amount, {DateTime? occurredAt}) {
     final player = _requireActivePlayer(playerId);
 
+    if (usesSharedTeamLife) {
+      final team = _teamForPlayer(player);
+
+      return adjustTeamLife(team.id, amount, occurredAt: occurredAt);
+    }
+
     return _updatePlayer(
       player.copyWith(life: player.life + amount),
       occurredAt: occurredAt,
     );
+  }
+
+  Game adjustTeamLife(String teamId, int amount, {DateTime? occurredAt}) {
+    _requireStatus(GameStatus.inProgress);
+
+    if (!usesSharedTeamLife) {
+      throw StateError('Shared team life is not enabled');
+    }
+
+    final team = _teamById(teamId);
+
+    if (team.isEliminated) {
+      throw StateError('Eliminated team cannot be modified');
+    }
+
+    final actionTime = occurredAt ?? DateTime.now();
+    _validateActionTime(actionTime);
+
+    final updatedTeam = team.adjustLife(amount);
+
+    final updatedTeams = teams.map((candidate) {
+      return candidate.id == teamId ? updatedTeam : candidate;
+    }).toList();
+
+    var updatedGame = _copyWith(teams: updatedTeams);
+
+    if (updatedTeam.isEliminated) {
+      updatedGame = updatedGame._eliminateTeam(
+        updatedTeam,
+        reason: EliminationReason.life,
+        occurredAt: actionTime,
+      );
+    }
+
+    return updatedGame._autoComplete(completedAt: actionTime);
   }
 
   Game addPoisonCounters(String playerId, int amount, {DateTime? occurredAt}) {
@@ -231,10 +468,35 @@ class Game {
       throw ArgumentError.value(amount, 'amount');
     }
 
-    return _updatePlayer(
-      player.addPoisonCounters(amount),
-      occurredAt: occurredAt,
-    );
+    final updatedPlayer = player.addPoisonCounters(amount);
+    final actionTime = occurredAt ?? DateTime.now();
+
+    _validateActionTime(actionTime);
+
+    if (usesSharedTeamPoison) {
+      final team = _teamForPlayer(player);
+
+      final updatedPlayers = players.map((candidate) {
+        return candidate.id == playerId ? updatedPlayer : candidate;
+      }).toList();
+
+      var updatedGame = _copyWith(players: updatedPlayers);
+
+      final updatedTeam = updatedGame._teamById(team.id);
+
+      if (updatedTeam.poisonCountersFor(updatedPlayers) >=
+          twoHeadedGiantPoisonThreshold) {
+        updatedGame = updatedGame._eliminateTeam(
+          updatedTeam,
+          reason: EliminationReason.poison,
+          occurredAt: actionTime,
+        );
+      }
+
+      return updatedGame._autoComplete(completedAt: actionTime);
+    }
+
+    return _updatePlayer(updatedPlayer, occurredAt: actionTime);
   }
 
   Game addCommanderDamage({
@@ -266,15 +528,38 @@ class Game {
 
     final player = players[index];
 
-    if (player.isWithdrawn) {
-      throw StateError('Withdrawn player cannot be modified');
-    }
-
-    if (player.isEliminated) {
-      throw StateError('Eliminated player cannot be modified');
+    if (player.isWithdrawn || _isPlayerEliminated(player)) {
+      throw StateError('Player is no longer active');
     }
 
     return player;
+  }
+
+  bool _isPlayerEliminated(GamePlayer player) {
+    if (player.isWithdrawn) return false;
+
+    if (usesSharedTeamPoison) {
+      if (player.life <= 0 ||
+          player.commanderDamageReceived.values.any(
+            (damage) =>
+                damage >= GamePlayer.commanderDamageEliminationThreshold,
+          )) {
+        return true;
+      }
+
+      if (player.eliminationReason != null) return true;
+
+      final team = _teamForPlayer(player);
+
+      return team.isEliminated ||
+          team.poisonCountersFor(players) >= twoHeadedGiantPoisonThreshold;
+    }
+
+    return player.isEliminated;
+  }
+
+  bool _isPlayerOut(GamePlayer player) {
+    return player.isWithdrawn || _isPlayerEliminated(player);
   }
 
   Game _updatePlayer(GamePlayer updatedPlayer, {DateTime? occurredAt}) {
@@ -283,6 +568,7 @@ class Game {
     );
 
     final actionTime = occurredAt ?? DateTime.now();
+    _validateActionTime(actionTime);
 
     final updatedPlayers = players.map((player) {
       return player.id == updatedPlayer.id ? updatedPlayer : player;
@@ -290,11 +576,14 @@ class Game {
 
     var updatedEvents = exitEvents;
 
-    // Registra un evento solo quando il giocatore passa
-    // da attivo a fuori gioco.
-    if (!previousPlayer.isOutOfGame && updatedPlayer.isOutOfGame) {
-      if (actionTime.isBefore(startedAt!)) {
-        throw ArgumentError('Exit time cannot precede game start');
+    final wasOut = _isPlayerOut(previousPlayer);
+    final isOut = _isPlayerOut(updatedPlayer);
+
+    if (!wasOut && isOut) {
+      final reason = updatedPlayer.resolvedEliminationReason;
+
+      if (reason == null) {
+        throw StateError('Elimination reason is missing');
       }
 
       updatedEvents = [
@@ -303,7 +592,7 @@ class Game {
           playerId: updatedPlayer.id,
           occurredAt: actionTime,
           type: GameExitType.eliminated,
-          reason: updatedPlayer.resolvedEliminationReason!,
+          reason: reason,
         ),
       ];
     }
@@ -313,37 +602,129 @@ class Game {
       exitEvents: updatedEvents,
     );
 
-    return updatedGame._autoCompleteIfSinglePlayer(completedAt: actionTime);
+    return updatedGame._autoComplete(completedAt: actionTime);
   }
 
-  Game _autoCompleteIfSinglePlayer({required DateTime completedAt}) {
+  Game _eliminateTeam(
+    GameTeam team, {
+    required EliminationReason reason,
+    required DateTime occurredAt,
+    String? withdrawingPlayerId,
+  }) {
+    final updatedPlayers = [...players];
+    final updatedEvents = [...exitEvents];
+
+    for (var i = 0; i < updatedPlayers.length; i++) {
+      final player = updatedPlayers[i];
+
+      if (!team.containsPlayer(player.id) || player.isOutOfGame) {
+        continue;
+      }
+
+      if (player.id == withdrawingPlayerId) {
+        updatedPlayers[i] = player.copyWith(
+          isWithdrawn: true,
+          withdrawnAt: occurredAt,
+        );
+
+        updatedEvents.add(
+          GameExit(
+            playerId: player.id,
+            teamId: team.id,
+            occurredAt: occurredAt,
+            type: GameExitType.withdrawn,
+          ),
+        );
+      } else {
+        updatedPlayers[i] = player.copyWith(
+          eliminationReason:
+              reason == EliminationReason.life ||
+                  reason == EliminationReason.poison
+              ? reason
+              : EliminationReason.teamLoss,
+        );
+
+        updatedEvents.add(
+          GameExit(
+            playerId: player.id,
+            teamId: team.id,
+            occurredAt: occurredAt,
+            type: GameExitType.teamEliminated,
+            reason: reason,
+          ),
+        );
+      }
+    }
+
+    return _copyWith(players: updatedPlayers, exitEvents: updatedEvents);
+  }
+
+  Game _autoComplete({required DateTime completedAt}) {
     if (!isInProgress) return this;
 
+    if (configuration.teamMode) {
+      final activeTeams = teams.where((team) {
+        return team.playerIds.any((playerId) {
+          final player = players.firstWhere(
+            (candidate) => candidate.id == playerId,
+          );
+
+          return !_isPlayerOut(player);
+        });
+      }).toList();
+
+      if (activeTeams.length != 1) return this;
+
+      return _completeTeamGame(
+        winner: activeTeams.single,
+        completedAt: completedAt,
+      );
+    }
+
     final activePlayers = players
-        .where((player) => !player.isOutOfGame)
+        .where((player) => !_isPlayerOut(player))
         .toList();
 
-    // Nessun vincitore automatico se tutti sono fuori partita.
     if (activePlayers.length != 1) return this;
 
-    final winner = activePlayers.single;
-    final finalPlacements = _buildFinalPlacements(winner.id);
-
-    return complete(placements: finalPlacements, finishedAt: completedAt);
+    return complete(
+      placements: _buildIndividualPlacements(activePlayers.single.id),
+      finishedAt: completedAt,
+    );
   }
 
-  Map<String, int> _buildFinalPlacements(String winnerId) {
-    final finalPlacements = <String, int>{winnerId: 1};
+  Game _completeTeamGame({
+    required GameTeam winner,
+    required DateTime completedAt,
+  }) {
+    final finalTeamPlacements = _buildTeamPlacements(winner.id);
 
-    // Raggruppa gli eventi con lo stesso timestamp:
-    // i giocatori usciti nello stesso momento sono a pari merito.
+    final finalPlacements = <String, int>{};
+
+    for (final team in teams) {
+      final position = finalTeamPlacements[team.id]!;
+
+      for (final playerId in team.playerIds) {
+        finalPlacements[playerId] = position;
+      }
+    }
+
+    return complete(
+      placements: finalPlacements,
+      teamPlacements: finalTeamPlacements,
+      finishedAt: completedAt,
+    );
+  }
+
+  Map<String, int> _buildIndividualPlacements(String winnerId) {
+    final result = <String, int>{winnerId: 1};
+
     final eventsByTime = <DateTime, List<GameExit>>{};
 
     for (final event in exitEvents) {
       eventsByTime.putIfAbsent(event.occurredAt, () => []).add(event);
     }
 
-    // Gli ultimi a uscire ottengono le posizioni migliori.
     final timestamps = eventsByTime.keys.toList()
       ..sort((a, b) => b.compareTo(a));
 
@@ -353,52 +734,96 @@ class Game {
       final events = eventsByTime[timestamp]!;
 
       for (final event in events) {
-        finalPlacements[event.playerId] = position;
+        result[event.playerId] = position;
       }
 
-      // Ranking competitivo: dopo un pareggio si salta
-      // il numero di posizioni occupate.
       position += events.length;
     }
 
-    if (finalPlacements.length != players.length) {
+    if (result.length != players.length) {
       throw StateError(
         'Cannot calculate final placements: missing exit events',
       );
     }
 
-    return finalPlacements;
+    return result;
+  }
+
+  Map<String, int> _buildTeamPlacements(String winnerTeamId) {
+    final result = <String, int>{winnerTeamId: 1};
+
+    final eventsByTime = <DateTime, Set<String>>{};
+
+    for (final event in exitEvents) {
+      final teamId =
+          event.teamId ??
+          _teamForPlayer(
+            players.firstWhere((player) => player.id == event.playerId),
+          ).id;
+
+      eventsByTime.putIfAbsent(event.occurredAt, () => {}).add(teamId);
+    }
+
+    final timestamps = eventsByTime.keys.toList()
+      ..sort((a, b) => b.compareTo(a));
+
+    var position = 2;
+
+    for (final timestamp in timestamps) {
+      final exitedTeams = eventsByTime[timestamp]!;
+
+      for (final teamId in exitedTeams) {
+        result[teamId] = position;
+      }
+
+      position += exitedTeams.length;
+    }
+
+    if (result.length != teams.length) {
+      throw StateError(
+        'Cannot calculate team placements: missing team exit events',
+      );
+    }
+
+    return result;
   }
 
   Game withdrawPlayer(String playerId, {required DateTime withdrawnAt}) {
     _requireStatus(GameStatus.inProgress);
 
-    final index = players.indexWhere((player) => player.id == playerId);
-
-    if (index == -1) {
-      throw ArgumentError('Player not found');
-    }
-
-    final player = players[index];
+    final player = players.firstWhere(
+      (player) => player.id == playerId,
+      orElse: () => throw ArgumentError('Player not found'),
+    );
 
     if (player.isWithdrawn) {
       throw StateError('Player has already withdrawn');
     }
 
-    if (player.isEliminated) {
+    if (_isPlayerEliminated(player)) {
       throw StateError('Eliminated player cannot withdraw');
     }
 
-    if (withdrawnAt.isBefore(startedAt!)) {
-      throw ArgumentError('Withdrawal time cannot precede game start');
+    _validateActionTime(withdrawnAt);
+
+    if (usesSharedTeamLife) {
+      final team = _teamForPlayer(player);
+
+      final updatedGame = _eliminateTeam(
+        team,
+        reason: EliminationReason.teamLoss,
+        occurredAt: withdrawnAt,
+        withdrawingPlayerId: playerId,
+      );
+
+      return updatedGame._autoComplete(completedAt: withdrawnAt);
     }
 
-    final updatedPlayers = [...players];
+    final updatedPlayers = players.map((candidate) {
+      if (candidate.id != playerId) return candidate;
 
-    updatedPlayers[index] = player.copyWith(
-      isWithdrawn: true,
-      withdrawnAt: withdrawnAt,
-    );
+      return candidate.copyWith(isWithdrawn: true, withdrawnAt: withdrawnAt);
+    }).toList();
 
     final updatedEvents = [
       ...exitEvents,
@@ -409,27 +834,47 @@ class Game {
       ),
     ];
 
-    final updatedGame = _copyWith(
+    return _copyWith(
       players: updatedPlayers,
       exitEvents: updatedEvents,
-    );
-
-    return updatedGame._autoCompleteIfSinglePlayer(completedAt: withdrawnAt);
+    )._autoComplete(completedAt: withdrawnAt);
   }
 
   Game complete({
     required Map<String, int> placements,
     required DateTime finishedAt,
+    Map<String, int> teamPlacements = const {},
   }) {
     _requireStatus(GameStatus.inProgress);
 
     if (placements.length != players.length ||
-        !placements.keys.toSet().containsAll(players.map((p) => p.id))) {
+        !placements.keys.toSet().containsAll(
+          players.map((player) => player.id),
+        )) {
       throw ArgumentError('Every player must have a final placement');
     }
 
     if (placements.values.any((position) => position < 1)) {
       throw ArgumentError('Placements must be positive');
+    }
+
+    if (configuration.teamMode) {
+      if (teamPlacements.length != teams.length ||
+          !teamPlacements.keys.toSet().containsAll(
+            teams.map((team) => team.id),
+          )) {
+        throw ArgumentError('Every team must have a final placement');
+      }
+
+      for (final team in teams) {
+        final teamPosition = teamPlacements[team.id];
+
+        for (final playerId in team.playerIds) {
+          if (placements[playerId] != teamPosition) {
+            throw ArgumentError('Team members must share the team placement');
+          }
+        }
+      }
     }
 
     if (finishedAt.isBefore(startedAt!)) {
@@ -444,6 +889,7 @@ class Game {
       status: GameStatus.completed,
       finishedAt: finishedAt,
       placements: placements,
+      teamPlacements: teamPlacements,
     );
   }
 
@@ -467,6 +913,29 @@ class Game {
     return _copyWith(status: GameStatus.abandoned, finishedAt: abandonedAt);
   }
 
+  GameTeam _teamForPlayer(GamePlayer player) {
+    final teamId = player.teamId;
+
+    if (teamId == null) {
+      throw StateError('Player is not assigned to a team');
+    }
+
+    return _teamById(teamId);
+  }
+
+  GameTeam _teamById(String teamId) {
+    return teams.firstWhere(
+      (team) => team.id == teamId,
+      orElse: () => throw ArgumentError('Team not found'),
+    );
+  }
+
+  void _validateActionTime(DateTime actionTime) {
+    if (startedAt == null || actionTime.isBefore(startedAt!)) {
+      throw ArgumentError('Action time cannot precede game start');
+    }
+  }
+
   void _requireStatus(GameStatus expected) {
     if (status != expected) {
       throw StateError(
@@ -479,23 +948,27 @@ class Game {
   Game _copyWith({
     GameConfiguration? configuration,
     List<GamePlayer>? players,
+    List<GameTeam>? teams,
     List<GameExit>? exitEvents,
     DateTime? startedAt,
     DateTime? finishedAt,
     GameStatus? status,
     Map<String, int>? placements,
+    Map<String, int>? teamPlacements,
   }) {
     return Game(
       id: id,
       format: format,
       configuration: configuration ?? this.configuration,
       players: players ?? this.players,
+      teams: teams ?? this.teams,
       exitEvents: exitEvents ?? this.exitEvents,
       createdAt: createdAt,
       startedAt: startedAt ?? this.startedAt,
       finishedAt: finishedAt ?? this.finishedAt,
       status: status ?? this.status,
       placements: placements ?? this.placements,
+      teamPlacements: teamPlacements ?? this.teamPlacements,
     );
   }
 }

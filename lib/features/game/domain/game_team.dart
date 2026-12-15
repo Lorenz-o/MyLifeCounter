@@ -1,3 +1,5 @@
+import 'game_player.dart';
+
 class GameTeam {
   final String id;
   final String name;
@@ -45,6 +47,16 @@ class GameTeam {
   int get playerCount => playerIds.length;
 
   bool containsPlayer(String playerId) => playerIds.contains(playerId);
+
+  /// Somma i segnalini veleno dei componenti della squadra.
+  int poisonCountersFor(Iterable<GamePlayer> players) {
+    final members = players.where((player) => playerIds.contains(player.id));
+
+    return members.fold<int>(
+      0,
+      (total, player) => total + player.poisonCounters,
+    );
+  }
 
   GameTeam adjustLife(int amount) {
     if (isEliminated) {

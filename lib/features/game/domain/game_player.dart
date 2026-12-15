@@ -1,4 +1,4 @@
-enum EliminationReason { life, poison, commanderDamage }
+enum EliminationReason { life, poison, commanderDamage, teamLoss }
 
 class GamePlayer {
   final String id;
@@ -11,11 +11,11 @@ class GamePlayer {
   final List<String> commanderIds;
 
   /// Danni da combattimento ricevuti da ciascun comandante avversario.
-  /// La chiave è l'ID del comandante che ha inflitto il danno.
   final Map<String, int> commanderDamageReceived;
 
   final int poisonCounters;
   final String? teamId;
+  final bool usesSharedTeamPoison;
   final bool isWithdrawn;
   final DateTime? withdrawnAt;
   final EliminationReason? eliminationReason;
@@ -30,6 +30,7 @@ class GamePlayer {
     Map<String, int> commanderDamageReceived = const {},
     this.poisonCounters = 0,
     this.teamId,
+    this.usesSharedTeamPoison = false,
     this.isWithdrawn = false,
     this.withdrawnAt,
     this.eliminationReason,
@@ -49,11 +50,7 @@ class GamePlayer {
     }
 
     if (startingLife < 0) {
-      throw ArgumentError.value(
-        startingLife,
-        'startingLife',
-        'Starting life cannot be negative',
-      );
+      throw ArgumentError.value(startingLife, 'startingLife');
     }
 
     if (playerId != null && playerId!.trim().isEmpty) {
@@ -65,11 +62,7 @@ class GamePlayer {
     }
 
     if (poisonCounters < 0) {
-      throw ArgumentError.value(
-        poisonCounters,
-        'poisonCounters',
-        'Poison counters cannot be negative',
-      );
+      throw ArgumentError.value(poisonCounters, 'poisonCounters');
     }
 
     if (this.commanderIds.any((id) => id.trim().isEmpty)) {
@@ -93,6 +86,10 @@ class GamePlayer {
         );
       }
     }
+
+    if (usesSharedTeamPoison && teamId == null) {
+      throw ArgumentError('Shared team poison requires a team assignment');
+    }
   }
 
   static const int poisonEliminationThreshold = 10;
@@ -100,19 +97,24 @@ class GamePlayer {
 
   bool get isGuest => playerId == null;
 
-  bool get isEliminated =>
-      life <= 0 ||
-      poisonCounters >= poisonEliminationThreshold ||
-      commanderDamageReceived.values.any(
-        (damage) => damage >= commanderDamageEliminationThreshold,
-      );
+  bool get isEliminated {
+    if (eliminationReason != null) return true;
+
+    return life <= 0 ||
+        (!usesSharedTeamPoison &&
+            poisonCounters >= poisonEliminationThreshold) ||
+        commanderDamageReceived.values.any(
+          (damage) => damage >= commanderDamageEliminationThreshold,
+        );
+  }
 
   bool get isOutOfGame => isWithdrawn || isEliminated;
 
   EliminationReason? get resolvedEliminationReason {
+    if (eliminationReason != null) return eliminationReason;
     if (life <= 0) return EliminationReason.life;
 
-    if (poisonCounters >= poisonEliminationThreshold) {
+    if (!usesSharedTeamPoison && poisonCounters >= poisonEliminationThreshold) {
       return EliminationReason.poison;
     }
 
@@ -188,6 +190,7 @@ class GamePlayer {
     int? poisonCounters,
     String? teamId,
     bool clearTeamId = false,
+    bool? usesSharedTeamPoison,
     bool? isWithdrawn,
     DateTime? withdrawnAt,
     bool clearWithdrawnAt = false,
@@ -205,6 +208,7 @@ class GamePlayer {
           commanderDamageReceived ?? this.commanderDamageReceived,
       poisonCounters: poisonCounters ?? this.poisonCounters,
       teamId: clearTeamId ? null : teamId ?? this.teamId,
+      usesSharedTeamPoison: usesSharedTeamPoison ?? this.usesSharedTeamPoison,
       isWithdrawn: isWithdrawn ?? this.isWithdrawn,
       withdrawnAt: clearWithdrawnAt ? null : withdrawnAt ?? this.withdrawnAt,
       eliminationReason: clearEliminationReason
