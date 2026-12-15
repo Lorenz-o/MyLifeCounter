@@ -147,5 +147,17 @@ class GameSessionRepository {
     );
   }
 
+  Future<List<Game>> loadAllCompletedGames() async {
+    final rows = await _db.query(
+      'game_sessions',
+      where: 'status = ?',
+      whereArgs: ['completed'],
+      orderBy: 'updated_at DESC',
+    );
+
+    return rows.map((row) {
+      return codec.decodeGame(row['game_json'] as String);
+    }).toList();
+  }
   Future<void> close() => appDatabase.close();
 }

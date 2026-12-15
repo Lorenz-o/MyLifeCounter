@@ -11,7 +11,7 @@ class AppDatabase {
 
   final Database database;
 
-  static const int schemaVersion = 1;
+  static const int schemaVersion = 2;
   static const String databaseName = 'my_life_counter.db';
 
   static Future<AppDatabase> open() async {
@@ -59,14 +59,41 @@ class AppDatabase {
       CREATE INDEX idx_game_sessions_created_at
       ON game_sessions(created_at DESC)
     ''');
+    await db.execute('''
+      CREATE TABLE players (
+        id TEXT PRIMARY KEY,
+        name TEXT NOT NULL,
+        created_at TEXT NOT NULL,
+        avatar_id TEXT
+      )
+    ''');
+
+    await db.execute('''
+      CREATE INDEX idx_players_name
+      ON players(name COLLATE NOCASE)
+    ''');
   }
 
   static Future<void> _upgradeSchema(
-    Database db,
-    int oldVersion,
-    int newVersion,
-  ) async {
-    // Le migrazioni successive saranno aggiunte qui.
+      Database db,
+      int oldVersion,
+      int newVersion,
+      ) async {
+    if (oldVersion < 2) {
+      await db.execute('''
+      CREATE TABLE players (
+        id TEXT PRIMARY KEY,
+        name TEXT NOT NULL,
+        created_at TEXT NOT NULL,
+        avatar_id TEXT
+      )
+    ''');
+
+      await db.execute('''
+      CREATE INDEX idx_players_name
+      ON players(name COLLATE NOCASE)
+    ''');
+    }
   }
 
   Future<void> close() => database.close();
