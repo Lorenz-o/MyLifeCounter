@@ -1,4 +1,4 @@
-enum EliminationReason { life, poison, commanderDamage, withdrawn }
+enum EliminationReason { life, poison, commanderDamage }
 
 class GamePlayer {
   final String id;
@@ -101,24 +101,27 @@ class GamePlayer {
   bool get isGuest => playerId == null;
 
   bool get isEliminated =>
-      isWithdrawn ||
       life <= 0 ||
       poisonCounters >= poisonEliminationThreshold ||
       commanderDamageReceived.values.any(
         (damage) => damage >= commanderDamageEliminationThreshold,
       );
 
+  bool get isOutOfGame => isWithdrawn || isEliminated;
+
   EliminationReason? get resolvedEliminationReason {
-    if (isWithdrawn) return EliminationReason.withdrawn;
     if (life <= 0) return EliminationReason.life;
+
     if (poisonCounters >= poisonEliminationThreshold) {
       return EliminationReason.poison;
     }
+
     if (commanderDamageReceived.values.any(
       (damage) => damage >= commanderDamageEliminationThreshold,
     )) {
       return EliminationReason.commanderDamage;
     }
+
     return null;
   }
 

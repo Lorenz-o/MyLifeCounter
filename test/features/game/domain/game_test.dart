@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:my_life_counter/features/game/domain/game.dart';
 import 'package:my_life_counter/features/game/domain/game_configuration.dart';
+import 'package:my_life_counter/features/game/domain/game_exit.dart';
 import 'package:my_life_counter/features/game/domain/game_format.dart';
 import 'package:my_life_counter/features/game/domain/game_player.dart';
 import 'package:my_life_counter/features/game/domain/game_status.dart';
@@ -45,6 +46,7 @@ void main() {
       expect(game.players.length, 2);
       expect(game.startedAt, isNull);
       expect(game.finishedAt, isNull);
+      expect(game.exitEvents, isEmpty);
     });
 
     test('adds a player during preparation', () {
@@ -93,13 +95,21 @@ void main() {
       );
     });
 
-    test('allows a player to withdraw', () {
+    test('allows a player to withdraw and completes automatically', () {
       final started = game.start(startedAt: startedAt);
       final updated = started.withdrawPlayer('gp-1', withdrawnAt: finishedAt);
 
       expect(updated.players.first.isWithdrawn, isTrue);
       expect(updated.players.first.withdrawnAt, finishedAt);
       expect(updated.players.length, 2);
+
+      expect(updated.status, GameStatus.completed);
+      expect(updated.winnerIds, {'gp-2'});
+      expect(updated.placements['gp-2'], 1);
+      expect(updated.placements['gp-1'], 2);
+      expect(updated.finishedAt, finishedAt);
+      expect(updated.exitEvents, hasLength(1));
+      expect(updated.exitEvents.first.type, GameExitType.withdrawn);
     });
 
     test('completes with winners and final placements', () {
@@ -387,6 +397,92 @@ void main() {
         expect(updated.players.first.isEliminated, isFalse);
       });
 
+      test('records elimination event with reason and timestamp', () {
+        final updated = startedGame.adjustPlayerLife(
+          'gp-1',
+          -40,
+          occurredAt: finishedAt,
+        );
+
+        expect(updated.exitEvents, hasLength(1));
+
+        final event = updated.exitEvents.first;
+
+        expect(event.playerId, 'gp-1');
+        expect(event.type, GameExitType.eliminated);
+        expect(event.reason, EliminationReason.life);
+        expect(event.occurredAt, finishedAt);
+        expect(event.isElimination, isTrue);
+        expect(event.isWithdrawal, isFalse);
+      });
+
+      test('records poison elimination with the correct reason', () {
+        final updated = startedGame.addPoisonCounters(
+          'gp-1',
+          10,
+          occurredAt: finishedAt,
+        );
+
+        expect(updated.exitEvents.single.reason, EliminationReason.poison);
+      });
+
+      test('records commander damage elimination with the correct reason', () {
+        final updated = startedGame.addCommanderDamage(
+          playerId: 'gp-1',
+          commanderId: 'commander-1',
+          amount: 21,
+          occurredAt: finishedAt,
+        );
+
+        expect(
+          updated.exitEvents.single.reason,
+          EliminationReason.commanderDamage,
+        );
+      });
+
+      test('records withdrawals as separate exit events', () {
+        final updated = startedGame.withdrawPlayer(
+          'gp-1',
+          withdrawnAt: finishedAt,
+        );
+
+        expect(updated.exitEvents, hasLength(1));
+
+        final event = updated.exitEvents.first;
+
+        expect(event.playerId, 'gp-1');
+        expect(event.type, GameExitType.withdrawn);
+        expect(event.reason, isNull);
+        expect(event.occurredAt, finishedAt);
+        expect(event.isWithdrawal, isTrue);
+        expect(event.isElimination, isFalse);
+      });
+
+      test('automatically completes when one player remains', () {
+        final updated = startedGame.adjustPlayerLife(
+          'gp-1',
+          -40,
+          occurredAt: finishedAt,
+        );
+
+        expect(updated.status, GameStatus.completed);
+        expect(updated.winnerIds, {'gp-2'});
+        expect(updated.placements['gp-2'], 1);
+        expect(updated.placements['gp-1'], 2);
+        expect(updated.finishedAt, finishedAt);
+      });
+
+      test('automatically completes when the last opponent withdraws', () {
+        final updated = startedGame.withdrawPlayer(
+          'gp-1',
+          withdrawnAt: finishedAt,
+        );
+
+        expect(updated.status, GameStatus.completed);
+        expect(updated.winnerIds, {'gp-2'});
+        expect(updated.players.first.isWithdrawn, isTrue);
+      });
+
       test('keeps eliminated player in the game', () {
         final updated = startedGame.adjustPlayerLife('gp-1', -40);
 
@@ -419,6 +515,73 @@ void main() {
 
       test('does not allow counter changes before starting', () {
         expect(() => game.addPoisonCounters('gp-1', 1), throwsStateError);
+      });
+    });
+
+    group('Final placements from exit history', () {
+      late Game fourPlayerGame;
+
+      setUp(() {
+        fourPlayerGame = game
+            .addPlayer(
+              GamePlayer(id: 'gp-3', displayName: 'Player 3', startingLife: 40),
+            )
+            .addPlayer(
+              GamePlayer(id: 'gp-4', displayName: 'Player 4', startingLife: 40),
+            )
+            .start(startedAt: startedAt);
+      });
+
+      test('calculates placements from elimination order', () {
+        final firstExit = DateTime(2026, 12, 14, 15, 10);
+        final secondExit = DateTime(2026, 12, 14, 15, 20);
+        final thirdExit = DateTime(2026, 12, 14, 15, 30);
+
+        final updated = fourPlayerGame
+            .adjustPlayerLife('gp-1', -40, occurredAt: firstExit)
+            .adjustPlayerLife('gp-2', -40, occurredAt: secondExit)
+            .adjustPlayerLife('gp-3', -40, occurredAt: thirdExit);
+
+        expect(updated.status, GameStatus.completed);
+        expect(updated.winnerIds, {'gp-4'});
+        expect(updated.placements['gp-4'], 1);
+        expect(updated.placements['gp-3'], 2);
+        expect(updated.placements['gp-2'], 3);
+        expect(updated.placements['gp-1'], 4);
+      });
+
+      test('assigns equal placements to simultaneous eliminations', () {
+        final simultaneousExit = DateTime(2026, 12, 14, 15, 10);
+        final lastExit = DateTime(2026, 12, 14, 15, 20);
+
+        final updated = fourPlayerGame
+            .adjustPlayerLife('gp-1', -40, occurredAt: simultaneousExit)
+            .adjustPlayerLife('gp-2', -40, occurredAt: simultaneousExit)
+            .adjustPlayerLife('gp-3', -40, occurredAt: lastExit);
+
+        expect(updated.status, GameStatus.completed);
+        expect(updated.winnerIds, {'gp-4'});
+        expect(updated.placements['gp-4'], 1);
+        expect(updated.placements['gp-3'], 2);
+        expect(updated.placements['gp-1'], 3);
+        expect(updated.placements['gp-2'], 3);
+      });
+
+      test('includes voluntary withdrawals in final ranking', () {
+        final firstExit = DateTime(2026, 12, 14, 15, 10);
+        final secondExit = DateTime(2026, 12, 14, 15, 20);
+        final thirdExit = DateTime(2026, 12, 14, 15, 30);
+
+        final updated = fourPlayerGame
+            .withdrawPlayer('gp-1', withdrawnAt: firstExit)
+            .adjustPlayerLife('gp-2', -40, occurredAt: secondExit)
+            .withdrawPlayer('gp-3', withdrawnAt: thirdExit);
+
+        expect(updated.status, GameStatus.completed);
+        expect(updated.placements['gp-4'], 1);
+        expect(updated.placements['gp-3'], 2);
+        expect(updated.placements['gp-2'], 3);
+        expect(updated.placements['gp-1'], 4);
       });
     });
   });
