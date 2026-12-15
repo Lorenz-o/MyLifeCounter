@@ -34,6 +34,7 @@ class GameSessionController extends ChangeNotifier {
   bool get hasRecoverableSession => _recoveredSession != null;
   Object? get persistenceError => _persistenceError;
   bool _disposed = false;
+  bool _isShuttingDown = false;
   Future<void>? _shutdownFuture;
 
   GameSessionController() {
@@ -77,6 +78,8 @@ class GameSessionController extends ChangeNotifier {
 
   /// Conferma il ripristino della partita recuperata.
   void resumeRecoveredSession() {
+    _ensureActive();
+
     if (_recoveredSession == null) return;
 
     _recoveredSession = null;
@@ -88,6 +91,8 @@ class GameSessionController extends ChangeNotifier {
     required GameFormat format,
     required int playerCount,
   }) {
+    _ensureActive();
+
     final recovered = _recoveredSession;
 
     if (recovered == null) {
@@ -115,6 +120,8 @@ class GameSessionController extends ChangeNotifier {
     required GameFormat format,
     required int playerCount,
   }) {
+    _ensureActive();
+
     if (game.isInProgress) {
       _game = game.abandon(abandonedAt: DateTime.now());
       _schedulePersistence();
@@ -188,12 +195,16 @@ class GameSessionController extends ChangeNotifier {
   }
 
   void setTableLayout(TableLayoutPreset layout) {
+    _ensureActive();
+
     _tableConfiguration = tableConfiguration.copyWith(layout: layout);
     _schedulePersistence();
     notifyListeners();
   }
 
   void togglePlayerRotation(int playerIndex) {
+    _ensureActive();
+
     _tableConfiguration = tableConfiguration.togglePlayerRotation(
       playerIndex,
     );
@@ -202,6 +213,8 @@ class GameSessionController extends ChangeNotifier {
   }
 
   void adjustLife(String playerId, int amount) {
+    _ensureActive();
+
     final player = _playerById(playerId);
     final updated = game.adjustPlayerLife(playerId, amount);
 
@@ -215,6 +228,8 @@ class GameSessionController extends ChangeNotifier {
   }
 
   void adjustPoison(String playerId, int amount) {
+    _ensureActive();
+
     final player = _playerById(playerId);
     final updated = game.adjustPoisonCounters(playerId, amount);
 
@@ -236,6 +251,8 @@ class GameSessionController extends ChangeNotifier {
     required String commanderId,
     required int amount,
   }) {
+    _ensureActive();
+
     final player = _playerById(playerId);
 
     final updated = game.adjustCommanderDamage(
@@ -267,6 +284,8 @@ class GameSessionController extends ChangeNotifier {
   }
 
   void withdraw(String playerId) {
+    _ensureActive();
+
     final player = _playerById(playerId);
 
     final updated = game.withdrawPlayer(
@@ -284,6 +303,8 @@ class GameSessionController extends ChangeNotifier {
   }
 
   bool undo() {
+    _ensureActive();
+
     if (_undoEntries.isEmpty) return false;
 
     final entry = _undoEntries.removeLast();
@@ -346,6 +367,7 @@ class GameSessionController extends ChangeNotifier {
   }
 
   void _schedulePersistence() {
+    if (_disposed || _isShuttingDown) return;
     final repository = _repository;
     if (repository == null) return;
 
@@ -383,7 +405,12 @@ class GameSessionController extends ChangeNotifier {
   }
 
   Future<void> shutdown() {
-    return _shutdownFuture ??= _closeResources();
+    final existingShutdown = _shutdownFuture;
+    if (existingShutdown != null) return existingShutdown;
+
+    // Blocca immediatamente nuove modifiche e nuovi salvataggi.
+    _isShuttingDown = true;
+    return _shutdownFuture = _closeResources();
   }
 
   Future<void> _closeResources() async {
@@ -400,4 +427,25 @@ class GameSessionController extends ChangeNotifier {
       }
     }
   }
+
+  void _ensureActive() {
+    if (_disposed) {
+      throw StateError(
+        'GameSessionController has already been disposed.',
+      );
+    }
+
+    if (_isShuttingDown) {
+      throw StateError(
+        'GameSessionController is shutting down.',
+      );
+    }
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
+  }
 }
+
