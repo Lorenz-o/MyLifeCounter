@@ -1,8 +1,6 @@
 
 import 'package:flutter/foundation.dart';
 
-import '../../../../core/database/app_database.dart';
-import '../../data/game_session_repository.dart';
 import '../../data/game_session_repository.dart';
 import '../../data/game_session_state_codec.dart';
 import '../../domain/game.dart';
@@ -35,6 +33,8 @@ class GameSessionController extends ChangeNotifier {
 
   bool get hasRecoverableSession => _recoveredSession != null;
   Object? get persistenceError => _persistenceError;
+  bool _disposed = false;
+  Future<void>? _shutdownFuture;
 
   GameSessionController() {
     _createNewGame(
@@ -354,8 +354,12 @@ class GameSessionController extends ChangeNotifier {
     final undoSnapshot = List<GameUndoEntry>.of(_undoEntries);
     final tableSnapshot = tableConfiguration;
 
-    _pendingPersistence = _pendingPersistence
-        .catchError((Object _) {})
+    final previousWrite = _pendingPersistence;
+
+    final write = previousWrite
+        .catchError((Object _) {
+      // Un errore precedente non deve impedire i salvataggi successivi.
+    })
         .then((_) {
       return repository.save(
         game: gameSnapshot,
@@ -363,12 +367,37 @@ class GameSessionController extends ChangeNotifier {
         tableConfiguration: tableSnapshot,
         undoEntries: undoSnapshot,
       );
-    })
-        .then((_) {
-      _persistenceError = null;
-    }).catchError((Object error) {
-      _persistenceError = error;
-      notifyListeners();
     });
+
+    _pendingPersistence = write.then((_) {
+      _persistenceError = null;
+    }, onError: (Object error, StackTrace stackTrace) {
+      _persistenceError = error;
+
+      if (!_disposed) {
+        notifyListeners();
+      }
+
+      Error.throwWithStackTrace(error, stackTrace);
+    });
+  }
+
+  Future<void> shutdown() {
+    return _shutdownFuture ??= _closeResources();
+  }
+
+  Future<void> _closeResources() async {
+    try {
+      await flushPersistence();
+    } catch (_) {
+      // Il problema è già registrato in persistenceError.
+    } finally {
+      final repository = _repository;
+      _repository = null;
+
+      if (repository != null) {
+        await repository.close();
+      }
+    }
   }
 }

@@ -7,7 +7,7 @@ import '../../domain/game_format.dart';
 import '../../domain/game_player.dart';
 import '../../domain/table_configuration.dart';
 import '../controllers/game_session_controller.dart';
-
+import 'dart:async';
 
 class GameScreen extends StatefulWidget {
   const GameScreen({super.key});
@@ -123,7 +123,13 @@ class _GameScreenState extends State<GameScreen> {
 
   @override
   void dispose() {
-    _controller?.dispose();
+    final controller = _controller;
+
+    if (controller != null) {
+      controller.dispose();
+      unawaited(controller.shutdown());
+    }
+
     super.dispose();
   }
 
