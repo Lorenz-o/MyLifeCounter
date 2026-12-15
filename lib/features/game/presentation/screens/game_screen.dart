@@ -71,22 +71,40 @@ class _GameScreenState extends State<GameScreen> {
       isScrollControlled: true,
       backgroundColor: const Color(0xFF142235),
       builder: (sheetContext) {
-        return _PlayerMenu(
-          game: _controller.game,
-          player: player,
-          onAddPoison: (amount) {
-            _controller.addPoison(player.id, amount);
-          },
-          onAddCommanderDamage: (commanderId, amount) {
-            _controller.addCommanderDamage(
-              playerId: player.id,
-              commanderId: commanderId,
-              amount: amount,
+        return StatefulBuilder(
+          builder: (context, setSheetState) {
+            final currentPlayer = _controller.game.players.firstWhere(
+              (candidate) => candidate.id == player.id,
             );
-          },
-          onWithdraw: () {
-            Navigator.pop(sheetContext);
-            _controller.withdraw(player.id);
+
+            void refreshAfterCounterChange() {
+              if (_controller.game.isCompleted) {
+                Navigator.pop(sheetContext);
+              } else {
+                setSheetState(() {});
+              }
+            }
+
+            return _PlayerMenu(
+              game: _controller.game,
+              player: currentPlayer,
+              onAddPoison: (amount) {
+                _controller.addPoison(currentPlayer.id, amount);
+                refreshAfterCounterChange();
+              },
+              onAddCommanderDamage: (commanderId, amount) {
+                _controller.addCommanderDamage(
+                  playerId: currentPlayer.id,
+                  commanderId: commanderId,
+                  amount: amount,
+                );
+                refreshAfterCounterChange();
+              },
+              onWithdraw: () {
+                Navigator.pop(sheetContext);
+                _controller.withdraw(currentPlayer.id);
+              },
+            );
           },
         );
       },
@@ -534,6 +552,12 @@ class _PlayerMenu extends StatelessWidget {
           candidate.commanderIds.isNotEmpty,
     );
 
+    final poison = game.usesSharedTeamPoison && player.teamId != null
+        ? game.teams
+              .firstWhere((team) => team.id == player.teamId)
+              .poisonCountersFor(game.players)
+        : player.poisonCounters;
+
     return SafeArea(
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
@@ -550,6 +574,7 @@ class _PlayerMenu extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 18),
+
             if (game.configuration.commanderEnabled) ...[
               const Text(
                 'CONTATORI VELENO',
@@ -558,13 +583,22 @@ class _PlayerMenu extends StatelessWidget {
                   fontWeight: FontWeight.bold,
                 ),
               ),
-              const SizedBox(height: 8),
-              _MenuAction(
-                label: 'Aggiungi 1 veleno',
-                icon: Icons.add,
-                onPressed: () => onAddPoison(1),
+              const SizedBox(height: 4),
+              Text(
+                game.usesSharedTeamPoison
+                    ? 'Totale squadra: $poison'
+                    : 'Totale: $poison',
+                style: const TextStyle(color: Colors.white70),
               ),
-              const SizedBox(height: 18),
+              const SizedBox(height: 8),
+              _CounterStepper(
+                label: 'Veleno',
+                value: player.poisonCounters,
+                onDecrease: () => onAddPoison(-1),
+                onIncrease: () => onAddPoison(1),
+              ),
+              const SizedBox(height: 20),
+
               const Text(
                 'DANNI COMMANDER RICEVUTI',
                 style: TextStyle(
@@ -573,23 +607,31 @@ class _PlayerMenu extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 8),
+
               for (final opponent in opponents)
                 for (final commanderId in opponent.commanderIds)
-                  _MenuAction(
-                    label: '${opponent.displayName}: +1 danno',
-                    icon: Icons.add,
-                    onPressed: () {
+                  _CounterStepper(
+                    label: opponent.displayName,
+                    value: player.commanderDamageReceived[commanderId] ?? 0,
+                    onDecrease: () {
+                      onAddCommanderDamage(commanderId, -1);
+                    },
+                    onIncrease: () {
                       onAddCommanderDamage(commanderId, 1);
                     },
                   ),
+
               if (opponents.isEmpty)
                 const Text(
                   'Nessun comandante avversario configurato.',
                   style: TextStyle(color: Colors.white54),
                 ),
+
               const SizedBox(height: 18),
             ],
+
             const Divider(color: Color(0xFF31536B)),
+
             _MenuAction(
               label: 'Ritira giocatore',
               icon: Icons.exit_to_app,
@@ -621,6 +663,63 @@ class _PlayerMenu extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _CounterStepper extends StatelessWidget {
+  final String label;
+  final int value;
+  final VoidCallback onDecrease;
+  final VoidCallback onIncrease;
+
+  const _CounterStepper({
+    required this.label,
+    required this.value,
+    required this.onDecrease,
+    required this.onIncrease,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 3),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(color: Color(0xFFB5D0E0)),
+            ),
+          ),
+          IconButton(
+            tooltip: 'Diminuisci',
+            visualDensity: VisualDensity.compact,
+            onPressed: value > 0 ? onDecrease : null,
+            icon: const Icon(Icons.remove_circle_outline),
+          ),
+          SizedBox(
+            width: 32,
+            child: Text(
+              '$value',
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 17,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ),
+          IconButton(
+            tooltip: 'Aumenta',
+            visualDensity: VisualDensity.compact,
+            onPressed: onIncrease,
+            icon: const Icon(Icons.add_circle_outline),
+          ),
+        ],
       ),
     );
   }

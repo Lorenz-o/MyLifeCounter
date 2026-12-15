@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../../../game/domain/game.dart';
+import '../../../game/domain/game_counter_adjustments.dart';
 import '../../../game/domain/game_format.dart';
 import '../../../game/domain/game_team.dart';
 import '../../../game/domain/table_configuration.dart';
@@ -85,17 +86,17 @@ class GameSessionController extends ChangeNotifier {
     notifyListeners();
   }
 
-  void addPoison(String playerId, int amount) {
-    _game = game.addPoisonCounters(playerId, amount);
+  void adjustPoison(String playerId, int amount) {
+    _game = game.adjustPoisonCounters(playerId, amount);
     notifyListeners();
   }
 
-  void addCommanderDamage({
+  void adjustCommanderDamage({
     required String playerId,
     required String commanderId,
     required int amount,
   }) {
-    _game = game.addCommanderDamage(
+    _game = game.adjustCommanderDamage(
       playerId: playerId,
       commanderId: commanderId,
       amount: amount,
@@ -108,5 +109,21 @@ class GameSessionController extends ChangeNotifier {
     _game = game.withdrawPlayer(playerId, withdrawnAt: DateTime.now());
 
     notifyListeners();
+  }
+
+  void addPoison(String playerId, int amount) {
+    adjustPoison(playerId, amount);
+  }
+
+  void addCommanderDamage({
+    required String playerId,
+    required String commanderId,
+    required int amount,
+  }) {
+    adjustCommanderDamage(
+      playerId: playerId,
+      commanderId: commanderId,
+      amount: amount,
+    );
   }
 }
