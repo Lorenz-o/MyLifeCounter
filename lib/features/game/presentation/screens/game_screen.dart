@@ -4,6 +4,7 @@ import '../../domain/game_team.dart';
 import '../../domain/game.dart';
 import '../../domain/game_format.dart';
 import '../../domain/game_player.dart';
+import '../../domain/table_configuration.dart';
 import '../controllers/game_session_controller.dart';
 
 class GameScreen extends StatefulWidget {
@@ -40,14 +41,20 @@ class _GameScreenState extends State<GameScreen> {
           body: SafeArea(
             child: Column(
               children: [
-                _GameHeader(game: game, onNewGame: _showNewGameDialog),
+                _GameHeader(
+                  game: game,
+                  onNewGame: _showNewGameDialog,
+                  onTableSettings: _showTableSettings,
+                ),
                 Expanded(
                   child: game.isCompleted
                       ? _GameFinished(game: game)
                       : _PlayerGrid(
                           game: game,
+                          tableConfiguration: _controller.tableConfiguration,
                           onLifeChanged: _controller.adjustLife,
                           onOpenMenu: _showPlayerMenu,
+                          onToggleRotation: _controller.togglePlayerRotation,
                         ),
                 ),
               ],
@@ -101,13 +108,34 @@ class _GameScreenState extends State<GameScreen> {
       },
     );
   }
+
+  void _showTableSettings() {
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: const Color(0xFF142235),
+      builder: (sheetContext) {
+        return _TableLayoutSheet(
+          selectedLayout: _controller.tableConfiguration.layout,
+          onLayoutChanged: (layout) {
+            _controller.setTableLayout(layout);
+            Navigator.pop(sheetContext);
+          },
+        );
+      },
+    );
+  }
 }
 
 class _GameHeader extends StatelessWidget {
   final Game game;
   final VoidCallback onNewGame;
+  final VoidCallback onTableSettings;
 
-  const _GameHeader({required this.game, required this.onNewGame});
+  const _GameHeader({
+    required this.game,
+    required this.onNewGame,
+    required this.onTableSettings,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -147,7 +175,12 @@ class _GameHeader extends StatelessWidget {
               fontWeight: FontWeight.w600,
             ),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: 4),
+          IconButton(
+            tooltip: 'Disposizione tavolo',
+            onPressed: onTableSettings,
+            icon: const Icon(Icons.grid_view_rounded, color: Color(0xFF80B8D0)),
+          ),
           IconButton(
             tooltip: 'Nuova partita',
             onPressed: onNewGame,
@@ -164,13 +197,17 @@ class _GameHeader extends StatelessWidget {
 
 class _PlayerGrid extends StatelessWidget {
   final Game game;
+  final TableConfiguration tableConfiguration;
   final void Function(String playerId, int amount) onLifeChanged;
   final ValueChanged<GamePlayer> onOpenMenu;
+  final ValueChanged<int> onToggleRotation;
 
   const _PlayerGrid({
     required this.game,
+    required this.tableConfiguration,
     required this.onLifeChanged,
     required this.onOpenMenu,
+    required this.onToggleRotation,
   });
 
   @override
@@ -178,12 +215,17 @@ class _PlayerGrid extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final playerCount = game.players.length;
-        final isWide = constraints.maxWidth > constraints.maxHeight;
 
-        final columns = isWide
-            ? (playerCount <= 2 ? 2 : 3)
-            : (playerCount <= 2 ? 1 : 2);
+        if (playerCount == 0) {
+          return const Center(
+            child: Text(
+              'Nessun giocatore',
+              style: TextStyle(color: Colors.white70),
+            ),
+          );
+        }
 
+        final columns = tableConfiguration.columns.clamp(1, playerCount);
         final spacing = 10.0;
         final rows = (playerCount / columns).ceil();
 
@@ -191,7 +233,7 @@ class _PlayerGrid extends StatelessWidget {
             constraints.maxWidth - 24 - spacing * (columns - 1);
 
         final availableHeight =
-            constraints.maxHeight - 16 - spacing * (rows - 1);
+            constraints.maxHeight - 24 - spacing * (rows - 1);
 
         final cellWidth = availableWidth / columns;
         final cellHeight = availableHeight / rows;
@@ -218,15 +260,22 @@ class _PlayerGrid extends StatelessWidget {
                       .where((candidate) => candidate.id == player.teamId)
                       .firstOrNull;
 
-            return _PlayerPanel(
-              key: ValueKey(player.id),
-              game: game,
-              player: player,
-              team: team,
-              onLifeChanged: (amount) {
-                onLifeChanged(player.id, amount);
-              },
-              onOpenMenu: () => onOpenMenu(player),
+            final isRotated = tableConfiguration.isPlayerRotated(index);
+
+            return RotatedBox(
+              quarterTurns: isRotated ? 2 : 0,
+              child: _PlayerPanel(
+                key: ValueKey(player.id),
+                game: game,
+                player: player,
+                team: team,
+                isRotated: isRotated,
+                onLifeChanged: (amount) {
+                  onLifeChanged(player.id, amount);
+                },
+                onOpenMenu: () => onOpenMenu(player),
+                onToggleRotation: () => onToggleRotation(index),
+              ),
             );
           },
         );
@@ -239,16 +288,20 @@ class _PlayerPanel extends StatelessWidget {
   final Game game;
   final GamePlayer player;
   final GameTeam? team;
+  final bool isRotated;
   final ValueChanged<int> onLifeChanged;
   final VoidCallback onOpenMenu;
+  final VoidCallback onToggleRotation;
 
   const _PlayerPanel({
     super.key,
     required this.game,
     required this.player,
     required this.team,
+    required this.isRotated,
     required this.onLifeChanged,
     required this.onOpenMenu,
+    required this.onToggleRotation,
   });
 
   @override
@@ -296,6 +349,18 @@ class _PlayerPanel extends StatelessWidget {
                     fontWeight: FontWeight.bold,
                     letterSpacing: 1,
                   ),
+                ),
+              ),
+              IconButton(
+                visualDensity: VisualDensity.compact,
+                tooltip: isRotated
+                    ? 'Ripristina orientamento'
+                    : 'Ruota giocatore',
+                onPressed: onToggleRotation,
+                icon: const Icon(
+                  Icons.screen_rotation_alt,
+                  color: Color(0xFF80B8D0),
+                  size: 19,
                 ),
               ),
               IconButton(
@@ -612,7 +677,6 @@ class _NewGameSheetState extends State<_NewGameSheet> {
       case GameFormat.sealed:
         return 2;
       case GameFormat.brawl:
-        return 4;
       case GameFormat.twoHeadedGiant:
         return 4;
       case GameFormat.commander:
@@ -713,6 +777,67 @@ class _NewGameSheetState extends State<_NewGameSheet> {
   }
 }
 
+class _TableLayoutSheet extends StatelessWidget {
+  final TableLayoutPreset selectedLayout;
+  final ValueChanged<TableLayoutPreset> onLayoutChanged;
+
+  const _TableLayoutSheet({
+    required this.selectedLayout,
+    required this.onLayoutChanged,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'DISPOSIZIONE DEL TAVOLO',
+              style: TextStyle(
+                color: Color(0xFF63D8F5),
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 12),
+            RadioGroup<TableLayoutPreset>(
+              groupValue: selectedLayout,
+              onChanged: (value) {
+                if (value != null) {
+                  onLayoutChanged(value);
+                }
+              },
+              child: const Column(
+                children: [
+                  RadioListTile<TableLayoutPreset>(
+                    value: TableLayoutPreset.oneColumn,
+                    title: Text('Una colonna'),
+                    activeColor: Color(0xFF63D8F5),
+                  ),
+                  RadioListTile<TableLayoutPreset>(
+                    value: TableLayoutPreset.twoColumns,
+                    title: Text('Due colonne'),
+                    activeColor: Color(0xFF63D8F5),
+                  ),
+                  RadioListTile<TableLayoutPreset>(
+                    value: TableLayoutPreset.threeColumns,
+                    title: Text('Tre colonne'),
+                    activeColor: Color(0xFF63D8F5),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class _GameFinished extends StatelessWidget {
   final Game game;
 
@@ -743,7 +868,8 @@ class _GameFinished extends StatelessWidget {
             const SizedBox(height: 12),
             for (final entry in game.placements.entries)
               Text(
-                '${entry.value}° — ${game.players.firstWhere((p) => p.id == entry.key).displayName}',
+                '${entry.value}° — '
+                '${game.players.firstWhere((p) => p.id == entry.key).displayName}',
                 style: const TextStyle(color: Colors.white),
               ),
           ],

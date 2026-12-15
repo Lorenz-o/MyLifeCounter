@@ -3,11 +3,14 @@ import 'package:flutter/foundation.dart';
 import '../../../game/domain/game.dart';
 import '../../../game/domain/game_format.dart';
 import '../../../game/domain/game_team.dart';
+import '../../../game/domain/table_configuration.dart';
 
 class GameSessionController extends ChangeNotifier {
   Game? _game;
+  TableConfiguration? _tableConfiguration;
 
   Game get game => _game!;
+  TableConfiguration get tableConfiguration => _tableConfiguration!;
 
   GameSessionController() {
     startNewGame(format: GameFormat.commander, playerCount: 4);
@@ -59,6 +62,21 @@ class GameSessionController extends ChangeNotifier {
 
     _game = next.start(startedAt: DateTime.now());
 
+    _tableConfiguration = TableConfiguration(
+      playerCount: playerCount,
+      layout: TableLayoutPreset.twoColumns,
+    );
+
+    notifyListeners();
+  }
+
+  void setTableLayout(TableLayoutPreset layout) {
+    _tableConfiguration = tableConfiguration.copyWith(layout: layout);
+    notifyListeners();
+  }
+
+  void togglePlayerRotation(int playerIndex) {
+    _tableConfiguration = tableConfiguration.togglePlayerRotation(playerIndex);
     notifyListeners();
   }
 
