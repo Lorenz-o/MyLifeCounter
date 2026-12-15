@@ -4,61 +4,68 @@ import 'package:sqflite/sqflite.dart';
 import '../../../core/database/app_database.dart';
 import '../domain/game.dart';
 import '../domain/game_action.dart';
+import '../domain/table_configuration.dart';
 import 'game_json_codec.dart';
+import 'game_session_state_codec.dart';
 
 class StoredGameSession {
   final Game game;
   final List<GameAction> actions;
-  final String undoJson;
+  final TableConfiguration tableConfiguration;
+  final List<GameUndoEntry> undoEntries;
 
   StoredGameSession({
     required this.game,
     required List<GameAction> actions,
-    required this.undoJson,
-  }) : actions = List.unmodifiable(actions);
+    required this.tableConfiguration,
+    required List<GameUndoEntry> undoEntries,
+  }) : actions = List.unmodifiable(actions),
+        undoEntries = List.unmodifiable(undoEntries);
 }
 
 class GameSessionRepository {
   final AppDatabase appDatabase;
   final GameJsonCodec codec;
+  final GameSessionStateCodec stateCodec;
 
   GameSessionRepository({
     required this.appDatabase,
     this.codec = const GameJsonCodec(),
+    this.stateCodec = const GameSessionStateCodec(),
   });
 
   Database get _db => appDatabase.database;
 
-  // ---------------------------------------------------------------------------
-  // SAVE
-  // ---------------------------------------------------------------------------
-
   Future<void> save({
     required Game game,
     required List<GameAction> actions,
-    required String undoJson,
+    required TableConfiguration tableConfiguration,
+    required List<GameUndoEntry> undoEntries,
   }) async {
     final now = DateTime.now().toIso8601String();
 
-    await _db.insert(
-      'game_sessions',
-      {
-        'id': game.id,
-        'status': game.status.name,
-        'format': game.format.name,
-        'game_json': codec.encodeGame(game),
-        'actions_json': codec.encodeActions(actions),
-        'undo_json': undoJson,
-        'created_at': game.createdAt.toIso8601String(),
-        'updated_at': now,
-      },
-      conflictAlgorithm: ConflictAlgorithm.replace,
+    final state = GameSessionState(
+      tableConfiguration: tableConfiguration,
+      undoEntries: undoEntries,
     );
-  }
 
-  // ---------------------------------------------------------------------------
-  // LOAD ONE SESSION
-  // ---------------------------------------------------------------------------
+    await _db.transaction((transaction) async {
+      await transaction.insert(
+        'game_sessions',
+        {
+          'id': game.id,
+          'status': game.status.name,
+          'format': game.format.name,
+          'game_json': codec.encodeGame(game),
+          'actions_json': codec.encodeActions(actions),
+          'undo_json': stateCodec.encode(state),
+          'created_at': game.createdAt.toIso8601String(),
+          'updated_at': now,
+        },
+        conflictAlgorithm: ConflictAlgorithm.replace,
+      );
+    });
+  }
 
   Future<StoredGameSession?> loadSession(String gameId) async {
     final rows = await _db.query(
@@ -68,26 +75,33 @@ class GameSessionRepository {
       limit: 1,
     );
 
-    if (rows.isEmpty) {
-      return null;
-    }
+    if (rows.isEmpty) return null;
 
     final row = rows.first;
 
+    final game = codec.decodeGame(
+      row['game_json'] as String,
+    );
+
+    final state = stateCodec.decode(
+      row['undo_json'] as String,
+    );
+
+    if (state.tableConfiguration.playerCount != game.players.length) {
+      throw const FormatException(
+        'Saved table configuration does not match game players',
+      );
+    }
+
     return StoredGameSession(
-      game: codec.decodeGame(
-        row['game_json'] as String,
-      ),
+      game: game,
       actions: codec.decodeActions(
         row['actions_json'] as String,
       ),
-      undoJson: row['undo_json'] as String,
+      tableConfiguration: state.tableConfiguration,
+      undoEntries: state.undoEntries,
     );
   }
-
-  // ---------------------------------------------------------------------------
-  // LOAD ACTIVE SESSION
-  // ---------------------------------------------------------------------------
 
   Future<StoredGameSession?> loadActiveSession() async {
     final rows = await _db.query(
@@ -98,22 +112,12 @@ class GameSessionRepository {
       limit: 1,
     );
 
-    if (rows.isEmpty) {
-      return null;
-    }
+    if (rows.isEmpty) return null;
 
-    return loadSession(
-      rows.first['id'] as String,
-    );
+    return loadSession(rows.first['id'] as String);
   }
 
-  // ---------------------------------------------------------------------------
-  // LOAD HISTORY
-  // ---------------------------------------------------------------------------
-
-  Future<List<Game>> loadHistory({
-    int limit = 100,
-  }) async {
+  Future<List<Game>> loadHistory({int limit = 100}) async {
     if (limit <= 0) {
       throw ArgumentError.value(limit, 'limit');
     }
@@ -131,15 +135,9 @@ class GameSessionRepository {
     );
 
     return rows.map((row) {
-      return codec.decodeGame(
-        row['game_json'] as String,
-      );
+      return codec.decodeGame(row['game_json'] as String);
     }).toList();
   }
-
-  // ---------------------------------------------------------------------------
-  // DELETE
-  // ---------------------------------------------------------------------------
 
   Future<void> deleteSession(String gameId) async {
     await _db.delete(
@@ -149,11 +147,5 @@ class GameSessionRepository {
     );
   }
 
-  // ---------------------------------------------------------------------------
-  // CLOSE
-  // ---------------------------------------------------------------------------
-
-  Future<void> close() {
-    return appDatabase.close();
-  }
+  Future<void> close() => appDatabase.close();
 }
