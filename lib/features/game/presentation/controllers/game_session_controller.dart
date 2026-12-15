@@ -1,19 +1,29 @@
+
 import 'package:flutter/foundation.dart';
 
-import '../../../game/domain/game.dart';
-import '../../../game/domain/game_action.dart';
-import '../../../game/domain/game_counter_adjustments.dart';
-import '../../../game/domain/game_format.dart';
-import '../../../game/domain/game_player.dart';
-import '../../../game/domain/game_team.dart';
-import '../../../game/domain/table_configuration.dart';
+import '../../../../core/database/app_database.dart';
+import '../../data/game_session_repository.dart';
+import '../../data/game_session_repository.dart';
+import '../../data/game_session_state_codec.dart';
+import '../../domain/game.dart';
+import '../../domain/game_action.dart';
+import '../../domain/game_counter_adjustments.dart';
+import '../../domain/game_format.dart';
+import '../../domain/game_player.dart';
+import '../../domain/game_team.dart';
+import '../../domain/table_configuration.dart';
 
 class GameSessionController extends ChangeNotifier {
   Game? _game;
   TableConfiguration? _tableConfiguration;
 
   final List<GameAction> _actions = [];
-  final List<_UndoEntry> _undoEntries = [];
+  final List<GameUndoEntry> _undoEntries = [];
+
+  GameSessionRepository? _repository;
+  StoredGameSession? _recoveredSession;
+  Future<void> _pendingPersistence = Future.value();
+  Object? _persistenceError;
 
   Game get game => _game!;
   TableConfiguration get tableConfiguration => _tableConfiguration!;
@@ -23,11 +33,106 @@ class GameSessionController extends ChangeNotifier {
 
   GameAction? get lastAction => _actions.isEmpty ? null : _actions.last;
 
+  bool get hasRecoverableSession => _recoveredSession != null;
+  Object? get persistenceError => _persistenceError;
+
   GameSessionController() {
-    startNewGame(format: GameFormat.commander, playerCount: 4);
+    _createNewGame(
+      format: GameFormat.commander,
+      playerCount: 4,
+    );
   }
 
-  void startNewGame({required GameFormat format, required int playerCount}) {
+  GameSessionController._withSession(
+      StoredGameSession session,
+      GameSessionRepository repository,
+      ) {
+    _repository = repository;
+    _game = session.game;
+    _tableConfiguration = session.tableConfiguration;
+    _actions.addAll(session.actions);
+    _undoEntries.addAll(session.undoEntries);
+  }
+
+  static Future<GameSessionController> initialize({
+    required GameSessionRepository repository,
+  }) async {
+    final stored = await repository.loadActiveSession();
+
+    if (stored != null) {
+      final controller = GameSessionController._withSession(
+        stored,
+        repository,
+      );
+
+      controller._recoveredSession = stored;
+      return controller;
+    }
+
+    final controller = GameSessionController();
+    controller._repository = repository;
+    controller._schedulePersistence();
+    return controller;
+  }
+
+  /// Conferma il ripristino della partita recuperata.
+  void resumeRecoveredSession() {
+    if (_recoveredSession == null) return;
+
+    _recoveredSession = null;
+    notifyListeners();
+  }
+
+  /// Archivia come abbandonata la partita recuperata e ne avvia una nuova.
+  void discardRecoveredSessionAndStartNewGame({
+    required GameFormat format,
+    required int playerCount,
+  }) {
+    final recovered = _recoveredSession;
+
+    if (recovered == null) {
+      startNewGame(format: format, playerCount: playerCount);
+      return;
+    }
+
+    _game = recovered.game.abandon(
+      abandonedAt: DateTime.now(),
+    );
+    _recoveredSession = null;
+
+    _schedulePersistence();
+
+    _createNewGame(
+      format: format,
+      playerCount: playerCount,
+    );
+
+    _schedulePersistence();
+    notifyListeners();
+  }
+
+  void startNewGame({
+    required GameFormat format,
+    required int playerCount,
+  }) {
+    if (game.isInProgress) {
+      _game = game.abandon(abandonedAt: DateTime.now());
+      _schedulePersistence();
+    }
+
+    _createNewGame(
+      format: format,
+      playerCount: playerCount,
+    );
+
+    _schedulePersistence();
+    notifyListeners();
+  }
+
+  void _createNewGame({
+    required GameFormat format,
+    required int playerCount,
+  }) {
     var next = Game.create(
       id: 'game-${DateTime.now().microsecondsSinceEpoch}',
       format: format,
@@ -80,17 +185,19 @@ class GameSessionController extends ChangeNotifier {
 
     _actions.clear();
     _undoEntries.clear();
-
-    notifyListeners();
   }
 
   void setTableLayout(TableLayoutPreset layout) {
     _tableConfiguration = tableConfiguration.copyWith(layout: layout);
+    _schedulePersistence();
     notifyListeners();
   }
 
   void togglePlayerRotation(int playerIndex) {
-    _tableConfiguration = tableConfiguration.togglePlayerRotation(playerIndex);
+    _tableConfiguration = tableConfiguration.togglePlayerRotation(
+      playerIndex,
+    );
+    _schedulePersistence();
     notifyListeners();
   }
 
@@ -162,7 +269,10 @@ class GameSessionController extends ChangeNotifier {
   void withdraw(String playerId) {
     final player = _playerById(playerId);
 
-    final updated = game.withdrawPlayer(playerId, withdrawnAt: DateTime.now());
+    final updated = game.withdrawPlayer(
+      playerId,
+      withdrawnAt: DateTime.now(),
+    );
 
     _commit(
       updated,
@@ -183,25 +293,28 @@ class GameSessionController extends ChangeNotifier {
       DateTime.now(),
     );
 
+    _schedulePersistence();
     notifyListeners();
     return true;
   }
 
+  Future<void> flushPersistence() => _pendingPersistence;
+
   GamePlayer _playerById(String playerId) {
     return game.players.firstWhere(
-      (player) => player.id == playerId,
+          (player) => player.id == playerId,
       orElse: () => throw ArgumentError('Player not found: $playerId'),
     );
   }
 
   void _commit(
-    Game updatedGame, {
-    required GameActionType type,
-    required String playerId,
-    required String playerName,
-    required int amount,
-    String? sourceId,
-  }) {
+      Game updatedGame, {
+        required GameActionType type,
+        required String playerId,
+        required String playerName,
+        required int amount,
+        String? sourceId,
+      }) {
     final previousGame = game;
 
     if (identical(previousGame, updatedGame)) return;
@@ -219,19 +332,43 @@ class GameSessionController extends ChangeNotifier {
     );
 
     _undoEntries.add(
-      _UndoEntry(actionIndex: _actions.length, gameBefore: previousGame),
+      GameUndoEntry(
+        actionIndex: _actions.length,
+        gameBefore: previousGame,
+      ),
     );
 
     _actions.add(action);
     _game = updatedGame;
 
+    _schedulePersistence();
     notifyListeners();
   }
-}
 
-class _UndoEntry {
-  final int actionIndex;
-  final Game gameBefore;
+  void _schedulePersistence() {
+    final repository = _repository;
+    if (repository == null) return;
 
-  const _UndoEntry({required this.actionIndex, required this.gameBefore});
+    final gameSnapshot = game;
+    final actionsSnapshot = List<GameAction>.of(_actions);
+    final undoSnapshot = List<GameUndoEntry>.of(_undoEntries);
+    final tableSnapshot = tableConfiguration;
+
+    _pendingPersistence = _pendingPersistence
+        .catchError((Object _) {})
+        .then((_) {
+      return repository.save(
+        game: gameSnapshot,
+        actions: actionsSnapshot,
+        tableConfiguration: tableSnapshot,
+        undoEntries: undoSnapshot,
+      );
+    })
+        .then((_) {
+      _persistenceError = null;
+    }).catchError((Object error) {
+      _persistenceError = error;
+      notifyListeners();
+    });
+  }
 }

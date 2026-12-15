@@ -1,11 +1,13 @@
 import 'package:material_ui/material_ui.dart';
-
+import '../../../../core/database/app_database.dart';
+import '../../data/game_session_repository.dart';
 import '../../domain/game_team.dart';
 import '../../domain/game.dart';
 import '../../domain/game_format.dart';
 import '../../domain/game_player.dart';
 import '../../domain/table_configuration.dart';
 import '../controllers/game_session_controller.dart';
+
 
 class GameScreen extends StatefulWidget {
   const GameScreen({super.key});
@@ -15,26 +17,183 @@ class GameScreen extends StatefulWidget {
 }
 
 class _GameScreenState extends State<GameScreen> {
-  late final GameSessionController _controller;
+  GameSessionController? _controller;
+  Object? _initializationError;
+
+  bool _recoveryDialogShown = false;
 
   @override
   void initState() {
     super.initState();
-    _controller = GameSessionController();
+    _initialize();
+  }
+
+  Future<void> _initialize() async {
+    AppDatabase? database;
+
+    try {
+      database = await AppDatabase.open();
+
+      final repository = GameSessionRepository(
+        appDatabase: database,
+      );
+
+      final controller = await GameSessionController.initialize(
+        repository: repository,
+      );
+
+      if (!mounted) {
+        controller.dispose();
+        await repository.close();
+        return;
+      }
+
+      setState(() {
+        _controller = controller;
+      });
+
+      if (controller.hasRecoverableSession) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          _showRecoveryDialog();
+        });
+      }
+    } catch (error) {
+      if (database != null) {
+        await database.close();
+      }
+
+      if (!mounted) return;
+
+      setState(() {
+        _initializationError = error;
+      });
+    }
+  }
+
+  Future<void> _showRecoveryDialog() async {
+    final controller = _controller;
+
+    if (!mounted ||
+        controller == null ||
+        !controller.hasRecoverableSession ||
+        _recoveryDialogShown) {
+      return;
+    }
+
+    _recoveryDialogShown = true;
+
+    final resume = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) {
+        return AlertDialog(
+          title: const Text('Partita interrotta'),
+          content: const Text(
+            'È stata trovata una partita non terminata. '
+                'Vuoi riprenderla?',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.pop(dialogContext, false);
+              },
+              child: const Text('Nuova partita'),
+            ),
+            FilledButton(
+              onPressed: () {
+                Navigator.pop(dialogContext, true);
+              },
+              child: const Text('Riprendi'),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (!mounted) return;
+
+    if (resume == true) {
+      controller.resumeRecoveredSession();
+    } else {
+      _showNewGameDialog(
+        replacingRecoveredSession: true,
+      );
+    }
   }
 
   @override
   void dispose() {
-    _controller.dispose();
+    _controller?.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
+    final controller = _controller;
+
+    if (_initializationError != null) {
+      return Scaffold(
+        backgroundColor: const Color(0xFF080F18),
+        body: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(
+                  Icons.error_outline,
+                  color: Color(0xFFE78383),
+                  size: 42,
+                ),
+                const SizedBox(height: 16),
+                const Text(
+                  'Impossibile inizializzare il database',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  '$_initializationError',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    color: Colors.white70,
+                  ),
+                ),
+                const SizedBox(height: 20),
+                FilledButton(
+                  onPressed: () {
+                    setState(() {
+                      _initializationError = null;
+                    });
+                    _initialize();
+                  },
+                  child: const Text('Riprova'),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
+    if (controller == null) {
+      return const Scaffold(
+        backgroundColor: Color(0xFF080F18),
+        body: Center(
+          child: CircularProgressIndicator(
+            color: Color(0xFF63D8F5),
+          ),
+        ),
+      );
+    }
+
     return AnimatedBuilder(
-      animation: _controller,
+      animation: controller,
       builder: (context, _) {
-        final game = _controller.game;
+        final game = controller.game;
 
         return Scaffold(
           backgroundColor: const Color(0xFF080F18),
@@ -45,19 +204,51 @@ class _GameScreenState extends State<GameScreen> {
                   game: game,
                   onNewGame: _showNewGameDialog,
                   onTableSettings: _showTableSettings,
-                  onUndo: _controller.undo,
-                  canUndo: _controller.canUndo,
+                  onUndo: controller.undo,
+                  canUndo: controller.canUndo,
                 ),
+
+                if (controller.persistenceError != null)
+                  const Padding(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 6,
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          Icons.warning_amber_rounded,
+                          color: Color(0xFFE78383),
+                          size: 18,
+                        ),
+                        SizedBox(width: 8),
+                        Flexible(
+                          child: Text(
+                            'Impossibile salvare la partita. '
+                                'I dati potrebbero non essere aggiornati.',
+                            style: TextStyle(
+                              color: Color(0xFFE78383),
+                              fontSize: 12,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+
                 Expanded(
                   child: game.isCompleted
                       ? _GameFinished(game: game)
                       : _PlayerGrid(
-                          game: game,
-                          tableConfiguration: _controller.tableConfiguration,
-                          onLifeChanged: _controller.adjustLife,
-                          onOpenMenu: _showPlayerMenu,
-                          onToggleRotation: _controller.togglePlayerRotation,
-                        ),
+                    game: game,
+                    tableConfiguration:
+                    controller.tableConfiguration,
+                    onLifeChanged: controller.adjustLife,
+                    onOpenMenu: _showPlayerMenu,
+                    onToggleRotation:
+                    controller.togglePlayerRotation,
+                  ),
                 ),
               ],
             ),
@@ -68,6 +259,9 @@ class _GameScreenState extends State<GameScreen> {
   }
 
   void _showPlayerMenu(GamePlayer player) {
+    final controller = _controller;
+    if (controller == null) return;
+
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -75,25 +269,27 @@ class _GameScreenState extends State<GameScreen> {
       builder: (sheetContext) {
         return StatefulBuilder(
           builder: (context, setSheetState) {
-            final currentGame = _controller.game;
+            final currentGame = controller.game;
 
             final currentPlayer = currentGame.players.firstWhere(
-              (candidate) => candidate.id == player.id,
+                  (candidate) => candidate.id == player.id,
             );
 
             // Nel Two-Headed Giant il veleno è condiviso:
-            // usiamo il primo membro della squadra come riferimento
-            // per memorizzare tutte le variazioni del totale.
+            // usiamo il primo membro della squadra come riferimento.
             final poisonOwnerId =
-                currentGame.usesSharedTeamPoison && currentPlayer.teamId != null
+            currentGame.usesSharedTeamPoison &&
+                currentPlayer.teamId != null
                 ? currentGame.teams
-                      .firstWhere((team) => team.id == currentPlayer.teamId)
-                      .playerIds
-                      .first
+                .firstWhere(
+                  (team) => team.id == currentPlayer.teamId,
+            )
+                .playerIds
+                .first
                 : currentPlayer.id;
 
             void refreshAfterCounterChange() {
-              if (_controller.game.isCompleted) {
+              if (controller.game.isCompleted) {
                 Navigator.pop(sheetContext);
               } else {
                 setSheetState(() {});
@@ -104,20 +300,25 @@ class _GameScreenState extends State<GameScreen> {
               game: currentGame,
               player: currentPlayer,
               onAddPoison: (amount) {
-                _controller.addPoison(poisonOwnerId, amount);
+                controller.addPoison(
+                  poisonOwnerId,
+                  amount,
+                );
+
                 refreshAfterCounterChange();
               },
               onAddCommanderDamage: (commanderId, amount) {
-                _controller.addCommanderDamage(
+                controller.addCommanderDamage(
                   playerId: currentPlayer.id,
                   commanderId: commanderId,
                   amount: amount,
                 );
+
                 refreshAfterCounterChange();
               },
               onWithdraw: () {
                 Navigator.pop(sheetContext);
-                _controller.withdraw(currentPlayer.id);
+                controller.withdraw(currentPlayer.id);
               },
             );
           },
@@ -126,7 +327,12 @@ class _GameScreenState extends State<GameScreen> {
     );
   }
 
-  void _showNewGameDialog() {
+  void _showNewGameDialog({
+    bool replacingRecoveredSession = false,
+  }) {
+    final controller = _controller;
+    if (controller == null) return;
+
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -134,7 +340,18 @@ class _GameScreenState extends State<GameScreen> {
       builder: (sheetContext) {
         return _NewGameSheet(
           onStart: (format, count) {
-            _controller.startNewGame(format: format, playerCount: count);
+            if (replacingRecoveredSession) {
+              controller.discardRecoveredSessionAndStartNewGame(
+                format: format,
+                playerCount: count,
+              );
+            } else {
+              controller.startNewGame(
+                format: format,
+                playerCount: count,
+              );
+            }
+
             Navigator.pop(sheetContext);
           },
         );
@@ -143,14 +360,17 @@ class _GameScreenState extends State<GameScreen> {
   }
 
   void _showTableSettings() {
+    final controller = _controller;
+    if (controller == null) return;
+
     showModalBottomSheet<void>(
       context: context,
       backgroundColor: const Color(0xFF142235),
       builder: (sheetContext) {
         return _TableLayoutSheet(
-          selectedLayout: _controller.tableConfiguration.layout,
+          selectedLayout: controller.tableConfiguration.layout,
           onLayoutChanged: (layout) {
-            _controller.setTableLayout(layout);
+            controller.setTableLayout(layout);
             Navigator.pop(sheetContext);
           },
         );
