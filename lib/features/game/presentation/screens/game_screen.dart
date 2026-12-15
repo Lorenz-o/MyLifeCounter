@@ -45,6 +45,8 @@ class _GameScreenState extends State<GameScreen> {
                   game: game,
                   onNewGame: _showNewGameDialog,
                   onTableSettings: _showTableSettings,
+                  onUndo: _controller.undo,
+                  canUndo: _controller.canUndo,
                 ),
                 Expanded(
                   child: game.isCompleted
@@ -148,11 +150,15 @@ class _GameHeader extends StatelessWidget {
   final Game game;
   final VoidCallback onNewGame;
   final VoidCallback onTableSettings;
+  final VoidCallback onUndo;
+  final bool canUndo;
 
   const _GameHeader({
     required this.game,
     required this.onNewGame,
     required this.onTableSettings,
+    required this.onUndo,
+    required this.canUndo,
   });
 
   @override
@@ -194,6 +200,11 @@ class _GameHeader extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 4),
+          IconButton(
+            tooltip: 'Annulla ultima azione',
+            onPressed: canUndo ? onUndo : null,
+            icon: const Icon(Icons.undo_rounded, color: Color(0xFF63D8F5)),
+          ),
           IconButton(
             tooltip: 'Disposizione tavolo',
             onPressed: onTableSettings,

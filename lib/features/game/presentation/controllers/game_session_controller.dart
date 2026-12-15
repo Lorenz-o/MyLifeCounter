@@ -1,8 +1,10 @@
 import 'package:flutter/foundation.dart';
 
 import '../../../game/domain/game.dart';
+import '../../../game/domain/game_action.dart';
 import '../../../game/domain/game_counter_adjustments.dart';
 import '../../../game/domain/game_format.dart';
+import '../../../game/domain/game_player.dart';
 import '../../../game/domain/game_team.dart';
 import '../../../game/domain/table_configuration.dart';
 
@@ -10,8 +12,16 @@ class GameSessionController extends ChangeNotifier {
   Game? _game;
   TableConfiguration? _tableConfiguration;
 
+  final List<GameAction> _actions = [];
+  final List<_UndoEntry> _undoEntries = [];
+
   Game get game => _game!;
   TableConfiguration get tableConfiguration => _tableConfiguration!;
+
+  List<GameAction> get actions => List.unmodifiable(_actions);
+  bool get canUndo => _undoEntries.isNotEmpty;
+
+  GameAction? get lastAction => _actions.isEmpty ? null : _actions.last;
 
   GameSessionController() {
     startNewGame(format: GameFormat.commander, playerCount: 4);
@@ -68,6 +78,9 @@ class GameSessionController extends ChangeNotifier {
       layout: TableLayoutPreset.twoColumns,
     );
 
+    _actions.clear();
+    _undoEntries.clear();
+
     notifyListeners();
   }
 
@@ -82,13 +95,33 @@ class GameSessionController extends ChangeNotifier {
   }
 
   void adjustLife(String playerId, int amount) {
-    _game = game.adjustPlayerLife(playerId, amount);
-    notifyListeners();
+    final player = _playerById(playerId);
+    final updated = game.adjustPlayerLife(playerId, amount);
+
+    _commit(
+      updated,
+      type: GameActionType.life,
+      playerId: playerId,
+      playerName: player.displayName,
+      amount: amount,
+    );
   }
 
   void adjustPoison(String playerId, int amount) {
-    _game = game.adjustPoisonCounters(playerId, amount);
-    notifyListeners();
+    final player = _playerById(playerId);
+    final updated = game.adjustPoisonCounters(playerId, amount);
+
+    _commit(
+      updated,
+      type: GameActionType.poison,
+      playerId: playerId,
+      playerName: player.displayName,
+      amount: amount,
+    );
+  }
+
+  void addPoison(String playerId, int amount) {
+    adjustPoison(playerId, amount);
   }
 
   void adjustCommanderDamage({
@@ -96,23 +129,22 @@ class GameSessionController extends ChangeNotifier {
     required String commanderId,
     required int amount,
   }) {
-    _game = game.adjustCommanderDamage(
+    final player = _playerById(playerId);
+
+    final updated = game.adjustCommanderDamage(
       playerId: playerId,
       commanderId: commanderId,
       amount: amount,
     );
 
-    notifyListeners();
-  }
-
-  void withdraw(String playerId) {
-    _game = game.withdrawPlayer(playerId, withdrawnAt: DateTime.now());
-
-    notifyListeners();
-  }
-
-  void addPoison(String playerId, int amount) {
-    adjustPoison(playerId, amount);
+    _commit(
+      updated,
+      type: GameActionType.commanderDamage,
+      playerId: playerId,
+      playerName: player.displayName,
+      sourceId: commanderId,
+      amount: amount,
+    );
   }
 
   void addCommanderDamage({
@@ -126,4 +158,80 @@ class GameSessionController extends ChangeNotifier {
       amount: amount,
     );
   }
+
+  void withdraw(String playerId) {
+    final player = _playerById(playerId);
+
+    final updated = game.withdrawPlayer(playerId, withdrawnAt: DateTime.now());
+
+    _commit(
+      updated,
+      type: GameActionType.withdrawal,
+      playerId: playerId,
+      playerName: player.displayName,
+      amount: 0,
+    );
+  }
+
+  bool undo() {
+    if (_undoEntries.isEmpty) return false;
+
+    final entry = _undoEntries.removeLast();
+
+    _game = entry.gameBefore;
+    _actions[entry.actionIndex] = _actions[entry.actionIndex].markUndone(
+      DateTime.now(),
+    );
+
+    notifyListeners();
+    return true;
+  }
+
+  GamePlayer _playerById(String playerId) {
+    return game.players.firstWhere(
+      (player) => player.id == playerId,
+      orElse: () => throw ArgumentError('Player not found: $playerId'),
+    );
+  }
+
+  void _commit(
+    Game updatedGame, {
+    required GameActionType type,
+    required String playerId,
+    required String playerName,
+    required int amount,
+    String? sourceId,
+  }) {
+    final previousGame = game;
+
+    if (identical(previousGame, updatedGame)) return;
+
+    final now = DateTime.now();
+
+    final action = GameAction(
+      id: 'action-${now.microsecondsSinceEpoch}-${_actions.length}',
+      type: type,
+      playerId: playerId,
+      playerName: playerName,
+      sourceId: sourceId,
+      amount: amount,
+      occurredAt: now,
+    );
+
+    _undoEntries.add(
+      _UndoEntry(actionIndex: _actions.length, gameBefore: previousGame),
+    );
+
+    _actions.add(action);
+    _game = updatedGame;
+
+    notifyListeners();
+  }
+}
+
+class _UndoEntry {
+  final int actionIndex;
+  final Game gameBefore;
+
+  const _UndoEntry({required this.actionIndex, required this.gameBefore});
 }
