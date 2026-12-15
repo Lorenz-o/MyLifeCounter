@@ -75,9 +75,25 @@ class _GameScreenState extends State<GameScreen> {
       builder: (sheetContext) {
         return StatefulBuilder(
           builder: (context, setSheetState) {
-            final currentPlayer = _controller.game.players.firstWhere(
-              (candidate) => candidate.id == player.id,
+            final currentGame = _controller.game;
+
+            final currentPlayer = currentGame.players.firstWhere(
+                  (candidate) => candidate.id == player.id,
             );
+
+            // Nel Two-Headed Giant il veleno è condiviso:
+            // usiamo il primo membro della squadra come riferimento
+            // per memorizzare tutte le variazioni del totale.
+            final poisonOwnerId =
+            currentGame.usesSharedTeamPoison &&
+                currentPlayer.teamId != null
+                ? currentGame.teams
+                .firstWhere(
+                  (team) => team.id == currentPlayer.teamId,
+            )
+                .playerIds
+                .first
+                : currentPlayer.id;
 
             void refreshAfterCounterChange() {
               if (_controller.game.isCompleted) {
@@ -88,10 +104,10 @@ class _GameScreenState extends State<GameScreen> {
             }
 
             return _PlayerMenu(
-              game: _controller.game,
+              game: currentGame,
               player: currentPlayer,
               onAddPoison: (amount) {
-                _controller.addPoison(currentPlayer.id, amount);
+                _controller.addPoison(poisonOwnerId, amount);
                 refreshAfterCounterChange();
               },
               onAddCommanderDamage: (commanderId, amount) {
@@ -112,7 +128,6 @@ class _GameScreenState extends State<GameScreen> {
       },
     );
   }
-
   void _showNewGameDialog() {
     showModalBottomSheet<void>(
       context: context,
@@ -603,8 +618,10 @@ class _PlayerMenu extends StatelessWidget {
               ),
               const SizedBox(height: 8),
               _CounterStepper(
-                label: 'Veleno',
-                value: player.poisonCounters,
+                label: game.usesSharedTeamPoison
+                    ? 'Veleno squadra'
+                    : 'Veleno',
+                value: poison,
                 onDecrease: () => onAddPoison(-1),
                 onIncrease: () => onAddPoison(1),
               ),
