@@ -1,0 +1,128 @@
+
+import 'dart:io';
+
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:my_life_counter/app/my_life_counter_app.dart';
+
+late Directory testSupportDirectory;
+
+const pathProviderChannel = MethodChannel(
+  'plugins.flutter.io/path_provider',
+);
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  setUp(() async {
+    testSupportDirectory = await Directory.systemTemp.createTemp(
+      'my_life_counter_test_',
+    );
+
+    pathProviderChannel.setMockMethodCallHandler((call) async {
+      if (call.method == 'getApplicationSupportPath') {
+        return testSupportDirectory.path;
+      }
+
+      throw MissingPluginException(
+        'Metodo path_provider non gestito: ${call.method}',
+      );
+    });
+  });
+
+  tearDown(() async {
+    pathProviderChannel.setMockMethodCallHandler(null);
+
+    if (await testSupportDirectory.exists()) {
+      await testSupportDirectory.delete(recursive: true);
+    }
+  });
+
+  group('MyLifeCounter UI', () {
+    testWidgets('starts with four Commander players', (tester) async {
+      await setViewport(tester, const Size(1440, 900));
+      await tester.pumpWidget(const MyLifeCounterApp());
+      await pumpUntilReady(tester);
+
+      expect(find.text('MY LIFE COUNTER'), findsOneWidget);
+      expect(find.text('GIOCATORE 1'), findsOneWidget);
+      expect(find.text('GIOCATORE 2'), findsOneWidget);
+      expect(find.text('GIOCATORE 3'), findsOneWidget);
+      expect(find.text('GIOCATORE 4'), findsOneWidget);
+      expect(find.text('40'), findsNWidgets(4));
+    });
+
+    testWidgets('tap increases life by one', (tester) async {
+      await setViewport(tester, const Size(1440, 900));
+      await tester.pumpWidget(const MyLifeCounterApp());
+      await pumpUntilReady(tester);
+
+      await tester.tap(find.text('+').first);
+      await tester.pump();
+
+      expect(find.text('41'), findsOneWidget);
+    });
+
+    testWidgets('long press decreases life by ten', (tester) async {
+      await setViewport(tester, const Size(1440, 900));
+      await tester.pumpWidget(const MyLifeCounterApp());
+      await pumpUntilReady(tester);
+
+      await tester.longPress(find.text('−').first);
+      await tester.pump();
+
+      expect(find.text('30'), findsOneWidget);
+    });
+
+    testWidgets('renders on a compact phone viewport', (tester) async {
+      await setViewport(tester, const Size(360, 640));
+      await tester.pumpWidget(const MyLifeCounterApp());
+      await pumpUntilReady(tester);
+
+      expect(find.text('MY LIFE COUNTER'), findsOneWidget);
+      expect(find.text('GIOCATORE 1'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  });
+}
+
+Future<void> setViewport(
+    WidgetTester tester,
+    Size size,
+    ) async {
+  tester.view.physicalSize = size;
+  tester.view.devicePixelRatio = 1;
+
+  addTearDown(tester.view.resetPhysicalSize);
+  addTearDown(tester.view.resetDevicePixelRatio);
+}
+
+Future<void> pumpUntilReady(WidgetTester tester) async {
+  for (var i = 0; i < 30; i++) {
+    await tester.pump(const Duration(milliseconds: 100));
+
+    if (find.text('MY LIFE COUNTER').evaluate().isNotEmpty) {
+      return;
+    }
+
+    if (find.text('Impossibile inizializzare il database')
+        .evaluate()
+        .isNotEmpty) {
+      final visibleTexts = tester
+          .widgetList<Text>(find.byType(Text))
+          .map((widget) => widget.data ?? widget.textSpan?.toPlainText() ?? '')
+          .where((text) => text.isNotEmpty)
+          .toList();
+
+      throw TestFailure(
+        'Errore inizializzazione. Testi mostrati: '
+            '${visibleTexts.join(' | ')}',
+      );
+    }
+  }
+
+  throw TestFailure(
+    'La schermata non ha completato l’inizializzazione.',
+  );
+}
