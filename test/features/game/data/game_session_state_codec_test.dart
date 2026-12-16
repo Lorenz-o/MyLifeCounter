@@ -1,6 +1,5 @@
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:my_life_counter/features/game/data/game_json_codec.dart';
 import 'package:my_life_counter/features/game/data/game_session_state_codec.dart';
 import 'package:my_life_counter/features/game/domain/game.dart';
 import 'package:my_life_counter/features/game/domain/game_format.dart';

@@ -8,6 +8,8 @@ import '../../domain/game_player.dart';
 import '../../domain/table_configuration.dart';
 import '../controllers/game_session_controller.dart';
 import 'dart:async';
+import '../../../players/data/player_repository.dart';
+import '../../../players/presentation/screens/players_screen.dart';
 
 class GameScreen extends StatefulWidget {
   const GameScreen({super.key});
@@ -19,7 +21,7 @@ class GameScreen extends StatefulWidget {
 class _GameScreenState extends State<GameScreen> {
   GameSessionController? _controller;
   Object? _initializationError;
-
+  PlayerRepository? _playerRepository;
   bool _recoveryDialogShown = false;
 
   @override
@@ -38,6 +40,10 @@ class _GameScreenState extends State<GameScreen> {
         appDatabase: database,
       );
 
+      final playerRepository = PlayerRepository(
+        appDatabase: database,
+      );
+
       final controller = await GameSessionController.initialize(
         repository: repository,
       );
@@ -50,6 +56,7 @@ class _GameScreenState extends State<GameScreen> {
 
       setState(() {
         _controller = controller;
+        _playerRepository = playerRepository;
       });
 
       if (controller.hasRecoverableSession) {
@@ -383,6 +390,18 @@ class _GameScreenState extends State<GameScreen> {
       },
     );
   }
+
+  void _showPlayers() {
+    final repository = _playerRepository;
+    if (repository == null) return;
+
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => PlayersScreen(repository: repository),
+      ),
+    );
+  }
+
 }
 
 class _GameHeader extends StatelessWidget {
