@@ -83,5 +83,53 @@ void main() {
       expect(player.poisonCounters, 4);
       expect(player.commanderDamageReceived['commander-2'], 7);
     });
+
+    test('preserves multiple commander identities and their damage', () {
+      var game = Game.create(
+        id: 'game-multiple-commanders',
+        format: GameFormat.commander,
+        createdAt: DateTime(2026, 12, 16),
+      );
+
+      game = game.addPlayer(
+        game.createPlayer(
+          id: 'player-1',
+          displayName: 'Player One',
+          commanderIds: const ['commander-1'],
+        ),
+      );
+
+      game = game.addPlayer(
+        game.createPlayer(
+          id: 'player-2',
+          displayName: 'Player Two',
+          commanderIds: const ['commander-2', 'commander-3'],
+        ),
+      );
+
+      game = game.start(startedAt: DateTime(2026, 12, 16, 10));
+
+      game = game
+          .addCommanderDamage(
+            playerId: 'player-1',
+            commanderId: 'commander-2',
+            amount: 12,
+          )
+          .addCommanderDamage(
+            playerId: 'player-1',
+            commanderId: 'commander-3',
+            amount: 9,
+          );
+
+      final restored = codec.decodeGame(codec.encodeGame(game));
+      final player = restored.players.first;
+
+      expect(player.commanderIds, ['commander-1']);
+      expect(player.commanderDamageReceived, {
+        'commander-2': 12,
+        'commander-3': 9,
+      });
+      expect(player.isEliminated, isFalse);
+    });
   });
 }

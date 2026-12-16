@@ -51,6 +51,54 @@ void main() {
       expect(game.exitEvents, isEmpty);
     });
 
+    test('rejects the same commander ID assigned to two players', () {
+      final duplicateCommanderPlayer = GamePlayer(
+        id: 'gp-3',
+        displayName: 'Player 3',
+        startingLife: 40,
+        commanderIds: const ['commander-1'],
+      );
+
+      expect(
+        () => game.addPlayer(duplicateCommanderPlayer),
+        throwsArgumentError,
+      );
+    });
+
+    test('rejects damage referencing an unknown commander', () {
+      final invalidPlayer = player1.copyWith(
+        commanderDamageReceived: const {'unknown-commander': 5},
+      );
+
+      expect(
+        () => Game(
+          id: 'invalid-game',
+          format: GameFormat.commander,
+          configuration: configuration,
+          players: [invalidPlayer, player2],
+          createdAt: createdAt,
+        ),
+        throwsArgumentError,
+      );
+    });
+
+    test('rejects damage from the player s own commander', () {
+      final invalidPlayer = player1.copyWith(
+        commanderDamageReceived: const {'commander-1': 5},
+      );
+
+      expect(
+        () => Game(
+          id: 'invalid-game',
+          format: GameFormat.commander,
+          configuration: configuration,
+          players: [invalidPlayer, player2],
+          createdAt: createdAt,
+        ),
+        throwsArgumentError,
+      );
+    });
+
     test('adds a player during preparation', () {
       final player3 = GamePlayer(
         id: 'gp-3',

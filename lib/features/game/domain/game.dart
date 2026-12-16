@@ -187,6 +187,43 @@ class Game {
         finishedAt == null) {
       throw ArgumentError('Cancelled or abandoned game needs a finish date');
     }
+
+    final commanderOwners = <String, String>{};
+
+    for (final player in players) {
+      for (final commanderId in player.commanderIds) {
+        final previousOwner = commanderOwners.putIfAbsent(
+          commanderId,
+          () => player.id,
+        );
+
+        if (previousOwner != player.id) {
+          throw ArgumentError(
+            'Commander ID "$commanderId" is assigned to '
+            'multiple players',
+          );
+        }
+      }
+    }
+
+    for (final player in players) {
+      for (final commanderId in player.commanderDamageReceived.keys) {
+        final ownerId = commanderOwners[commanderId];
+
+        if (ownerId == null) {
+          throw ArgumentError(
+            'Commander damage references an unknown commander: '
+            '"$commanderId"',
+          );
+        }
+
+        if (ownerId == player.id) {
+          throw ArgumentError(
+            'A player cannot receive damage from their own commander',
+          );
+        }
+      }
+    }
   }
 
   factory Game.create({

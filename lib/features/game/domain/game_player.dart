@@ -65,8 +65,12 @@ class GamePlayer {
       throw ArgumentError.value(poisonCounters, 'poisonCounters');
     }
 
-    if (this.commanderIds.any((id) => id.trim().isEmpty)) {
-      throw ArgumentError.value(commanderIds, 'commanderIds');
+    if (this.commanderIds.any((id) => id.trim().isEmpty || id != id.trim())) {
+      throw ArgumentError.value(
+        commanderIds,
+        'commanderIds',
+        'Commander IDs must be non-empty and trimmed',
+      );
     }
 
     if (this.commanderIds.toSet().length != this.commanderIds.length) {
@@ -78,7 +82,9 @@ class GamePlayer {
     }
 
     for (final entry in this.commanderDamageReceived.entries) {
-      if (entry.key.trim().isEmpty || entry.value < 0) {
+      if (entry.key.trim().isEmpty ||
+          entry.key != entry.key.trim() ||
+          entry.value < 0) {
         throw ArgumentError.value(
           commanderDamageReceived,
           'commanderDamageReceived',
