@@ -301,6 +301,50 @@ class Game {
     return _copyWith(players: [...players, configuredPlayer]);
   }
 
+  Game updatePlayerProfile({
+    required String gamePlayerId,
+    required String? profileId,
+  }) {
+    _requireStatus(GameStatus.inProgress);
+
+    final playerIndex = players.indexWhere(
+          (player) => player.id == gamePlayerId,
+    );
+
+    if (playerIndex == -1) {
+      throw ArgumentError('Player not found: $gamePlayerId');
+    }
+
+    if (profileId != null) {
+      if (profileId.trim().isEmpty) {
+        throw ArgumentError.value(profileId, 'profileId');
+      }
+
+      final alreadyAssigned = players.any(
+            (player) =>
+        player.id != gamePlayerId &&
+            player.playerId == profileId,
+      );
+
+      if (alreadyAssigned) {
+        throw StateError(
+          'This profile is already assigned to another player',
+        );
+      }
+    }
+
+    final updatedPlayers = players.map((player) {
+      if (player.id != gamePlayerId) return player;
+
+      return player.copyWith(
+        playerId: profileId,
+        clearPlayerId: profileId == null,
+      );
+    }).toList();
+
+    return _copyWith(players: updatedPlayers);
+  }
+
   Game removePlayer(String playerId) {
     _requireStatus(GameStatus.preparing);
 

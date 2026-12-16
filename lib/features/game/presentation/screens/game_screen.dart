@@ -1,6 +1,6 @@
 
 import 'dart:async';
-
+import '../../../players/domain/player.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/database/app_database.dart';
@@ -20,6 +20,7 @@ class GameScreen extends StatefulWidget {
   @override
   State<GameScreen> createState() => _GameScreenState();
 }
+
 
 class _GameScreenState extends State<GameScreen> {
   GameSessionController? _controller;
@@ -290,8 +291,6 @@ class _GameScreenState extends State<GameScreen> {
                   (candidate) => candidate.id == player.id,
             );
 
-            // Nel Two-Headed Giant il veleno è condiviso:
-            // usiamo il primo membro della squadra come riferimento.
             final poisonOwnerId =
             currentGame.usesSharedTeamPoison &&
                 currentPlayer.teamId != null
@@ -319,7 +318,6 @@ class _GameScreenState extends State<GameScreen> {
                   poisonOwnerId,
                   amount,
                 );
-
                 refreshAfterCounterChange();
               },
               onAddCommanderDamage: (commanderId, amount) {
@@ -328,8 +326,11 @@ class _GameScreenState extends State<GameScreen> {
                   commanderId: commanderId,
                   amount: amount,
                 );
-
                 refreshAfterCounterChange();
+              },
+              onManageProfile: () {
+                Navigator.pop(sheetContext);
+                _showProfileAssociationDialog(currentPlayer);
               },
               onWithdraw: () {
                 Navigator.pop(sheetContext);
@@ -340,6 +341,130 @@ class _GameScreenState extends State<GameScreen> {
         );
       },
     );
+  }
+
+  Future<void> _showProfileAssociationDialog(
+      GamePlayer player,
+      ) async {
+    final controller = _controller;
+    final repository = _playerRepository;
+
+    if (controller == null || repository == null) return;
+
+    List<Player> profiles;
+
+    try {
+      profiles = await repository.loadAll();
+    } catch (error) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Impossibile caricare i profili: $error'),
+        ),
+      );
+      return;
+    }
+
+    if (!mounted) return;
+
+    String? selectedProfileId = player.playerId;
+
+    final result = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) {
+        return StatefulBuilder(
+          builder: (context, setDialogState) {
+            return AlertDialog(
+              title: Text('Profilo di ${player.displayName}'),
+              content: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Associa un profilo salvato a questo posto. '
+                        'Il nome storico della partita resterà invariato.',
+                  ),
+                  const SizedBox(height: 16),
+                  DropdownButtonFormField<String?>(
+                    initialValue: profiles.any(
+                          (profile) => profile.id == selectedProfileId,
+                    )
+                        ? selectedProfileId
+                        : null,
+                    isExpanded: true,
+                    decoration: const InputDecoration(
+                      labelText: 'Profilo',
+                    ),
+                    items: [
+                      const DropdownMenuItem<String?>(
+                        value: null,
+                        child: Text('Ospite / Nessun profilo'),
+                      ),
+                      ...profiles.map(
+                            (profile) => DropdownMenuItem<String?>(
+                          value: profile.id,
+                          child: Text(profile.name),
+                        ),
+                      ),
+                    ],
+                    onChanged: (value) {
+                      setDialogState(() {
+                        selectedProfileId = value;
+                      });
+                    },
+                  ),
+                  if (profiles.isEmpty) ...[
+                    const SizedBox(height: 12),
+                    const Text(
+                      'Non hai ancora creato profili. '
+                          'Puoi farlo dalla schermata Profili giocatore.',
+                      style: TextStyle(fontSize: 12),
+                    ),
+                  ],
+                ],
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () {
+                    Navigator.pop(dialogContext);
+                  },
+                  child: const Text('Annulla'),
+                ),
+                FilledButton(
+                  onPressed: () {
+                    Navigator.pop(
+                      dialogContext,
+                      selectedProfileId ?? '',
+                    );
+                  },
+                  child: const Text('Conferma'),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
+
+    if (!mounted || result == null) return;
+
+    try {
+      controller.updatePlayerProfile(
+        gamePlayerId: player.id,
+        profileId: result.isEmpty ? null : result,
+      );
+    } catch (error) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'Impossibile aggiornare il profilo: $error',
+          ),
+        ),
+      );
+    }
   }
 
   void _showNewGameDialog({
@@ -826,12 +951,14 @@ class _CounterLabel extends StatelessWidget {
   }
 }
 
+
 class _PlayerMenu extends StatelessWidget {
   final Game game;
   final GamePlayer player;
   final ValueChanged<int> onAddPoison;
   final void Function(String commanderId, int amount)
   onAddCommanderDamage;
+  final VoidCallback onManageProfile;
   final VoidCallback onWithdraw;
 
   const _PlayerMenu({
@@ -839,6 +966,7 @@ class _PlayerMenu extends StatelessWidget {
     required this.player,
     required this.onAddPoison,
     required this.onAddCommanderDamage,
+    required this.onManageProfile,
     required this.onWithdraw,
   });
 
@@ -927,6 +1055,11 @@ class _PlayerMenu extends StatelessWidget {
               const SizedBox(height: 18),
             ],
             const Divider(color: Color(0xFF31536B)),
+            _MenuAction(
+              label: 'Associa profilo',
+              icon: Icons.person_outline,
+              onPressed: onManageProfile,
+            ),
             _MenuAction(
               label: 'Ritira giocatore',
               icon: Icons.exit_to_app,

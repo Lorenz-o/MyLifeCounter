@@ -302,6 +302,37 @@ class GameSessionController extends ChangeNotifier {
     );
   }
 
+  void updatePlayerProfile({
+    required String gamePlayerId,
+    required String? profileId,
+  }) {
+    _ensureActive();
+
+    final updatedGame = game.updatePlayerProfile(
+      gamePlayerId: gamePlayerId,
+      profileId: profileId,
+    );
+
+    _game = updatedGame;
+
+    // Mantiene l'associazione anche negli snapshot di Undo:
+    // annullare una variazione di gioco non deve scollegare il profilo.
+    for (var i = 0; i < _undoEntries.length; i++) {
+      final entry = _undoEntries[i];
+
+      _undoEntries[i] = GameUndoEntry(
+        actionIndex: entry.actionIndex,
+        gameBefore: entry.gameBefore.updatePlayerProfile(
+          gamePlayerId: gamePlayerId,
+          profileId: profileId,
+        ),
+      );
+    }
+
+    _schedulePersistence();
+    notifyListeners();
+  }
+
   bool undo() {
     _ensureActive();
 
