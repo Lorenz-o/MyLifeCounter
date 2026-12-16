@@ -744,15 +744,14 @@ class _PlayerPanel extends StatelessWidget {
         ? team!.poisonCountersFor(game.players)
         : player.poisonCounters;
 
-    final eliminated = sharedLife
-        ? (team?.isEliminated ?? false) ||
-        poison >= Game.twoHeadedGiantPoisonThreshold
-        : player.isOutOfGame;
+    final eliminated = player.isOutOfGame ||
+        player.eliminationReason != null ||
+        (sharedLife &&
+            ((team?.isEliminated ?? false) ||
+                (sharedPoison &&
+                    poison >= Game.twoHeadedGiantPoisonThreshold)));
 
-    final totalCommanderDamage = player.commanderDamageReceived.values.fold(
-      0,
-          (total, damage) => total + damage,
-    );
+    final maxCommanderDamage = player.commanderDamageReceived.values.fold(  0,  (maximum, damage) => damage > maximum ? damage : maximum, );
 
     return Container(
       decoration: BoxDecoration(
@@ -854,8 +853,8 @@ class _PlayerPanel extends StatelessWidget {
                 const SizedBox(width: 12),
                 _CounterLabel(
                   icon: Icons.shield_outlined,
-                  value: '$totalCommanderDamage',
-                  tooltip: 'Danni Commander totali',
+                  value: '$maxCommanderDamage',
+                  tooltip: 'Massimo danno da un singolo Commander',
                 ),
               ],
               const Spacer(),
@@ -972,10 +971,9 @@ class _PlayerMenu extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final opponents = game.players.where(
+    final opponents = game.opponentsOf(player.id).where(
           (candidate) =>
-      candidate.id != player.id &&
-          !candidate.isOutOfGame &&
+      !candidate.isOutOfGame &&
           candidate.commanderIds.isNotEmpty,
     );
 
@@ -1035,16 +1033,21 @@ class _PlayerMenu extends StatelessWidget {
               ),
               const SizedBox(height: 8),
               for (final opponent in opponents)
-                for (final commanderId in opponent.commanderIds)
+                for (var index = 0;
+                index < opponent.commanderIds.length;
+                index++)
                   _CounterStepper(
-                    label: opponent.displayName,
-                    value:
-                    player.commanderDamageReceived[commanderId] ?? 0,
+                    label: opponent.commanderIds.length == 1
+                        ? opponent.displayName
+                        : '${opponent.displayName} — Commander ${index + 1}',
+                    value: player.commanderDamageReceived[
+                    opponent.commanderIds[index]] ??
+                        0,
                     onDecrease: () {
-                      onAddCommanderDamage(commanderId, -1);
+                      onAddCommanderDamage(opponent.commanderIds[index], -1);
                     },
                     onIncrease: () {
-                      onAddCommanderDamage(commanderId, 1);
+                      onAddCommanderDamage(opponent.commanderIds[index], 1);
                     },
                   ),
               if (opponents.isEmpty)

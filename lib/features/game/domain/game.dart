@@ -263,17 +263,51 @@ class Game {
   bool get isInProgress => status == GameStatus.inProgress;
   bool get isCompleted => status == GameStatus.completed;
 
+  /// Restituisce i giocatori avversari del giocatore indicato.
+  /// In una partita a squadre, i membri della stessa squadra non sono avversari.
+  List<GamePlayer> opponentsOf(String playerId) {
+    final player = players.where((candidate) => candidate.id == playerId);
+
+    if (player.isEmpty) {
+      throw ArgumentError('Player not found: $playerId');
+    }
+
+    return List.unmodifiable(
+      players.where(
+            (candidate) =>
+        candidate.id != playerId &&
+            _areOpponents(player.single, candidate),
+      ),
+    );
+  }
+
+  bool _areOpponents(GamePlayer first, GamePlayer second) {
+    if (first.id == second.id) return false;
+
+    if (!configuration.teamMode) return true;
+
+    // In una partita a squadre, senza assegnazione valida
+    // non consideriamo i giocatori avversari.
+    if (first.teamId == null || second.teamId == null) return false;
+
+    return first.teamId != second.teamId;
+  }
+
   bool _isOpponentCommander({
     required String targetPlayerId,
     required String commanderId,
   }) {
-    final commanderOwners = players.where(
-      (player) =>
-          player.id != targetPlayerId &&
-          player.commanderIds.contains(commanderId),
+    final target = players.where(
+          (player) => player.id == targetPlayerId,
     );
 
-    return commanderOwners.isNotEmpty;
+    if (target.isEmpty) return false;
+
+    return players.any(
+          (owner) =>
+      owner.commanderIds.contains(commanderId) &&
+          _areOpponents(target.single, owner),
+    );
   }
 
   Game updateConfiguration(GameConfiguration newConfiguration) {
