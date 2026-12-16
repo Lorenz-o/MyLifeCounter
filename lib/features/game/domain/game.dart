@@ -116,6 +116,13 @@ class Game {
       );
     }
 
+    if (format == GameFormat.twoHeadedGiant &&
+        (!configuration.teamMode || !configuration.sharedTeamLife)) {
+      throw ArgumentError(
+        'Two-Headed Giant requires team mode and shared team life',
+      );
+    }
+
     final exitedPlayerIds = this.exitEvents
         .map((event) => event.playerId)
         .toSet();
@@ -219,6 +226,19 @@ class Game {
   bool get isInProgress => status == GameStatus.inProgress;
   bool get isCompleted => status == GameStatus.completed;
 
+  bool _isOpponentCommander({
+    required String targetPlayerId,
+    required String commanderId,
+  }) {
+    final commanderOwners = players.where(
+          (player) =>
+      player.id != targetPlayerId &&
+          player.commanderIds.contains(commanderId),
+    );
+
+    return commanderOwners.isNotEmpty;
+  }
+
   Game updateConfiguration(GameConfiguration newConfiguration) {
     _requireStatus(GameStatus.preparing);
 
@@ -276,7 +296,7 @@ class Game {
       commanderIds: commanderIds,
       teamId: teamId,
       usesSharedTeamPoison:
-          configuration.teamMode && format == GameFormat.twoHeadedGiant,
+      format == GameFormat.twoHeadedGiant && teamId != null,
     );
   }
 
@@ -295,7 +315,7 @@ class Game {
       startingLife: configuration.startingLife,
       life: configuration.startingLife,
       usesSharedTeamPoison:
-          configuration.teamMode && format == GameFormat.twoHeadedGiant,
+      format == GameFormat.twoHeadedGiant && player.teamId != null,
     );
 
     return _copyWith(players: [...players, configuredPlayer]);
@@ -368,12 +388,6 @@ class Game {
       throw StateError('Team mode is not enabled');
     }
 
-    if (format == GameFormat.twoHeadedGiant &&
-        (!configuration.teamMode || !configuration.sharedTeamLife)) {
-      throw ArgumentError(
-        'Two-Headed Giant requires team mode and shared team life',
-      );
-    }
     if (teams.any((existing) => existing.id == team.id)) {
       throw ArgumentError('Team already exists');
     }
@@ -396,7 +410,10 @@ class Game {
 
     final updatedPlayers = players.map((player) {
       if (team.containsPlayer(player.id)) {
-        return player.copyWith(teamId: team.id);
+        return player.copyWith(
+          teamId: team.id,
+          usesSharedTeamPoison: format == GameFormat.twoHeadedGiant,
+        );
       }
       return player;
     }).toList();
@@ -563,8 +580,22 @@ class Game {
       throw ArgumentError.value(amount, 'amount');
     }
 
+    if (!_isOpponentCommander(
+      targetPlayerId: playerId,
+      commanderId: commanderId,
+    )) {
+      throw ArgumentError.value(
+        commanderId,
+        'commanderId',
+        'Commander must belong to an opponent in this game',
+      );
+    }
+
     return _updatePlayer(
-      player.addCommanderDamage(commanderId: commanderId, amount: amount),
+      player.addCommanderDamage(
+        commanderId: commanderId,
+        amount: amount,
+      ),
       occurredAt: occurredAt,
     );
   }

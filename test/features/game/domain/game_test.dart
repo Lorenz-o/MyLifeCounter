@@ -24,12 +24,14 @@ void main() {
         id: 'gp-1',
         displayName: 'Player 1',
         startingLife: configuration.startingLife,
+        commanderIds: const ['commander-1'],
       );
 
       player2 = GamePlayer(
         id: 'gp-2',
         displayName: 'Player 2',
         startingLife: configuration.startingLife,
+        commanderIds: const ['commander-2', 'commander-3'],
       );
 
       game = Game(
@@ -516,6 +518,27 @@ void main() {
       test('does not allow counter changes before starting', () {
         expect(() => game.addPoisonCounters('gp-1', 1), throwsStateError);
       });
+      test('rejects damage from an unknown commander', () {
+        expect(
+              () => startedGame.addCommanderDamage(
+            playerId: 'gp-1',
+            commanderId: 'unknown-commander',
+            amount: 1,
+          ),
+          throwsArgumentError,
+        );
+      });
+
+      test('rejects damage from the player s own commander', () {
+          expect(
+          () => startedGame.addCommanderDamage(
+        playerId: 'gp-1',
+        commanderId: 'commander-1',
+        amount: 1,
+      ),
+      throwsArgumentError,
+      );
+    });
     });
 
     group('Final placements from exit history', () {
@@ -567,6 +590,7 @@ void main() {
         expect(updated.placements['gp-2'], 3);
       });
 
+
       test('includes voluntary withdrawals in final ranking', () {
         final firstExit = DateTime(2026, 12, 14, 15, 10);
         final secondExit = DateTime(2026, 12, 14, 15, 20);
@@ -583,6 +607,8 @@ void main() {
         expect(updated.placements['gp-2'], 3);
         expect(updated.placements['gp-1'], 4);
       });
+
+
     });
   });
 }
