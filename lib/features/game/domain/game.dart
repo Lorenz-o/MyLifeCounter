@@ -368,6 +368,12 @@ class Game {
       throw StateError('Team mode is not enabled');
     }
 
+    if (format == GameFormat.twoHeadedGiant &&
+        (!configuration.teamMode || !configuration.sharedTeamLife)) {
+      throw ArgumentError(
+        'Two-Headed Giant requires team mode and shared team life',
+      );
+    }
     if (teams.any((existing) => existing.id == team.id)) {
       throw ArgumentError('Team already exists');
     }
@@ -443,11 +449,13 @@ class Game {
     }
 
     if (format == GameFormat.twoHeadedGiant) {
-      if (players.length != 4 ||
+      if (!usesSharedTeamLife ||
+          players.length != 4 ||
           teams.length != 2 ||
           teams.any((team) => team.playerCount != 2)) {
         throw StateError(
-          'Two-Headed Giant requires four players in two teams of two',
+          'Two-Headed Giant requires four players in two teams of two '
+              'with shared team life',
         );
       }
     }
@@ -582,21 +590,15 @@ class Game {
   bool _isPlayerEliminated(GamePlayer player) {
     if (player.isWithdrawn) return false;
 
-    if (usesSharedTeamPoison) {
-      if (player.life <= 0 ||
-          player.commanderDamageReceived.values.any(
-            (damage) =>
-                damage >= GamePlayer.commanderDamageEliminationThreshold,
-          )) {
-        return true;
-      }
-
+    if (usesSharedTeamLife) {
       if (player.eliminationReason != null) return true;
 
       final team = _teamForPlayer(player);
 
       return team.isEliminated ||
-          team.poisonCountersFor(players) >= twoHeadedGiantPoisonThreshold;
+          (usesSharedTeamPoison &&
+              team.poisonCountersFor(players) >=
+                  twoHeadedGiantPoisonThreshold);
     }
 
     return player.isEliminated;

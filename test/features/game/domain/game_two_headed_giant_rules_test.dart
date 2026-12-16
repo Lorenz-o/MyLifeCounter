@@ -1,0 +1,147 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:my_life_counter/features/game/domain/game.dart';
+import 'package:my_life_counter/features/game/domain/game_configuration.dart';
+import 'package:my_life_counter/features/game/domain/game_format.dart';
+import 'package:my_life_counter/features/game/domain/game_player.dart';
+import 'package:my_life_counter/features/game/domain/game_team.dart';
+import 'package:my_life_counter/features/game/domain/game_status.dart';
+
+void main() {
+  group('Two-Headed Giant rules', () {
+    final createdAt = DateTime(2026, 12, 16, 10);
+    final startedAt = DateTime(2026, 12, 16, 10, 1);
+
+    Game createGame() {
+      final configuration =
+      GameConfiguration.defaultsFor(GameFormat.twoHeadedGiant);
+
+      var game = Game.create(
+        id: '2hg-test',
+        format: GameFormat.twoHeadedGiant,
+        createdAt: createdAt,
+      );
+
+      for (var i = 1; i <= 4; i++) {
+        game = game.addPlayer(
+          game.createPlayer(
+            id: 'p$i',
+            displayName: 'Player $i',
+          ),
+        );
+      }
+
+      game = game.addTeam(
+        GameTeam(
+          id: 'team-a',
+          name: 'Team A',
+          playerIds: const ['p1', 'p2'],
+          startingLife: configuration.startingLife,
+        ),
+      );
+
+      game = game.addTeam(
+        GameTeam(
+          id: 'team-b',
+          name: 'Team B',
+          playerIds: const ['p3', 'p4'],
+          startingLife: configuration.startingLife,
+        ),
+      );
+
+      return game.start(startedAt: startedAt);
+    }
+
+    test('starts with four players and two teams', () {
+      final game = createGame();
+
+      expect(game.status, GameStatus.inProgress);
+      expect(game.teams, hasLength(2));
+      expect(game.usesSharedTeamLife, isTrue);
+      expect(game.usesSharedTeamPoison, isTrue);
+    });
+
+    test('shares life between teammates', () {
+      final updated = createGame().adjustPlayerLife('p1', -7);
+
+      expect(updated.teams.first.life, 23);
+      expect(updated.teams.firstWhere((team) => team.id == 'team-a').life, 23);
+    });
+
+    test('eliminates the whole team when shared life reaches zero', () {
+      final updated = createGame().adjustPlayerLife('p1', -30);
+
+      expect(updated.players.firstWhere((p) => p.id == 'p1').isEliminated, isTrue);
+      expect(updated.players.firstWhere((p) => p.id == 'p2').isEliminated, isTrue);
+
+      expect(
+        updated.exitEvents.map((event) => event.playerId).toSet(),
+        {'p1', 'p2'},
+      );
+
+      expect(updated.status, GameStatus.completed);
+      expect(updated.winningTeamIds, {'team-b'});
+    });
+
+    test('shares poison counters across teammates', () {
+      final updated = createGame()
+          .addPoisonCounters('p1', 8)
+          .addPoisonCounters('p2', 7);
+
+      expect(updated.teams.first.poisonCountersFor(updated.players), 15);
+      expect(updated.players.firstWhere((p) => p.id == 'p1').isEliminated, isTrue);
+      expect(updated.players.firstWhere((p) => p.id == 'p2').isEliminated, isTrue);
+      expect(updated.status, GameStatus.completed);
+      expect(updated.winningTeamIds, {'team-b'});
+    });
+
+    test('does not eliminate a team below the shared poison threshold', () {
+      final updated = createGame()
+          .addPoisonCounters('p1', 8)
+          .addPoisonCounters('p2', 6);
+
+      expect(updated.teams.first.poisonCountersFor(updated.players), 14);
+      expect(updated.status, GameStatus.inProgress);
+    });
+
+    test('withdrawing one teammate eliminates the whole team', () {
+      final updated = createGame().withdrawPlayer(
+        'p1',
+        withdrawnAt: DateTime(2026, 12, 16, 10, 2),
+      );
+
+      expect(updated.players.firstWhere((p) => p.id == 'p1').isWithdrawn, isTrue);
+      expect(updated.players.firstWhere((p) => p.id == 'p2').isEliminated, isTrue);
+
+      expect(
+        updated.exitEvents.map((event) => event.playerId).toSet(),
+        {'p1', 'p2'},
+      );
+
+      expect(
+        updated.exitEvents.firstWhere((event) => event.playerId == 'p1').isWithdrawal,
+        isTrue,
+      );
+    });
+
+    test('rejects a 2HG configuration without shared team life', () {
+      final invalidConfiguration = GameConfiguration(
+        startingLife: 30,
+        minPlayers: 4,
+        maxPlayers: 4,
+        teamMode: true,
+        sharedTeamLife: false,
+      );
+
+      expect(
+            () => Game(
+          id: 'invalid-2hg',
+          format: GameFormat.twoHeadedGiant,
+          configuration: invalidConfiguration,
+          players: const <GamePlayer>[],
+          createdAt: createdAt,
+        ),
+        throwsArgumentError,
+      );
+    });
+  });
+}
