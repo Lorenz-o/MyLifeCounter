@@ -35,6 +35,24 @@ class AppDatabase {
     return AppDatabase._(db);
   }
 
+
+  @visibleForTesting
+  static Future<AppDatabase> openForTesting(String path) async {
+    sqfliteFfiInit();
+
+    final db = await databaseFactoryFfi.openDatabase(
+      path,
+      options: OpenDatabaseOptions(
+        version: schemaVersion,
+        onCreate: _createSchema,
+        onUpgrade: _upgradeSchema,
+      ),
+    );
+
+    return AppDatabase._(db);
+  }
+
+
   static Future<void> _createSchema(Database db, int version) async {
     await db.execute('''
       CREATE TABLE game_sessions (
