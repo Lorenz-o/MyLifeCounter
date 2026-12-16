@@ -1,15 +1,18 @@
+
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
+
 import '../../../../core/database/app_database.dart';
+import '../../../players/data/player_repository.dart';
+import '../../../players/presentation/screens/players_screen.dart';
 import '../../data/game_session_repository.dart';
-import '../../domain/game_team.dart';
 import '../../domain/game.dart';
 import '../../domain/game_format.dart';
 import '../../domain/game_player.dart';
+import '../../domain/game_team.dart';
 import '../../domain/table_configuration.dart';
 import '../controllers/game_session_controller.dart';
-import 'dart:async';
-import '../../../players/data/player_repository.dart';
-import '../../../players/presentation/screens/players_screen.dart';
 
 class GameScreen extends StatefulWidget {
   const GameScreen({super.key});
@@ -217,10 +220,10 @@ class _GameScreenState extends State<GameScreen> {
                   game: game,
                   onNewGame: _showNewGameDialog,
                   onTableSettings: _showTableSettings,
+                  onPlayers: _showPlayers,
                   onUndo: controller.undo,
                   canUndo: controller.canUndo,
                 ),
-
                 if (controller.persistenceError != null)
                   const Padding(
                     padding: EdgeInsets.symmetric(
@@ -249,7 +252,6 @@ class _GameScreenState extends State<GameScreen> {
                       ],
                     ),
                   ),
-
                 Expanded(
                   child: game.isCompleted
                       ? _GameFinished(game: game)
@@ -401,13 +403,13 @@ class _GameScreenState extends State<GameScreen> {
       ),
     );
   }
-
 }
 
 class _GameHeader extends StatelessWidget {
   final Game game;
   final VoidCallback onNewGame;
   final VoidCallback onTableSettings;
+  final VoidCallback onPlayers;
   final VoidCallback onUndo;
   final bool canUndo;
 
@@ -415,6 +417,7 @@ class _GameHeader extends StatelessWidget {
     required this.game,
     required this.onNewGame,
     required this.onTableSettings,
+    required this.onPlayers,
     required this.onUndo,
     required this.canUndo,
   });
@@ -461,12 +464,26 @@ class _GameHeader extends StatelessWidget {
           IconButton(
             tooltip: 'Annulla ultima azione',
             onPressed: canUndo ? onUndo : null,
-            icon: const Icon(Icons.undo_rounded, color: Color(0xFF63D8F5)),
+            icon: const Icon(
+              Icons.undo_rounded,
+              color: Color(0xFF63D8F5),
+            ),
           ),
           IconButton(
             tooltip: 'Disposizione tavolo',
             onPressed: onTableSettings,
-            icon: const Icon(Icons.grid_view_rounded, color: Color(0xFF80B8D0)),
+            icon: const Icon(
+              Icons.grid_view_rounded,
+              color: Color(0xFF80B8D0),
+            ),
+          ),
+          IconButton(
+            tooltip: 'Profili giocatore',
+            onPressed: onPlayers,
+            icon: const Icon(
+              Icons.people_alt_outlined,
+              color: Color(0xFF80B8D0),
+            ),
           ),
           IconButton(
             tooltip: 'Nuova partita',
@@ -544,10 +561,11 @@ class _PlayerGrid extends StatelessWidget {
             final team = player.teamId == null
                 ? null
                 : game.teams
-                      .where((candidate) => candidate.id == player.teamId)
-                      .firstOrNull;
+                .where((candidate) => candidate.id == player.teamId)
+                .firstOrNull;
 
-            final isRotated = tableConfiguration.isPlayerRotated(index);
+            final isRotated =
+            tableConfiguration.isPlayerRotated(index);
 
             return RotatedBox(
               quarterTurns: isRotated ? 2 : 0,
@@ -603,12 +621,12 @@ class _PlayerPanel extends StatelessWidget {
 
     final eliminated = sharedLife
         ? (team?.isEliminated ?? false) ||
-              poison >= Game.twoHeadedGiantPoisonThreshold
+        poison >= Game.twoHeadedGiantPoisonThreshold
         : player.isOutOfGame;
 
     final totalCommanderDamage = player.commanderDamageReceived.values.fold(
       0,
-      (total, damage) => total + damage,
+          (total, damage) => total + damage,
     );
 
     return Container(
@@ -616,7 +634,9 @@ class _PlayerPanel extends StatelessWidget {
         color: const Color(0xFF142235),
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
-          color: eliminated ? const Color(0xFF8C4651) : const Color(0xFF31536B),
+          color: eliminated
+              ? const Color(0xFF8C4651)
+              : const Color(0xFF31536B),
           width: 1.3,
         ),
       ),
@@ -654,7 +674,10 @@ class _PlayerPanel extends StatelessWidget {
                 visualDensity: VisualDensity.compact,
                 tooltip: 'Menu giocatore',
                 onPressed: onOpenMenu,
-                icon: const Icon(Icons.more_vert, color: Color(0xFF63D8F5)),
+                icon: const Icon(
+                  Icons.more_vert,
+                  color: Color(0xFF63D8F5),
+                ),
               ),
             ],
           ),
@@ -665,7 +688,9 @@ class _PlayerPanel extends StatelessWidget {
                 child: Text(
                   eliminated ? 'OUT' : '$life',
                   style: TextStyle(
-                    color: eliminated ? const Color(0xFFE78383) : Colors.white,
+                    color: eliminated
+                        ? const Color(0xFFE78383)
+                        : Colors.white,
                     fontSize: 76,
                     fontWeight: FontWeight.bold,
                   ),
@@ -781,7 +806,11 @@ class _CounterLabel extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 15, color: const Color(0xFF80B8D0)),
+          Icon(
+            icon,
+            size: 15,
+            color: const Color(0xFF80B8D0),
+          ),
           const SizedBox(width: 4),
           Text(
             value,
@@ -801,7 +830,8 @@ class _PlayerMenu extends StatelessWidget {
   final Game game;
   final GamePlayer player;
   final ValueChanged<int> onAddPoison;
-  final void Function(String commanderId, int amount) onAddCommanderDamage;
+  final void Function(String commanderId, int amount)
+  onAddCommanderDamage;
   final VoidCallback onWithdraw;
 
   const _PlayerMenu({
@@ -815,16 +845,16 @@ class _PlayerMenu extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final opponents = game.players.where(
-      (candidate) =>
-          candidate.id != player.id &&
+          (candidate) =>
+      candidate.id != player.id &&
           !candidate.isOutOfGame &&
           candidate.commanderIds.isNotEmpty,
     );
 
     final poison = game.usesSharedTeamPoison && player.teamId != null
         ? game.teams
-              .firstWhere((team) => team.id == player.teamId)
-              .poisonCountersFor(game.players)
+        .firstWhere((team) => team.id == player.teamId)
+        .poisonCountersFor(game.players)
         : player.poisonCounters;
 
     return SafeArea(
@@ -843,7 +873,6 @@ class _PlayerMenu extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 18),
-
             if (game.configuration.commanderEnabled) ...[
               const Text(
                 'CONTATORI VELENO',
@@ -861,13 +890,14 @@ class _PlayerMenu extends StatelessWidget {
               ),
               const SizedBox(height: 8),
               _CounterStepper(
-                label: game.usesSharedTeamPoison ? 'Veleno squadra' : 'Veleno',
+                label: game.usesSharedTeamPoison
+                    ? 'Veleno squadra'
+                    : 'Veleno',
                 value: poison,
                 onDecrease: () => onAddPoison(-1),
                 onIncrease: () => onAddPoison(1),
               ),
               const SizedBox(height: 20),
-
               const Text(
                 'DANNI COMMANDER RICEVUTI',
                 style: TextStyle(
@@ -876,12 +906,12 @@ class _PlayerMenu extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 8),
-
               for (final opponent in opponents)
                 for (final commanderId in opponent.commanderIds)
                   _CounterStepper(
                     label: opponent.displayName,
-                    value: player.commanderDamageReceived[commanderId] ?? 0,
+                    value:
+                    player.commanderDamageReceived[commanderId] ?? 0,
                     onDecrease: () {
                       onAddCommanderDamage(commanderId, -1);
                     },
@@ -889,18 +919,14 @@ class _PlayerMenu extends StatelessWidget {
                       onAddCommanderDamage(commanderId, 1);
                     },
                   ),
-
               if (opponents.isEmpty)
                 const Text(
                   'Nessun comandante avversario configurato.',
                   style: TextStyle(color: Colors.white54),
                 ),
-
               const SizedBox(height: 18),
             ],
-
             const Divider(color: Color(0xFF31536B)),
-
             _MenuAction(
               label: 'Ritira giocatore',
               icon: Icons.exit_to_app,
@@ -1061,7 +1087,8 @@ class _NewGameSheetState extends State<_NewGameSheet> {
       if (format == GameFormat.twoHeadedGiant) {
         _playerCount = 4;
       } else {
-        _playerCount = _playerCount.clamp(_minimumPlayers, _maximumPlayers);
+        _playerCount =
+            _playerCount.clamp(_minimumPlayers, _maximumPlayers);
       }
     });
   }
@@ -1120,7 +1147,10 @@ class _NewGameSheetState extends State<_NewGameSheet> {
                   ),
                   Text(
                     '$_playerCount',
-                    style: const TextStyle(color: Colors.white, fontSize: 18),
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 18,
+                    ),
                   ),
                   IconButton(
                     onPressed: _playerCount < _maximumPlayers
@@ -1237,7 +1267,7 @@ class _GameFinished extends StatelessWidget {
             for (final entry in game.placements.entries)
               Text(
                 '${entry.value}° — '
-                '${game.players.firstWhere((p) => p.id == entry.key).displayName}',
+                    '${game.players.firstWhere((p) => p.id == entry.key).displayName}',
                 style: const TextStyle(color: Colors.white),
               ),
           ],
