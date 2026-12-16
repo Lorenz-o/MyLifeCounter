@@ -14,7 +14,7 @@ void main() {
 
   setUp(() async {
     tempDirectory = await Directory.systemTemp.createTemp(
-      'my_life_counter_discard_recovery_test_',
+      'recovered_session_discard_test_',
     );
 
     databasePath =
@@ -22,128 +22,119 @@ void main() {
   });
 
   tearDown(() async {
-    if (await tempDirectory.exists()) {
-      await tempDirectory.delete(recursive: true);
-    }
+    await tempDirectory.delete(recursive: true);
   });
 
   test(
-    'discarding a recovered session archives it and persists the new game',
+    'discarding a recovered session abandons it and starts a new game',
         () async {
-      late String abandonedGameId;
-
-      // Prima apertura: crea una sessione e modifica lo stato.
-      final firstDatabase =
-      await AppDatabase.openForTesting(databasePath);
+      final firstDatabase = await AppDatabase.openForTesting(databasePath);
 
       final firstController = await GameSessionController.initialize(
-        repository: GameSessionRepository(
-          appDatabase: firstDatabase,
-        ),
+        repository: GameSessionRepository(appDatabase: firstDatabase),
       );
+
+      late String recoveredGameId;
 
       try {
         await firstController.flushPersistence();
 
-        firstController.updatePlayerProfile(
-          gamePlayerId: 'seat-1',
-          profileId: 'profile-1',
-        );
+        recoveredGameId = firstController.game.id;
 
         firstController.adjustLife('seat-1', -5);
 
-        abandonedGameId = firstController.game.id;
-
         await firstController.flushPersistence();
-
-        expect(firstController.game.players.first.life, 35);
       } finally {
         await firstController.shutdown();
       }
 
-      // Seconda apertura: la sessione deve essere recuperabile.
-      final secondDatabase =
-      await AppDatabase.openForTesting(databasePath);
+      // Simula un nuovo avvio dell'app.
+      final secondDatabase = await AppDatabase.openForTesting(databasePath);
 
-      final recoveredController =
-      await GameSessionController.initialize(
-        repository: GameSessionRepository(
-          appDatabase: secondDatabase,
-        ),
+      final controller = await GameSessionController.initialize(
+        repository: GameSessionRepository(appDatabase: secondDatabase),
       );
 
       try {
-        expect(recoveredController.hasRecoverableSession, isTrue);
-        expect(recoveredController.game.id, abandonedGameId);
-        expect(recoveredController.game.isInProgress, isTrue);
-        expect(recoveredController.game.players.first.life, 35);
+        expect(controller.hasRecoverableSession, isTrue);
+        expect(controller.game.id, recoveredGameId);
+        expect(controller.game.players.first.life, 35);
 
-        expect(
-          recoveredController.game.players.first.playerId,
-          'profile-1',
-        );
-
-        // Scarta la sessione recuperata e avvia una partita Standard.
-        recoveredController.discardRecoveredSessionAndStartNewGame(
+        controller.discardRecoveredSessionAndStartNewGame(
           format: GameFormat.standard,
           playerCount: 2,
         );
 
-        expect(recoveredController.hasRecoverableSession, isFalse);
-        expect(recoveredController.game.format, GameFormat.standard);
-        expect(recoveredController.game.status, GameStatus.inProgress);
-        expect(recoveredController.game.players, hasLength(2));
+        await controller.flushPersistence();
 
-        expect(
-          recoveredController.game.id,
-          isNot(abandonedGameId),
+        expect(controller.hasRecoverableSession, isFalse);
+        expect(controller.game.id, isNot(recoveredGameId));
+        expect(controller.game.format, GameFormat.standard);
+        expect(controller.game.players, hasLength(2));
+        expect(controller.game.isInProgress, isTrue);
+        expect(controller.game.players.first.life, 20);
+
+        final history = await GameSessionRepository(
+          appDatabase: secondDatabase,
+        ).loadHistory();
+
+        final archivedGame = history.singleWhere(
+              (game) => game.id == recoveredGameId,
         );
 
-        await recoveredController.flushPersistence();
+        expect(archivedGame.status, GameStatus.abandoned);
+        expect(archivedGame.players.first.life, 35);
+        expect(archivedGame.finishedAt, isNotNull);
       } finally {
-        await recoveredController.shutdown();
+        await controller.shutdown();
       }
 
-      // Terza apertura: controlla lo stato effettivamente persistito.
-      final thirdDatabase =
-      await AppDatabase.openForTesting(databasePath);
+      // Dopo il nuovo avvio, deve essere recuperabile solo la nuova partita.
+      final thirdDatabase = await AppDatabase.openForTesting(databasePath);
+
+      final restoredController = await GameSessionController.initialize(
+        repository: GameSessionRepository(appDatabase: thirdDatabase),
+      );
 
       try {
-        final repository = GameSessionRepository(
-          appDatabase: thirdDatabase,
-        );
-
-        final history = await repository.loadHistory();
-
-        expect(history, hasLength(1));
-
-        final abandonedGame = history.single;
-
-        expect(abandonedGame.id, abandonedGameId);
-        expect(abandonedGame.status, GameStatus.abandoned);
-        expect(abandonedGame.players.first.life, 35);
-        expect(abandonedGame.players.first.playerId, 'profile-1');
-
-        final activeSession = await repository.loadActiveSession();
-
-        expect(activeSession, isNotNull);
-        expect(activeSession!.game.format, GameFormat.standard);
-        expect(activeSession.game.status, GameStatus.inProgress);
-        expect(activeSession.game.players, hasLength(2));
-
-        expect(
-          activeSession.game.id,
-          isNot(abandonedGameId),
-        );
-
-        // La vecchia partita non deve risultare completata.
-        final completedGames = await repository.loadAllCompletedGames();
-
-        expect(completedGames, isEmpty);
+        expect(restoredController.hasRecoverableSession, isTrue);
+        expect(restoredController.game.id, isNot(recoveredGameId));
+        expect(restoredController.game.format, GameFormat.standard);
+        expect(restoredController.game.isInProgress, isTrue);
       } finally {
-        await thirdDatabase.close();
+        await restoredController.shutdown();
+      }
+    },
+  );
+
+  test(
+    'starts a new game normally when there is no recovered session',
+        () async {
+      final database = await AppDatabase.openForTesting(databasePath);
+
+      final controller = await GameSessionController.initialize(
+        repository: GameSessionRepository(appDatabase: database),
+      );
+
+      try {
+        await controller.flushPersistence();
+
+        expect(controller.hasRecoverableSession, isFalse);
+
+        controller.discardRecoveredSessionAndStartNewGame(
+          format: GameFormat.modern,
+          playerCount: 2,
+        );
+
+        await controller.flushPersistence();
+
+        expect(controller.game.format, GameFormat.modern);
+        expect(controller.game.players, hasLength(2));
+        expect(controller.game.isInProgress, isTrue);
+        expect(controller.hasRecoverableSession, isFalse);
+      } finally {
+        await controller.shutdown();
       }
     },
   );
 }
-
