@@ -4,7 +4,6 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:my_life_counter/core/database/app_database.dart';
 import 'package:my_life_counter/features/game/data/game_session_repository.dart';
-import 'package:my_life_counter/features/game/domain/game_format.dart';
 import 'package:my_life_counter/features/game/domain/table_configuration.dart';
 import 'package:my_life_counter/features/game/presentation/controllers/game_session_controller.dart';
 import 'package:my_life_counter/features/players/data/player_repository.dart';
