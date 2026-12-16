@@ -231,8 +231,8 @@ class Game {
     required String commanderId,
   }) {
     final commanderOwners = players.where(
-          (player) =>
-      player.id != targetPlayerId &&
+      (player) =>
+          player.id != targetPlayerId &&
           player.commanderIds.contains(commanderId),
     );
 
@@ -296,7 +296,7 @@ class Game {
       commanderIds: commanderIds,
       teamId: teamId,
       usesSharedTeamPoison:
-      format == GameFormat.twoHeadedGiant && teamId != null,
+          format == GameFormat.twoHeadedGiant && teamId != null,
     );
   }
 
@@ -315,7 +315,7 @@ class Game {
       startingLife: configuration.startingLife,
       life: configuration.startingLife,
       usesSharedTeamPoison:
-      format == GameFormat.twoHeadedGiant && player.teamId != null,
+          format == GameFormat.twoHeadedGiant && player.teamId != null,
     );
 
     return _copyWith(players: [...players, configuredPlayer]);
@@ -328,7 +328,7 @@ class Game {
     _requireStatus(GameStatus.inProgress);
 
     final playerIndex = players.indexWhere(
-          (player) => player.id == gamePlayerId,
+      (player) => player.id == gamePlayerId,
     );
 
     if (playerIndex == -1) {
@@ -341,15 +341,11 @@ class Game {
       }
 
       final alreadyAssigned = players.any(
-            (player) =>
-        player.id != gamePlayerId &&
-            player.playerId == profileId,
+        (player) => player.id != gamePlayerId && player.playerId == profileId,
       );
 
       if (alreadyAssigned) {
-        throw StateError(
-          'This profile is already assigned to another player',
-        );
+        throw StateError('This profile is already assigned to another player');
       }
     }
 
@@ -472,7 +468,7 @@ class Game {
           teams.any((team) => team.playerCount != 2)) {
         throw StateError(
           'Two-Headed Giant requires four players in two teams of two '
-              'with shared team life',
+          'with shared team life',
         );
       }
     }
@@ -592,10 +588,7 @@ class Game {
     }
 
     return _updatePlayer(
-      player.addCommanderDamage(
-        commanderId: commanderId,
-        amount: amount,
-      ),
+      player.addCommanderDamage(commanderId: commanderId, amount: amount),
       occurredAt: occurredAt,
     );
   }
@@ -628,8 +621,7 @@ class Game {
 
       return team.isEliminated ||
           (usesSharedTeamPoison &&
-              team.poisonCountersFor(players) >=
-                  twoHeadedGiantPoisonThreshold);
+              team.poisonCountersFor(players) >= twoHeadedGiantPoisonThreshold);
     }
 
     return player.isEliminated;
@@ -793,7 +785,6 @@ class Game {
     );
   }
 
-
   Map<String, int> _buildIndividualPlacements(String winnerId) {
     final result = <String, int>{winnerId: 1};
 
@@ -837,9 +828,9 @@ class Game {
     for (final event in exitEvents) {
       final teamId =
           event.teamId ??
-              _teamForPlayer(
-                players.firstWhere((player) => player.id == event.playerId),
-              ).id;
+          _teamForPlayer(
+            players.firstWhere((player) => player.id == event.playerId),
+          ).id;
 
       eventsByTime.putIfAbsent(event.occurredAt, () => {}).add(teamId);
     }
@@ -868,7 +859,6 @@ class Game {
 
     return result;
   }
-
 
   Game withdrawPlayer(String playerId, {required DateTime withdrawnAt}) {
     _requireStatus(GameStatus.inProgress);

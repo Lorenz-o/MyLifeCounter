@@ -372,7 +372,7 @@ void main() {
       test('eliminates a player at 21 damage from one commander', () {
         final updated = startedGame.addCommanderDamage(
           playerId: 'gp-1',
-          commanderId: 'commander-1',
+          commanderId: 'commander-2',
           amount: 21,
         );
 
@@ -387,12 +387,12 @@ void main() {
         final updated = startedGame
             .addCommanderDamage(
               playerId: 'gp-1',
-              commanderId: 'commander-1',
+              commanderId: 'commander-2',
               amount: 15,
             )
             .addCommanderDamage(
               playerId: 'gp-1',
-              commanderId: 'commander-2',
+              commanderId: 'commander-3',
               amount: 15,
             );
 
@@ -431,7 +431,7 @@ void main() {
       test('records commander damage elimination with the correct reason', () {
         final updated = startedGame.addCommanderDamage(
           playerId: 'gp-1',
-          commanderId: 'commander-1',
+          commanderId: 'commander-2',
           amount: 21,
           occurredAt: finishedAt,
         );
@@ -520,7 +520,7 @@ void main() {
       });
       test('rejects damage from an unknown commander', () {
         expect(
-              () => startedGame.addCommanderDamage(
+          () => startedGame.addCommanderDamage(
             playerId: 'gp-1',
             commanderId: 'unknown-commander',
             amount: 1,
@@ -530,15 +530,15 @@ void main() {
       });
 
       test('rejects damage from the player s own commander', () {
-          expect(
+        expect(
           () => startedGame.addCommanderDamage(
-        playerId: 'gp-1',
-        commanderId: 'commander-1',
-        amount: 1,
-      ),
-      throwsArgumentError,
-      );
-    });
+            playerId: 'gp-1',
+            commanderId: 'commander-1',
+            amount: 1,
+          ),
+          throwsArgumentError,
+        );
+      });
     });
 
     group('Final placements from exit history', () {
@@ -590,7 +590,6 @@ void main() {
         expect(updated.placements['gp-2'], 3);
       });
 
-
       test('includes voluntary withdrawals in final ranking', () {
         final firstExit = DateTime(2026, 12, 14, 15, 10);
         final secondExit = DateTime(2026, 12, 14, 15, 20);
@@ -607,8 +606,6 @@ void main() {
         expect(updated.placements['gp-2'], 3);
         expect(updated.placements['gp-1'], 4);
       });
-
-
     });
   });
 }

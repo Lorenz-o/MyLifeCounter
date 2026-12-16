@@ -28,7 +28,7 @@ void main() {
         game.createPlayer(
           id: 'player-2',
           displayName: 'Player 2',
-          commanderIds: const ['commander-2'],
+          commanderIds: const ['commander-2', 'commander-3'],
         ),
       );
 
