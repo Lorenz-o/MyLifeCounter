@@ -653,6 +653,7 @@ class Game {
     return _updatePlayer(updatedPlayer, occurredAt: actionTime);
   }
 
+
   Game addCommanderDamage({
     required String playerId,
     required String commanderId,
@@ -684,40 +685,38 @@ class Game {
       amount: amount,
     );
 
+    // Nelle partite individuali, _updatePlayer deve ricevere
+    // il giocatore aggiornato partendo dalla partita originale.
+    if (format != GameFormat.twoHeadedGiant) {
+      return _updatePlayer(
+        updatedPlayer,
+        occurredAt: actionTime,
+      );
+    }
+
+    // In 2HG il danno dello stesso Commander viene aggregato
+    // tra i due componenti della squadra.
     final updatedPlayers = players.map((candidate) {
       return candidate.id == playerId ? updatedPlayer : candidate;
     }).toList();
 
     var updatedGame = _copyWith(players: updatedPlayers);
 
-    if (usesSharedTeamLife) {
-      final team = updatedGame._teamForPlayer(updatedPlayer);
-      final teamDamage =
-          updatedGame.commanderDamageForTeam(team.id)[commanderId] ?? 0;
+    final team = updatedGame._teamForPlayer(updatedPlayer);
+    final teamDamage =
+        updatedGame.commanderDamageForTeam(team.id)[commanderId] ?? 0;
 
-      if (teamDamage >= GamePlayer.commanderDamageEliminationThreshold) {
-        updatedGame = updatedGame._eliminateTeam(
-          team,
-          reason: EliminationReason.commanderDamage,
-          occurredAt: actionTime,
-        );
-      }
-    }
-
-    if (!usesSharedTeamLife && updatedPlayer.isEliminated) {
-      return updatedGame._updatePlayer(
-        updatedPlayer,
+    if (teamDamage >= GamePlayer.commanderDamageEliminationThreshold) {
+      updatedGame = updatedGame._eliminateTeam(
+        team,
+        reason: EliminationReason.commanderDamage,
         occurredAt: actionTime,
       );
     }
 
-    if (!usesSharedTeamLife) {
-      // Gestisce anche le eventuali altre condizioni di eliminazione.
-      return updatedGame._autoComplete(completedAt: actionTime);
-    }
-
     return updatedGame._autoComplete(completedAt: actionTime);
   }
+
 
   GamePlayer _requireActivePlayer(String playerId) {
     _requireStatus(GameStatus.inProgress);

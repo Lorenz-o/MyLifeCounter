@@ -488,6 +488,11 @@ void main() {
           updated.exitEvents.single.reason,
           EliminationReason.commanderDamage,
         );
+        expect(updated.status, GameStatus.completed);
+        expect(updated.winnerIds, {'gp-2'});
+        expect(updated.placements['gp-1'], 2);
+        expect(updated.placements['gp-2'], 1);
+        expect(updated.finishedAt, finishedAt);
       });
 
       test('records withdrawals as separate exit events', () {
