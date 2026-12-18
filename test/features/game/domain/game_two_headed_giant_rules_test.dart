@@ -6,6 +6,7 @@ import 'package:my_life_counter/features/game/domain/game_player.dart';
 import 'package:my_life_counter/features/game/domain/game_team.dart';
 import 'package:my_life_counter/features/game/domain/game_status.dart';
 
+
 void main() {
   group('Two-Headed Giant rules', () {
     final createdAt = DateTime(2026, 12, 16, 10);
@@ -26,6 +27,7 @@ void main() {
           game.createPlayer(
             id: 'p$i',
             displayName: 'Player $i',
+            commanderIds: ['commander-p$i'],
           ),
         );
       }
@@ -50,6 +52,74 @@ void main() {
 
       return game.start(startedAt: startedAt);
     }
+
+    test('commander damage is shared across teammates', () {
+      final updated = createGame()
+          .addCommanderDamage(
+        playerId: 'p1',
+        commanderId: 'commander-p3',
+        amount: 11,
+      )
+          .addCommanderDamage(
+        playerId: 'p2',
+        commanderId: 'commander-p3',
+        amount: 10,
+      );
+
+      expect(
+        updated.commanderDamageForTeam('team-a')['commander-p3'],
+        21,
+      );
+
+      expect(
+        updated.players
+            .where((player) => player.teamId == 'team-a')
+            .every((player) => player.isEliminated),
+        isTrue,
+      );
+
+      expect(updated.status, GameStatus.completed);
+      expect(updated.winningTeamIds, {'team-b'});
+      expect(
+        updated.exitEvents
+            .where((event) => event.teamId == 'team-a')
+            .every((event) => event.reason == EliminationReason.commanderDamage),
+        isTrue,
+      );
+    });
+
+    test('does not combine damage from different commanders across teammates', () {
+      final updated = createGame()
+          .addCommanderDamage(
+        playerId: 'p1',
+        commanderId: 'commander-p3',
+        amount: 15,
+      )
+          .addCommanderDamage(
+        playerId: 'p2',
+        commanderId: 'commander-p4',
+        amount: 15,
+      );
+
+      expect(updated.status, GameStatus.inProgress);
+      expect(
+        updated.players
+            .where((player) => player.teamId == 'team-a')
+            .every((player) => !player.isEliminated),
+        isTrue,
+      );
+    });
+
+    test('does not allow commander damage from a teammate', () {
+      expect(
+            () => createGame().addCommanderDamage(
+          playerId: 'p1',
+          commanderId: 'commander-p2',
+          amount: 1,
+        ),
+        throwsArgumentError,
+      );
+    });
 
     test('starts with four players and two teams', () {
       final game = createGame();

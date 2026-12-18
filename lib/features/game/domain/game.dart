@@ -245,6 +245,24 @@ class Game {
 
   bool get usesSharedTeamPoison => format == GameFormat.twoHeadedGiant;
 
+  /// Somma i danni ricevuti dalla squadra, mantenendo separata
+  /// la provenienza da ciascun Commander.
+  Map<String, int> commanderDamageForTeam(String teamId) {
+    final team = _teamById(teamId);
+    final totals = <String, int>{};
+
+    for (final player in players) {
+      if (!team.containsPlayer(player.id)) continue;
+
+      for (final entry in player.commanderDamageReceived.entries) {
+        totals[entry.key] = (totals[entry.key] ?? 0) + entry.value;
+      }
+    }
+
+    return Map.unmodifiable(totals);
+  }
+
+
   Set<String> get winnerIds => Set.unmodifiable(
     placements.entries
         .where((entry) => entry.value == 1)
@@ -658,10 +676,47 @@ class Game {
       );
     }
 
-    return _updatePlayer(
-      player.addCommanderDamage(commanderId: commanderId, amount: amount),
-      occurredAt: occurredAt,
+    final actionTime = occurredAt ?? DateTime.now();
+    _validateActionTime(actionTime);
+
+    final updatedPlayer = player.addCommanderDamage(
+      commanderId: commanderId,
+      amount: amount,
     );
+
+    final updatedPlayers = players.map((candidate) {
+      return candidate.id == playerId ? updatedPlayer : candidate;
+    }).toList();
+
+    var updatedGame = _copyWith(players: updatedPlayers);
+
+    if (usesSharedTeamLife) {
+      final team = updatedGame._teamForPlayer(updatedPlayer);
+      final teamDamage =
+          updatedGame.commanderDamageForTeam(team.id)[commanderId] ?? 0;
+
+      if (teamDamage >= GamePlayer.commanderDamageEliminationThreshold) {
+        updatedGame = updatedGame._eliminateTeam(
+          team,
+          reason: EliminationReason.commanderDamage,
+          occurredAt: actionTime,
+        );
+      }
+    }
+
+    if (!usesSharedTeamLife && updatedPlayer.isEliminated) {
+      return updatedGame._updatePlayer(
+        updatedPlayer,
+        occurredAt: actionTime,
+      );
+    }
+
+    if (!usesSharedTeamLife) {
+      // Gestisce anche le eventuali altre condizioni di eliminazione.
+      return updatedGame._autoComplete(completedAt: actionTime);
+    }
+
+    return updatedGame._autoComplete(completedAt: actionTime);
   }
 
   GamePlayer _requireActivePlayer(String playerId) {
@@ -777,11 +832,9 @@ class Game {
         );
       } else {
         updatedPlayers[i] = player.copyWith(
-          eliminationReason:
-              reason == EliminationReason.life ||
-                  reason == EliminationReason.poison
-              ? reason
-              : EliminationReason.teamLoss,
+          eliminationReason: reason == EliminationReason.teamLoss
+              ? EliminationReason.teamLoss
+              : reason,
         );
 
         updatedEvents.add(
