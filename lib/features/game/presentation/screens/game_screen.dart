@@ -1,4 +1,4 @@
-
+import 'game_preparation_panel.dart';
 import 'dart:async';
 import '../../../players/domain/player.dart';
 import 'package:material_ui/material_ui.dart';
@@ -93,14 +93,23 @@ class _GameScreenState extends State<GameScreen> {
 
     _recoveryDialogShown = true;
 
+    final isPreparing = controller.game.isPreparing;
+
     final resume = await showDialog<bool>(
       context: context,
       barrierDismissible: false,
       builder: (dialogContext) {
         return AlertDialog(
-          title: const Text('Partita interrotta'),
-          content: const Text(
-            'È stata trovata una partita non terminata. '
+          title: Text(
+            isPreparing
+                ? 'Preparazione interrotta'
+                : 'Partita interrotta',
+          ),
+          content: Text(
+            isPreparing
+                ? 'È stata trovata una partita ancora in preparazione. '
+                'Vuoi continuare da dove eri rimasto?'
+                : 'È stata trovata una partita non terminata. '
                 'Vuoi riprenderla?',
           ),
           actions: [
@@ -114,7 +123,9 @@ class _GameScreenState extends State<GameScreen> {
               onPressed: () {
                 Navigator.pop(dialogContext, true);
               },
-              child: const Text('Riprendi'),
+              child: Text(
+                isPreparing ? 'Continua preparazione' : 'Riprendi partita',
+              ),
             ),
           ],
         );
@@ -131,7 +142,6 @@ class _GameScreenState extends State<GameScreen> {
       );
     }
   }
-
   @override
   void dispose() {
     final controller = _controller;
@@ -254,16 +264,29 @@ class _GameScreenState extends State<GameScreen> {
                     ),
                   ),
                 Expanded(
-                  child: game.isCompleted
+                  child: game.isPreparing
+                      ? GamePreparationPanel(
+                    game: game,
+                    onStart: controller.startPreparedGame,
+                    onCancel: () {
+                      controller.cancelPreparedGame();
+
+                      // Dopo l'annullamento si torna alla preparazione
+                      // iniziale, pronta per creare una nuova partita.
+                      controller.prepareNewGame(
+                        format: GameFormat.commander,
+                        playerCount: 4,
+                      );
+                    },
+                  )
+                      : game.isCompleted
                       ? _GameFinished(game: game)
                       : _PlayerGrid(
                     game: game,
-                    tableConfiguration:
-                    controller.tableConfiguration,
+                    tableConfiguration: controller.tableConfiguration,
                     onLifeChanged: controller.adjustLife,
                     onOpenMenu: _showPlayerMenu,
-                    onToggleRotation:
-                    controller.togglePlayerRotation,
+                    onToggleRotation: controller.togglePlayerRotation,
                   ),
                 ),
               ],
@@ -481,12 +504,12 @@ class _GameScreenState extends State<GameScreen> {
         return _NewGameSheet(
           onStart: (format, count) {
             if (replacingRecoveredSession) {
-              controller.discardRecoveredSessionAndStartNewGame(
+              controller.discardRecoveredSessionAndPrepareNewGame(
                 format: format,
                 playerCount: count,
               );
             } else {
-              controller.startNewGame(
+              controller.prepareNewGame(
                 format: format,
                 playerCount: count,
               );
@@ -1301,7 +1324,7 @@ class _NewGameSheetState extends State<_NewGameSheet> {
               width: double.infinity,
               child: FilledButton(
                 onPressed: () => widget.onStart(_format, _playerCount),
-                child: const Text('INIZIA PARTITA'),
+                child: const Text('CONTINUA ALLA PREPARAZIONE'),
               ),
             ),
           ],

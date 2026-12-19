@@ -1,0 +1,312 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../domain/game.dart';
+import '../../domain/game_format.dart';
+
+class GamePreparationPanel extends StatelessWidget {
+  final Game game;
+  final VoidCallback onStart;
+  final VoidCallback onCancel;
+
+  const GamePreparationPanel({
+    super.key,
+    required this.game,
+    required this.onStart,
+    required this.onCancel,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final configuration = game.configuration;
+
+    return SafeArea(
+      child: Center(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(20),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 620),
+            child: Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(22),
+              decoration: BoxDecoration(
+                color: const Color(0xFF142235),
+                borderRadius: BorderRadius.circular(22),
+                border: Border.all(
+                  color: const Color(0xFF31536B),
+                ),
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Row(
+                    children: [
+                      Icon(
+                        Icons.tune_rounded,
+                        color: Color(0xFF63D8F5),
+                        size: 25,
+                      ),
+                      SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          'PREPARAZIONE PARTITA',
+                          style: TextStyle(
+                            color: Color(0xFF63D8F5),
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                            letterSpacing: 1,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  const Text(
+                    'Controlla il formato e i giocatori. '
+                        'La partita inizierà solo quando darai conferma.',
+                    style: TextStyle(
+                      color: Color(0xFF9CB3C5),
+                      fontSize: 13,
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+                  _PreparationValue(
+                    label: 'Formato',
+                    value: _formatName(game.format),
+                  ),
+                  const SizedBox(height: 14),
+                  _PreparationValue(
+                    label: 'Giocatori',
+                    value: '${game.players.length}',
+                  ),
+                  const SizedBox(height: 14),
+                  _PreparationValue(
+                    label: 'Punti vita iniziali',
+                    value: '${configuration.startingLife}',
+                  ),
+                  if (configuration.commanderEnabled) ...[
+                    const SizedBox(height: 14),
+                    const _PreparationValue(
+                      label: 'Commander',
+                      value: 'Attivo',
+                    ),
+                  ],
+                  if (configuration.teamMode) ...[
+                    const SizedBox(height: 14),
+                    const _PreparationValue(
+                      label: 'Modalità squadre',
+                      value: 'Attiva',
+                    ),
+                  ],
+                  if (configuration.sharedTeamLife) ...[
+                    const SizedBox(height: 14),
+                    const _PreparationValue(
+                      label: 'Punti vita condivisi',
+                      value: 'Attivi',
+                    ),
+                  ],
+                  const SizedBox(height: 24),
+                  const Text(
+                    'GIOCATORI',
+                    style: TextStyle(
+                      color: Color(0xFF63D8F5),
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
+                      letterSpacing: 1.2,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  for (var index = 0;
+                  index < game.players.length;
+                  index++)
+                    _PlayerPreparationRow(
+                      number: index + 1,
+                      name: game.players[index].displayName,
+                      teamName: _teamNameForPlayer(
+                        game,
+                        game.players[index].id,
+                      ),
+                    ),
+                  const SizedBox(height: 26),
+                  SizedBox(
+                    width: double.infinity,
+                    child: FilledButton.icon(
+                      onPressed: onStart,
+                      icon: const Icon(Icons.play_arrow_rounded),
+                      label: const Padding(
+                        padding: EdgeInsets.symmetric(vertical: 12),
+                        child: Text(
+                          'INIZIA PARTITA',
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            letterSpacing: 0.8,
+                          ),
+                        ),
+                      ),
+                      style: FilledButton.styleFrom(
+                        backgroundColor: const Color(0xFF63D8F5),
+                        foregroundColor: const Color(0xFF081522),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  SizedBox(
+                    width: double.infinity,
+                    child: TextButton(
+                      onPressed: onCancel,
+                      child: const Text(
+                        'ANNULLA PREPARAZIONE',
+                        style: TextStyle(
+                          color: Color(0xFF9CB3C5),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  String? _teamNameForPlayer(Game game, String playerId) {
+    final player = game.players.firstWhere(
+          (candidate) => candidate.id == playerId,
+    );
+
+    final teamId = player.teamId;
+    if (teamId == null) return null;
+
+    for (final team in game.teams) {
+      if (team.id == teamId) return team.name;
+    }
+
+    return null;
+  }
+
+  String _formatName(GameFormat format) {
+    switch (format) {
+      case GameFormat.commander:
+        return 'Commander';
+      case GameFormat.standard:
+        return 'Standard';
+      case GameFormat.pioneer:
+        return 'Pioneer';
+      case GameFormat.modern:
+        return 'Modern';
+      case GameFormat.legacy:
+        return 'Legacy';
+      case GameFormat.vintage:
+        return 'Vintage';
+      case GameFormat.pauper:
+        return 'Pauper';
+      case GameFormat.brawl:
+        return 'Brawl';
+      case GameFormat.twoHeadedGiant:
+        return 'Two-Headed Giant';
+      case GameFormat.draft:
+        return 'Draft';
+      case GameFormat.sealed:
+        return 'Sealed';
+      case GameFormat.casual:
+        return 'Casual';
+      case GameFormat.custom:
+        return 'Custom';
+    }
+  }
+}
+
+class _PreparationValue extends StatelessWidget {
+  final String label;
+  final String value;
+
+  const _PreparationValue({
+    required this.label,
+    required this.value,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(
+          child: Text(
+            label,
+            style: const TextStyle(
+              color: Color(0xFF9CB3C5),
+              fontSize: 14,
+            ),
+          ),
+        ),
+        Text(
+          value,
+          textAlign: TextAlign.end,
+          style: const TextStyle(
+            color: Colors.white,
+            fontSize: 15,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _PlayerPreparationRow extends StatelessWidget {
+  final int number;
+  final String name;
+  final String? teamName;
+
+  const _PlayerPreparationRow({
+    required this.number,
+    required this.name,
+    required this.teamName,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 5),
+      child: Row(
+        children: [
+          Container(
+            width: 30,
+            height: 30,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: const Color(0xFF203B53),
+              borderRadius: BorderRadius.circular(9),
+            ),
+            child: Text(
+              '$number',
+              style: const TextStyle(
+                color: Color(0xFF63D8F5),
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              name,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 14,
+              ),
+            ),
+          ),
+          if (teamName != null)
+            Text(
+              teamName!,
+              style: const TextStyle(
+                color: Color(0xFF9CB3C5),
+                fontSize: 12,
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
