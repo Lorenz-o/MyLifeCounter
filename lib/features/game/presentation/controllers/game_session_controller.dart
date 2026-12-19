@@ -1,4 +1,4 @@
-
+import '../../domain/game_configuration.dart';
 import 'package:flutter/foundation.dart';
 
 import '../../data/game_session_repository.dart';
@@ -275,6 +275,7 @@ class GameSessionController extends ChangeNotifier {
     _undoEntries.clear();
   }
   /// Modifica la configurazione prima dell'avvio.
+  /// Modifica avanzata riservata alle partite Custom.
   void updatePreparedConfiguration({
     required int startingLife,
     required int minPlayers,
@@ -289,6 +290,12 @@ class GameSessionController extends ChangeNotifier {
     if (!game.isPreparing) {
       throw StateError(
         'La configurazione può essere modificata solo prima dell’avvio.',
+      );
+    }
+
+    if (game.format != GameFormat.custom) {
+      throw StateError(
+        'La configurazione avanzata è disponibile solo per il formato Custom.',
       );
     }
 
@@ -307,6 +314,95 @@ class GameSessionController extends ChangeNotifier {
     _schedulePersistence();
     notifyListeners();
   }
+
+  /// Modifica i punti vita iniziali di una partita Casual.
+  void updateCasualStartingLife(int startingLife) {
+    _ensureCasualPreparation();
+
+    final configuration = game.configuration.copyWith(
+      startingLife: startingLife,
+    );
+
+    _game = game.updateConfiguration(configuration);
+
+    _schedulePersistence();
+    notifyListeners();
+  }
+
+  /// Aggiunge un posto alla partita Casual.
+  void addCasualPlayer() {
+    _ensureCasualPreparation();
+
+    final currentCount = game.players.length;
+
+    if (currentCount >= GameConfiguration.maxSupportedPlayers) {
+      throw StateError('È già stato raggiunto il massimo di 6 giocatori.');
+    }
+
+    final nextNumber = currentCount + 1;
+    final playerId = 'seat-$nextNumber';
+
+    _game = game.addPlayer(
+      game.createPlayer(
+        id: playerId,
+        displayName: 'Giocatore $nextNumber',
+      ),
+    );
+
+    _tableConfiguration = TableConfiguration(
+      playerCount: game.players.length,
+      layout: tableConfiguration.layout,
+      rotatedPlayers: tableConfiguration.rotatedPlayers,
+    );
+
+    _schedulePersistence();
+    notifyListeners();
+  }
+
+  /// Rimuove l'ultimo posto dalla partita Casual.
+  void removeCasualPlayer() {
+    _ensureCasualPreparation();
+
+    if (game.players.length <= GameConfiguration.minSupportedPlayers) {
+      throw StateError('Una partita deve avere almeno 2 giocatori.');
+    }
+
+    final lastPlayer = game.players.last;
+
+    _game = game.removePlayer(lastPlayer.id);
+
+    final newCount = game.players.length;
+    final validRotations = tableConfiguration.rotatedPlayers
+        .where((index) => index < newCount)
+        .toSet();
+
+    _tableConfiguration = TableConfiguration(
+      playerCount: newCount,
+      layout: tableConfiguration.layout,
+      rotatedPlayers: validRotations,
+    );
+
+    _schedulePersistence();
+    notifyListeners();
+  }
+
+  void _ensureCasualPreparation() {
+    _ensureActive();
+
+    if (!game.isPreparing) {
+      throw StateError(
+        'La partita può essere configurata solo prima dell’avvio.',
+      );
+    }
+
+    if (game.format != GameFormat.casual) {
+      throw StateError(
+        'Questa personalizzazione è disponibile solo per Casual.',
+      );
+    }
+  }
+
+
   void startNewGame({
     required GameFormat format,
     required int playerCount,

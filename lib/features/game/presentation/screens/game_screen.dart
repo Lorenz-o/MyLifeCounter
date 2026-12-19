@@ -268,6 +268,15 @@ class _GameScreenState extends State<GameScreen> {
                       ? GamePreparationPanel(
                     game: game,
                     onStart: controller.startPreparedGame,
+                    onStartingLifeChanged: game.format == GameFormat.casual
+                        ? controller.updateCasualStartingLife
+                        : null,
+                    onAddPlayer: game.format == GameFormat.casual
+                        ? controller.addCasualPlayer
+                        : null,
+                    onRemovePlayer: game.format == GameFormat.casual
+                        ? controller.removeCasualPlayer
+                        : null,
                     onCancel: () {
                       controller.cancelPreparedGame();
 

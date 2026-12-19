@@ -7,12 +7,18 @@ class GamePreparationPanel extends StatelessWidget {
   final Game game;
   final VoidCallback onStart;
   final VoidCallback onCancel;
+  final ValueChanged<int>? onStartingLifeChanged;
+  final VoidCallback? onAddPlayer;
+  final VoidCallback? onRemovePlayer;
 
   const GamePreparationPanel({
     super.key,
     required this.game,
     required this.onStart,
     required this.onCancel,
+    this.onStartingLifeChanged,
+    this.onAddPlayer,
+    this.onRemovePlayer,
   });
 
   @override
@@ -84,6 +90,91 @@ class GamePreparationPanel extends StatelessWidget {
                     label: 'Punti vita iniziali',
                     value: '${configuration.startingLife}',
                   ),
+                  if (game.format == GameFormat.casual) ...[
+                    const SizedBox(height: 22),
+                    const Text(
+                      'PERSONALIZZA CASUAL',
+                      style: TextStyle(
+                        color: Color(0xFF63D8F5),
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
+                        letterSpacing: 1.2,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Row(
+                      children: [
+                        const Expanded(
+                          child: Text(
+                            'Punti vita iniziali',
+                            style: TextStyle(color: Color(0xFFB5D0E0)),
+                          ),
+                        ),
+                        IconButton(
+                          onPressed: configuration.startingLife > 1
+                              ? () => onStartingLifeChanged?.call(
+                            configuration.startingLife - 1,
+                          )
+                              : null,
+                          icon: const Icon(Icons.remove),
+                        ),
+                        Text(
+                          '${configuration.startingLife}',
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        IconButton(
+                          onPressed: () => onStartingLifeChanged?.call(
+                            configuration.startingLife + 1,
+                          ),
+                          icon: const Icon(Icons.add),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    Row(
+                      children: [
+                        const Expanded(
+                          child: Text(
+                            'Numero giocatori',
+                            style: TextStyle(color: Color(0xFFB5D0E0)),
+                          ),
+                        ),
+                        IconButton(
+                          onPressed: game.players.length > 2
+                              ? onRemovePlayer
+                              : null,
+                          icon: const Icon(Icons.remove),
+                        ),
+                        Text(
+                          '${game.players.length}',
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        IconButton(
+                          onPressed: game.players.length < 6
+                              ? onAddPlayer
+                              : null,
+                          icon: const Icon(Icons.add),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    const Text(
+                      'Puoi scegliere da 2 a 6 giocatori e '
+                          'modificare i punti vita prima di iniziare.',
+                      style: TextStyle(
+                        color: Color(0xFF9CB3C5),
+                        fontSize: 12,
+                      ),
+                    ),
+                  ],
                   if (configuration.commanderEnabled) ...[
                     const SizedBox(height: 14),
                     const _PreparationValue(

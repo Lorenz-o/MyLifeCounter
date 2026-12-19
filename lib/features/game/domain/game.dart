@@ -330,7 +330,16 @@ class Game {
 
   Game updateConfiguration(GameConfiguration newConfiguration) {
     _requireStatus(GameStatus.preparing);
+    const configurableFormats = {
+      GameFormat.casual,
+      GameFormat.custom,
+    };
 
+    if (!configurableFormats.contains(format)) {
+      throw StateError(
+        'La configurazione del formato $format è bloccata.',
+      );
+    }
     if (players.length > newConfiguration.maxPlayers) {
       throw ArgumentError(
         'Current player count exceeds the new maximum',

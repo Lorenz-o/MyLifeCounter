@@ -42,7 +42,25 @@ void main() {
         createdAt: createdAt,
       );
     });
+    Game createCasualGame({int playerCount = 2}) {
+      final casualConfiguration =
+      GameConfiguration.defaultsFor(GameFormat.casual);
 
+      return Game(
+        id: 'casual-game',
+        format: GameFormat.casual,
+        configuration: casualConfiguration,
+        players: List.generate(
+          playerCount,
+              (index) => GamePlayer(
+            id: 'casual-player-${index + 1}',
+            displayName: 'Player ${index + 1}',
+            startingLife: casualConfiguration.startingLife,
+          ),
+        ),
+        createdAt: createdAt,
+      );
+    }
     test('creates a game in preparing state', () {
       expect(game.status, GameStatus.preparing);
       expect(game.players.length, 2);
@@ -320,33 +338,31 @@ void main() {
       );
     });
 
-    test('updates configuration during preparation', () {
-      final newConfiguration = configuration.copyWith(
+    test('updates Casual configuration during preparation', () {
+      final casualGame = createCasualGame();
+
+      final newConfiguration = casualGame.configuration.copyWith(
         startingLife: 30,
         maxPlayers: 4,
       );
 
-      final updated = game.updateConfiguration(newConfiguration);
+      final updated = casualGame.updateConfiguration(newConfiguration);
 
       expect(updated.configuration.startingLife, 30);
       expect(updated.players.first.life, 30);
       expect(updated.players.first.startingLife, 30);
-      expect(game.players.first.life, 40);
+      expect(casualGame.players.first.life, 20);
     });
 
-    test('rejects configuration exceeding current player count', () {
-      final updated = game
-          .addPlayer(
-            GamePlayer(id: 'gp-3', displayName: 'Player 3', startingLife: 40),
-          )
-          .addPlayer(
-            GamePlayer(id: 'gp-4', displayName: 'Player 4', startingLife: 40),
-          );
+    test('rejects Casual configuration exceeding current player count', () {
+      final casualGame = createCasualGame(playerCount: 4);
 
-      final configurationForTwo = configuration.copyWith(maxPlayers: 2);
+      final configurationForTwo = casualGame.configuration.copyWith(
+        maxPlayers: 2,
+      );
 
       expect(
-        () => updated.updateConfiguration(configurationForTwo),
+            () => casualGame.updateConfiguration(configurationForTwo),
         throwsArgumentError,
       );
     });

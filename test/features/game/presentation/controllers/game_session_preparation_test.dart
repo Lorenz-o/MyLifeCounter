@@ -98,5 +98,134 @@ void main() {
 
       expect(controller.game.status, GameStatus.inProgress);
     });
+    test('does not allow changing an official format configuration', () {
+      controller.prepareNewGame(
+        format: GameFormat.standard,
+        playerCount: 2,
+      );
+
+      expect(
+            () => controller.updatePreparedConfiguration(
+          startingLife: 30,
+          minPlayers: 2,
+          maxPlayers: 2,
+        ),
+        throwsStateError,
+      );
+
+      expect(controller.game.configuration.startingLife, 20);
+    });
+
+    test('allows Casual starting life customization', () {
+      controller.prepareNewGame(
+        format: GameFormat.casual,
+        playerCount: 4,
+      );
+
+      controller.updateCasualStartingLife(30);
+
+      expect(controller.game.configuration.startingLife, 30);
+
+      for (final player in controller.game.players) {
+        expect(player.startingLife, 30);
+        expect(player.life, 30);
+      }
+    });
+
+    test('allows adding players to Casual up to six', () {
+      controller.prepareNewGame(
+        format: GameFormat.casual,
+        playerCount: 4,
+      );
+
+      controller.addCasualPlayer();
+      controller.addCasualPlayer();
+
+      expect(controller.game.players, hasLength(6));
+      expect(controller.tableConfiguration.playerCount, 6);
+    });
+
+    test('does not allow adding more than six Casual players', () {
+      controller.prepareNewGame(
+        format: GameFormat.casual,
+        playerCount: 6,
+      );
+
+      expect(
+        controller.addCasualPlayer,
+        throwsStateError,
+      );
+
+      expect(controller.game.players, hasLength(6));
+    });
+
+    test('allows removing Casual players down to two', () {
+      controller.prepareNewGame(
+        format: GameFormat.casual,
+        playerCount: 4,
+      );
+
+      controller.removeCasualPlayer();
+      controller.removeCasualPlayer();
+
+      expect(controller.game.players, hasLength(2));
+      expect(controller.tableConfiguration.playerCount, 2);
+    });
+
+    test('does not allow removing Casual players below two', () {
+      controller.prepareNewGame(
+        format: GameFormat.casual,
+        playerCount: 2,
+      );
+
+      expect(
+        controller.removeCasualPlayer,
+        throwsStateError,
+      );
+
+      expect(controller.game.players, hasLength(2));
+    });
+
+    test('does not allow Casual customization in an official format', () {
+      controller.prepareNewGame(
+        format: GameFormat.commander,
+        playerCount: 4,
+      );
+
+      expect(
+            () => controller.updateCasualStartingLife(30),
+        throwsStateError,
+      );
+
+      expect(
+        controller.addCasualPlayer,
+        throwsStateError,
+      );
+
+      expect(
+        controller.removeCasualPlayer,
+        throwsStateError,
+      );
+    });
+
+    test('keeps Casual configuration changes before game start', () {
+      controller.prepareNewGame(
+        format: GameFormat.casual,
+        playerCount: 3,
+      );
+
+      controller.updateCasualStartingLife(25);
+      controller.addCasualPlayer();
+
+      controller.startPreparedGame();
+
+      expect(controller.game.status, GameStatus.inProgress);
+      expect(controller.game.players, hasLength(4));
+      expect(controller.game.configuration.startingLife, 25);
+      expect(
+        controller.game.players.every((player) => player.life == 25),
+        isTrue,
+      );
+    });
   });
 }
