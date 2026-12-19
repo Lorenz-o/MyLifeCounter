@@ -332,42 +332,64 @@ class Game {
     _requireStatus(GameStatus.preparing);
 
     if (players.length > newConfiguration.maxPlayers) {
-      throw ArgumentError('Current player count exceeds the new maximum');
+      throw ArgumentError(
+        'Current player count exceeds the new maximum',
+      );
     }
 
-    if (teams.isNotEmpty &&
+    if (format == GameFormat.twoHeadedGiant &&
         (!newConfiguration.teamMode ||
-            teams.any(
-              (team) => team.startingLife != newConfiguration.startingLife,
-            ))) {
+            !newConfiguration.sharedTeamLife ||
+            newConfiguration.minPlayers != 4 ||
+            newConfiguration.maxPlayers != 4)) {
       throw ArgumentError(
-        'Remove or rebuild teams before changing this configuration',
+        'Two-Headed Giant requires four players, '
+            'team mode and shared team life',
       );
     }
 
     final updatedPlayers = players.map((player) {
+      final commanderIds = newConfiguration.commanderEnabled
+          ? (player.commanderIds.isNotEmpty
+          ? player.commanderIds
+          : ['commander-${player.id}'])
+          : const <String>[];
+
       return player.copyWith(
         startingLife: newConfiguration.startingLife,
         life: newConfiguration.startingLife,
+        commanderIds: commanderIds,
+        commanderDamageReceived: const {},
         usesSharedTeamPoison:
-            newConfiguration.teamMode && format == GameFormat.twoHeadedGiant,
+        format == GameFormat.twoHeadedGiant &&
+            newConfiguration.teamMode,
       );
     }).toList();
 
-    final updatedTeams = teams.map((team) {
+    final updatedTeams = newConfiguration.teamMode
+        ? teams.map((team) {
       return team.copyWith(
         startingLife: newConfiguration.startingLife,
         life: newConfiguration.startingLife,
+      );
+    }).toList()
+        : <GameTeam>[];
+
+    final playersWithValidTeams = newConfiguration.teamMode
+        ? updatedPlayers
+        : updatedPlayers.map((player) {
+      return player.copyWith(
+        clearTeamId: true,
+        usesSharedTeamPoison: false,
       );
     }).toList();
 
     return _copyWith(
       configuration: newConfiguration,
-      players: updatedPlayers,
+      players: playersWithValidTeams,
       teams: updatedTeams,
     );
   }
-
   GamePlayer createPlayer({
     required String id,
     required String displayName,

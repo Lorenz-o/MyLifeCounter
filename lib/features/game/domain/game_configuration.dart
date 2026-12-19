@@ -97,6 +97,26 @@ class GameConfiguration {
     }
   }
 
+  static const Set<GameFormat> officialFormats = {
+    GameFormat.commander,
+    GameFormat.standard,
+    GameFormat.pioneer,
+    GameFormat.modern,
+    GameFormat.legacy,
+    GameFormat.vintage,
+    GameFormat.pauper,
+    GameFormat.brawl,
+    GameFormat.twoHeadedGiant,
+    GameFormat.draft,
+    GameFormat.sealed,
+  };
+
+  bool get isOfficialFormat => false;
+
+  bool get allowsBasicCustomization => true;
+
+  bool get allowsAdvancedCustomization => true;
+
   bool supportsPlayerCount(int count) {
     return count >= minPlayers && count <= maxPlayers;
   }
