@@ -54,7 +54,7 @@ void main() {
         final controller = await GameSessionController.initialize(
           repository: sessionRepository,
         );
-
+        controller.startPreparedGame();
         try {
           await controller.flushPersistence();
 

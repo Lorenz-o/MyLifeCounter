@@ -103,11 +103,13 @@ class GameSessionRepository {
     );
   }
 
+  /// Carica la sessione più recente che può essere ripresa.
+  /// Sono recuperabili sia le partite in preparazione sia quelle avviate.
   Future<StoredGameSession?> loadActiveSession() async {
     final rows = await _db.query(
       'game_sessions',
-      where: 'status = ?',
-      whereArgs: ['inProgress'],
+      where: 'status IN (?, ?)',
+      whereArgs: ['preparing', 'inProgress'],
       orderBy: 'updated_at DESC',
       limit: 1,
     );

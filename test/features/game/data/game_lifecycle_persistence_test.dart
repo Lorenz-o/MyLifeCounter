@@ -41,7 +41,7 @@ void main() {
 
       try {
         await controller.flushPersistence();
-
+        controller.startPreparedGame();
         // Associa un profilo alla partita Commander iniziale.
         controller.updatePlayerProfile(
           gamePlayerId: 'seat-1',

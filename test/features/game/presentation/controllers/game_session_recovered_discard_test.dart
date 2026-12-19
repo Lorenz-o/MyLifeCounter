@@ -40,7 +40,7 @@ void main() {
         await firstController.flushPersistence();
 
         recoveredGameId = firstController.game.id;
-
+        firstController.startPreparedGame();
         firstController.adjustLife('seat-1', -5);
 
         await firstController.flushPersistence();

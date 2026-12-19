@@ -44,6 +44,47 @@ class GameSessionController extends ChangeNotifier {
     );
   }
 
+  /// Scarta la sessione recuperata e prepara una nuova partita.
+  void discardRecoveredSessionAndPrepareNewGame({
+    required GameFormat format,
+    required int playerCount,
+  }) {
+    _ensureActive();
+
+    final recovered = _recoveredSession;
+
+    if (recovered == null) {
+      prepareNewGame(
+        format: format,
+        playerCount: playerCount,
+      );
+      return;
+    }
+
+    if (recovered.game.isInProgress) {
+      _game = recovered.game.abandon(
+        abandonedAt: DateTime.now(),
+      );
+    } else if (recovered.game.isPreparing) {
+      _game = recovered.game.cancel(
+        cancelledAt: DateTime.now(),
+      );
+    } else {
+      throw StateError('La sessione recuperata non è ripristinabile.');
+    }
+
+    _recoveredSession = null;
+    _schedulePersistence();
+
+    _createPreparedGame(
+      format: format,
+      playerCount: playerCount,
+    );
+
+    _schedulePersistence();
+    notifyListeners();
+  }
+
   GameSessionController._withSession(
       StoredGameSession session,
       GameSessionRepository repository,
@@ -72,6 +113,12 @@ class GameSessionController extends ChangeNotifier {
 
     final controller = GameSessionController();
     controller._repository = repository;
+
+    controller._createPreparedGame(
+      format: GameFormat.commander,
+      playerCount: 4,
+    );
+
     controller._schedulePersistence();
     return controller;
   }
@@ -115,7 +162,151 @@ class GameSessionController extends ChangeNotifier {
     _schedulePersistence();
     notifyListeners();
   }
+  /// Crea una nuova partita in preparazione, senza avviarla.
+  ///
+  /// Se esiste una partita in corso, viene archiviata come abbandonata.
+  /// Se esiste una preparazione precedente, viene annullata.
+  void prepareNewGame({
+    required GameFormat format,
+    required int playerCount,
+  }) {
+    _ensureActive();
 
+    if (game.isInProgress) {
+      _game = game.abandon(abandonedAt: DateTime.now());
+      _schedulePersistence();
+    } else if (game.isPreparing) {
+      _game = game.cancel(cancelledAt: DateTime.now());
+      _schedulePersistence();
+    }
+
+    _createPreparedGame(
+      format: format,
+      playerCount: playerCount,
+    );
+
+    _schedulePersistence();
+    notifyListeners();
+  }
+
+  /// Avvia la partita attualmente in preparazione.
+  void startPreparedGame() {
+    _ensureActive();
+
+    if (!game.isPreparing) {
+      throw StateError('La partita non è in preparazione.');
+    }
+
+    _game = game.start(startedAt: DateTime.now());
+
+    _schedulePersistence();
+    notifyListeners();
+  }
+
+  /// Annulla la preparazione corrente.
+  void cancelPreparedGame() {
+    _ensureActive();
+
+    if (!game.isPreparing) {
+      throw StateError('È possibile annullare solo una preparazione.');
+    }
+
+    _game = game.cancel(cancelledAt: DateTime.now());
+
+    _schedulePersistence();
+    notifyListeners();
+  }
+  void _createPreparedGame({
+    required GameFormat format,
+    required int playerCount,
+  }) {
+    var next = Game.create(
+      id: 'game-${DateTime.now().microsecondsSinceEpoch}',
+      format: format,
+      createdAt: DateTime.now(),
+    );
+
+    for (var i = 0; i < playerCount; i++) {
+      final id = 'seat-${i + 1}';
+
+      next = next.addPlayer(
+        next.createPlayer(
+          id: id,
+          displayName: 'Giocatore ${i + 1}',
+          teamId: format == GameFormat.twoHeadedGiant
+              ? (i < 2 ? 'team-1' : 'team-2')
+              : null,
+          commanderIds: next.configuration.commanderEnabled
+              ? ['commander-$id']
+              : const [],
+        ),
+      );
+    }
+
+    if (format == GameFormat.twoHeadedGiant) {
+      next = next.addTeam(
+        GameTeam(
+          id: 'team-1',
+          name: 'Squadra 1',
+          playerIds: const ['seat-1', 'seat-2'],
+          startingLife: next.configuration.startingLife,
+        ),
+      );
+
+      next = next.addTeam(
+        GameTeam(
+          id: 'team-2',
+          name: 'Squadra 2',
+          playerIds: const ['seat-3', 'seat-4'],
+          startingLife: next.configuration.startingLife,
+        ),
+      );
+    }
+
+    // La partita resta in stato preparing.
+    _game = next;
+
+    _tableConfiguration = TableConfiguration(
+      playerCount: playerCount,
+      layout: TableLayoutPreset.twoColumns,
+    );
+
+    _actions.clear();
+    _undoEntries.clear();
+  }
+  /// Modifica la configurazione prima dell'avvio.
+  void updatePreparedConfiguration({
+    required int startingLife,
+    required int minPlayers,
+    required int maxPlayers,
+    bool? teamMode,
+    bool? sharedTeamLife,
+    bool? commanderEnabled,
+    List<String>? customRules,
+  }) {
+    _ensureActive();
+
+    if (!game.isPreparing) {
+      throw StateError(
+        'La configurazione può essere modificata solo prima dell’avvio.',
+      );
+    }
+
+    final configuration = game.configuration.copyWith(
+      startingLife: startingLife,
+      minPlayers: minPlayers,
+      maxPlayers: maxPlayers,
+      teamMode: teamMode,
+      sharedTeamLife: sharedTeamLife,
+      commanderEnabled: commanderEnabled,
+      customRules: customRules,
+    );
+
+    _game = game.updateConfiguration(configuration);
+
+    _schedulePersistence();
+    notifyListeners();
+  }
   void startNewGame({
     required GameFormat format,
     required int playerCount,

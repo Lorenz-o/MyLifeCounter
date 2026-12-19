@@ -36,7 +36,7 @@ void main() {
       final controller = await GameSessionController.initialize(
         repository: GameSessionRepository(appDatabase: database),
       );
-
+      controller.startPreparedGame();
       try {
         await controller.flushPersistence();
 
