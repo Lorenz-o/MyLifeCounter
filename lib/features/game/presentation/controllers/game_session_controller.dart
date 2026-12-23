@@ -1,3 +1,4 @@
+
 import '../../domain/game_configuration.dart';
 import 'package:flutter/foundation.dart';
 
@@ -33,6 +34,7 @@ class GameSessionController extends ChangeNotifier {
 
   bool get hasRecoverableSession => _recoveredSession != null;
   Object? get persistenceError => _persistenceError;
+
   bool _disposed = false;
   bool _isShuttingDown = false;
   Future<void>? _shutdownFuture;
@@ -133,7 +135,8 @@ class GameSessionController extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Archivia come abbandonata la partita recuperata e ne avvia una nuova.
+  /// Archivia come abbandonata la partita recuperata
+  /// e ne avvia una nuova.
   void discardRecoveredSessionAndStartNewGame({
     required GameFormat format,
     required int playerCount,
@@ -143,7 +146,10 @@ class GameSessionController extends ChangeNotifier {
     final recovered = _recoveredSession;
 
     if (recovered == null) {
-      startNewGame(format: format, playerCount: playerCount);
+      startNewGame(
+        format: format,
+        playerCount: playerCount,
+      );
       return;
     }
 
@@ -162,6 +168,7 @@ class GameSessionController extends ChangeNotifier {
     _schedulePersistence();
     notifyListeners();
   }
+
   /// Crea una nuova partita in preparazione, senza avviarla.
   ///
   /// Se esiste una partita in corso, viene archiviata come abbandonata.
@@ -216,6 +223,20 @@ class GameSessionController extends ChangeNotifier {
     _schedulePersistence();
     notifyListeners();
   }
+
+  void _validatePlayerCount({
+    required int playerCount,
+    required GameConfiguration configuration,
+  }) {
+    if (playerCount < configuration.minPlayers ||
+        playerCount > configuration.maxPlayers) {
+      throw ArgumentError(
+        'Il numero di giocatori deve essere compreso tra '
+            '${configuration.minPlayers} e ${configuration.maxPlayers}.',
+      );
+    }
+  }
+
   void _createPreparedGame({
     required GameFormat format,
     required int playerCount,
@@ -226,6 +247,11 @@ class GameSessionController extends ChangeNotifier {
       createdAt: DateTime.now(),
     );
 
+    _validatePlayerCount(
+      playerCount: playerCount,
+      configuration: next.configuration,
+    );
+
     for (var i = 0; i < playerCount; i++) {
       final id = 'seat-${i + 1}';
 
@@ -233,7 +259,7 @@ class GameSessionController extends ChangeNotifier {
         next.createPlayer(
           id: id,
           displayName: 'Giocatore ${i + 1}',
-          teamId: format == GameFormat.twoHeadedGiant
+          teamId: format.isTwoHeadedGiant
               ? (i < 2 ? 'team-1' : 'team-2')
               : null,
           commanderIds: next.configuration.commanderEnabled
@@ -243,7 +269,7 @@ class GameSessionController extends ChangeNotifier {
       );
     }
 
-    if (format == GameFormat.twoHeadedGiant) {
+    if (format.isTwoHeadedGiant) {
       next = next.addTeam(
         GameTeam(
           id: 'team-1',
@@ -274,6 +300,7 @@ class GameSessionController extends ChangeNotifier {
     _actions.clear();
     _undoEntries.clear();
   }
+
   /// Modifica la configurazione prima dell'avvio.
   /// Modifica avanzata riservata alle partite Custom.
   void updatePreparedConfiguration({
@@ -402,7 +429,6 @@ class GameSessionController extends ChangeNotifier {
     }
   }
 
-
   void startNewGame({
     required GameFormat format,
     required int playerCount,
@@ -433,6 +459,11 @@ class GameSessionController extends ChangeNotifier {
       createdAt: DateTime.now(),
     );
 
+    _validatePlayerCount(
+      playerCount: playerCount,
+      configuration: next.configuration,
+    );
+
     for (var i = 0; i < playerCount; i++) {
       final id = 'seat-${i + 1}';
 
@@ -440,7 +471,7 @@ class GameSessionController extends ChangeNotifier {
         next.createPlayer(
           id: id,
           displayName: 'Giocatore ${i + 1}',
-          teamId: format == GameFormat.twoHeadedGiant
+          teamId: format.isTwoHeadedGiant
               ? (i < 2 ? 'team-1' : 'team-2')
               : null,
           commanderIds: next.configuration.commanderEnabled
@@ -450,7 +481,7 @@ class GameSessionController extends ChangeNotifier {
       );
     }
 
-    if (format == GameFormat.twoHeadedGiant) {
+    if (format.isTwoHeadedGiant) {
       next = next.addTeam(
         GameTeam(
           id: 'team-1',
@@ -495,6 +526,7 @@ class GameSessionController extends ChangeNotifier {
     _tableConfiguration = tableConfiguration.togglePlayerRotation(
       playerIndex,
     );
+
     _schedulePersistence();
     notifyListeners();
   }
@@ -686,6 +718,7 @@ class GameSessionController extends ChangeNotifier {
 
   void _schedulePersistence() {
     if (_disposed || _isShuttingDown) return;
+
     final repository = _repository;
     if (repository == null) return;
 
@@ -709,17 +742,20 @@ class GameSessionController extends ChangeNotifier {
       );
     });
 
-    _pendingPersistence = write.then((_) {
-      _persistenceError = null;
-    }, onError: (Object error, StackTrace stackTrace) {
-      _persistenceError = error;
+    _pendingPersistence = write.then(
+          (_) {
+        _persistenceError = null;
+      },
+      onError: (Object error, StackTrace stackTrace) {
+        _persistenceError = error;
 
-      if (!_disposed) {
-        notifyListeners();
-      }
+        if (!_disposed) {
+          notifyListeners();
+        }
 
-      Error.throwWithStackTrace(error, stackTrace);
-    });
+        Error.throwWithStackTrace(error, stackTrace);
+      },
+    );
   }
 
   Future<void> shutdown() {
@@ -766,4 +802,3 @@ class GameSessionController extends ChangeNotifier {
     super.dispose();
   }
 }
-

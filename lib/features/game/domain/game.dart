@@ -116,11 +116,12 @@ class Game {
       );
     }
 
-    if (format == GameFormat.twoHeadedGiant &&
+    if (format.isTwoHeadedGiant &&
         (!configuration.teamMode || !configuration.sharedTeamLife)) {
       throw ArgumentError(
         'Two-Headed Giant requires team mode and shared team life',
       );
+
     }
 
     final exitedPlayerIds = this.exitEvents
@@ -243,7 +244,7 @@ class Game {
   bool get usesSharedTeamLife =>
       configuration.teamMode && configuration.sharedTeamLife;
 
-  bool get usesSharedTeamPoison => format == GameFormat.twoHeadedGiant;
+  bool get usesSharedTeamPoison => format.isTwoHeadedGiant;
 
   /// Somma i danni ricevuti dalla squadra, mantenendo separata
   /// la provenienza da ciascun Commander.
@@ -346,7 +347,7 @@ class Game {
       );
     }
 
-    if (format == GameFormat.twoHeadedGiant &&
+    if (format.isTwoHeadedGiant &&
         (!newConfiguration.teamMode ||
             !newConfiguration.sharedTeamLife ||
             newConfiguration.minPlayers != 4 ||
@@ -370,7 +371,7 @@ class Game {
         commanderIds: commanderIds,
         commanderDamageReceived: const {},
         usesSharedTeamPoison:
-        format == GameFormat.twoHeadedGiant &&
+        format.isTwoHeadedGiant &&
             newConfiguration.teamMode,
       );
     }).toList();
@@ -416,7 +417,7 @@ class Game {
       commanderIds: commanderIds,
       teamId: teamId,
       usesSharedTeamPoison:
-          format == GameFormat.twoHeadedGiant && teamId != null,
+          format.isTwoHeadedGiant && teamId != null,
     );
   }
 
@@ -435,7 +436,7 @@ class Game {
       startingLife: configuration.startingLife,
       life: configuration.startingLife,
       usesSharedTeamPoison:
-          format == GameFormat.twoHeadedGiant && player.teamId != null,
+          format.isTwoHeadedGiant && player.teamId != null,
     );
 
     return _copyWith(players: [...players, configuredPlayer]);
@@ -528,7 +529,7 @@ class Game {
       if (team.containsPlayer(player.id)) {
         return player.copyWith(
           teamId: team.id,
-          usesSharedTeamPoison: format == GameFormat.twoHeadedGiant,
+          usesSharedTeamPoison: format.isTwoHeadedGiant,
         );
       }
       return player;
@@ -581,7 +582,7 @@ class Game {
       }
     }
 
-    if (format == GameFormat.twoHeadedGiant) {
+    if (format.isTwoHeadedGiant) {
       if (!usesSharedTeamLife ||
           players.length != 4 ||
           teams.length != 2 ||
@@ -691,6 +692,12 @@ class Game {
     required int amount,
     DateTime? occurredAt,
   }) {
+    if (!format.usesCommanderDamage) {
+      throw StateError(
+        'I danni Commander non sono previsti in questo formato.',
+      );
+    }
+
     final player = _requireActivePlayer(playerId);
 
     if (amount < 0) {
@@ -716,17 +723,16 @@ class Game {
       amount: amount,
     );
 
-    // Nelle partite individuali, _updatePlayer deve ricevere
-    // il giocatore aggiornato partendo dalla partita originale.
-    if (format != GameFormat.twoHeadedGiant) {
+    // Nei formati individuali il danno resta associato al giocatore.
+    if (!format.isTwoHeadedGiant) {
       return _updatePlayer(
         updatedPlayer,
         occurredAt: actionTime,
       );
     }
 
-    // In 2HG il danno dello stesso Commander viene aggregato
-    // tra i due componenti della squadra.
+    // Nel 2HG si sommano i danni dello stesso Commander
+    // ricevuti dai due componenti della squadra.
     final updatedPlayers = players.map((candidate) {
       return candidate.id == playerId ? updatedPlayer : candidate;
     }).toList();

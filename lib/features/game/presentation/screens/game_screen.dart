@@ -1235,12 +1235,16 @@ class _NewGameSheetState extends State<_NewGameSheet> {
       case GameFormat.legacy:
       case GameFormat.vintage:
       case GameFormat.pauper:
+      case GameFormat.brawl:
+      case GameFormat.duelCommander:
       case GameFormat.draft:
       case GameFormat.sealed:
         return 2;
-      case GameFormat.brawl:
+
       case GameFormat.twoHeadedGiant:
+      case GameFormat.twoHeadedGiantCommander:
         return 4;
+
       case GameFormat.commander:
       case GameFormat.casual:
       case GameFormat.custom:
@@ -1252,7 +1256,7 @@ class _NewGameSheetState extends State<_NewGameSheet> {
     setState(() {
       _format = format;
 
-      if (format == GameFormat.twoHeadedGiant) {
+      if (format.isTwoHeadedGiant) {
         _playerCount = 4;
       } else {
         _playerCount =
@@ -1293,10 +1297,12 @@ class _NewGameSheetState extends State<_NewGameSheet> {
               },
             ),
             const SizedBox(height: 18),
-            if (_format == GameFormat.twoHeadedGiant)
-              const Text(
-                'Two-Headed Giant: 4 giocatori, 2 squadre.',
-                style: TextStyle(color: Color(0xFFB5D0E0)),
+            if (_format.isTwoHeadedGiant)
+              Text(
+                _format == GameFormat.twoHeadedGiantCommander
+                    ? 'Two-Headed Giant Commander: 4 giocatori, 2 squadre.'
+                    : 'Two-Headed Giant: 4 giocatori, 2 squadre.',
+                style: const TextStyle(color: Color(0xFFB5D0E0)),
               )
             else
               Row(
@@ -1473,5 +1479,9 @@ String _formatName(GameFormat format) {
       return 'Casual';
     case GameFormat.custom:
       return 'Custom';
+    case GameFormat.duelCommander:
+      return 'Duel Commander';
+    case GameFormat.twoHeadedGiantCommander:
+      return 'Two-Headed Giant Commander';
   }
 }

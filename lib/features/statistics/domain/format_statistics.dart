@@ -67,7 +67,7 @@ class FormatStatisticsCalculator {
     for (final game in games) {
       if (!game.isCompleted || game.format != format) continue;
 
-      if (format == GameFormat.twoHeadedGiant) {
+      if (format.isTwoHeadedGiant) {
         _accumulateTeams(game, teamTotals);
       } else {
         _accumulatePlayers(game, playerTotals);

@@ -74,7 +74,7 @@ class GameConfiguration {
         return GameConfiguration(
           startingLife: 25,
           minPlayers: 2,
-          maxPlayers: 4,
+          maxPlayers: 2,
           commanderEnabled: true,
         );
 
@@ -87,12 +87,29 @@ class GameConfiguration {
           sharedTeamLife: true,
         );
 
+      case GameFormat.twoHeadedGiantCommander:
+        return GameConfiguration(
+          startingLife: 60,
+          minPlayers: 4,
+          maxPlayers: 4,
+          teamMode: true,
+          sharedTeamLife: true,
+          commanderEnabled: true,
+        );
+
       case GameFormat.casual:
       case GameFormat.custom:
         return GameConfiguration(
           startingLife: 20,
           minPlayers: 2,
           maxPlayers: 6,
+        );
+      case GameFormat.duelCommander:
+        return GameConfiguration(
+          startingLife: 20,
+          minPlayers: 2,
+          maxPlayers: 2,
+          commanderEnabled: true,
         );
     }
   }
@@ -109,13 +126,9 @@ class GameConfiguration {
     GameFormat.twoHeadedGiant,
     GameFormat.draft,
     GameFormat.sealed,
+    GameFormat.duelCommander,
+    GameFormat.twoHeadedGiantCommander,
   };
-
-  bool get isOfficialFormat => false;
-
-  bool get allowsBasicCustomization => true;
-
-  bool get allowsAdvancedCustomization => true;
 
   bool supportsPlayerCount(int count) {
     return count >= minPlayers && count <= maxPlayers;
