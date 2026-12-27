@@ -849,13 +849,14 @@ class _TeamRankingTile extends StatelessWidget {
 }
 
 class _PlayerSummary {
+  final String playerId;
   final String name;
   int matches = 0;
   int wins = 0;
   int draws = 0;
   int losses = 0;
 
-  _PlayerSummary(this.name);
+  _PlayerSummary(this.playerId, this.name);
 
   double get winRate => matches == 0 ? 0 : wins / matches;
 }
