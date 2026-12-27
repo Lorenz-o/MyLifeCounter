@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:my_life_counter/core/database/app_database.dart';
 import 'package:my_life_counter/features/game/data/game_session_repository.dart';
