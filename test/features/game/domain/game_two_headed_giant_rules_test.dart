@@ -93,6 +93,28 @@ void main() {
       );
     });
 
+    test('does not eliminate a teammate at 21 damage before team total reaches 21', () {
+      final updated = createGame(
+        format: GameFormat.twoHeadedGiantCommander,
+      ).addCommanderDamage(
+        playerId: 'p1',
+        commanderId: 'commander-p3',
+        amount: 21,
+      );
+
+      expect(updated.status, GameStatus.inProgress);
+      expect(
+        updated.players
+            .where((player) => player.teamId == 'team-a')
+            .every((player) => !player.isEliminated),
+        isTrue,
+      );
+      expect(
+        updated.commanderDamageForTeam('team-a')['commander-p3'],
+        21,
+      );
+    });
+
     test('does not combine damage from different commanders across teammates', () {
       final updated = createGame(
         format: GameFormat.twoHeadedGiantCommander,
