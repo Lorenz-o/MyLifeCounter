@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:my_life_counter/features/game/data/game_json_codec.dart';
 import 'package:my_life_counter/features/game/domain/game.dart';
 import 'package:my_life_counter/features/game/domain/game_format.dart';
+import 'package:my_life_counter/features/game/domain/game_team.dart';
 
 void main() {
   group('GameJsonCodec', () {
@@ -42,6 +43,61 @@ void main() {
       expect(restored.players.first.life, 37);
       expect(restored.players.length, 2);
       expect(restored.startedAt, game.startedAt);
+    });
+
+    test('preserves shared Commander damage mode in 2HG Commander', () {
+      var game = Game.create(
+        id: 'game-2hg-commander',
+        format: GameFormat.twoHeadedGiantCommander,
+        createdAt: DateTime(2026, 12, 16, 10),
+      );
+
+      for (var i = 1; i <= 4; i++) {
+        game = game.addPlayer(
+          game.createPlayer(
+            id: 'p$i',
+            displayName: 'Player $i',
+            commanderIds: ['commander-p$i'],
+          ),
+        );
+      }
+
+      game = game.addTeam(
+        GameTeam(
+          id: 'team-a',
+          name: 'Team A',
+          playerIds: const ['p1', 'p2'],
+          startingLife: 60,
+        ),
+      );
+      game = game.addTeam(
+        GameTeam(
+          id: 'team-b',
+          name: 'Team B',
+          playerIds: const ['p3', 'p4'],
+          startingLife: 60,
+        ),
+      );
+      game = game.start(startedAt: DateTime(2026, 12, 16, 10, 1));
+
+      game = game.addCommanderDamage(
+        playerId: 'p1',
+        commanderId: 'commander-p3',
+        amount: 12,
+      );
+
+      final restored = codec.decodeGame(codec.encodeGame(game));
+
+      expect(
+        restored.players
+            .where((player) => player.teamId == 'team-a')
+            .every((player) => player.usesSharedTeamCommanderDamage),
+        isTrue,
+      );
+      expect(
+        restored.commanderDamageForTeam('team-a')['commander-p3'],
+        12,
+      );
     });
 
     test('preserves Commander damage and poison counters', () {

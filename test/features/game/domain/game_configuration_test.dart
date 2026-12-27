@@ -22,12 +22,34 @@ void main() {
       expect(config.maxPlayers, 2);
     });
 
-    test('Brawl defaults to 25 life and 2-4 players', () {
+    test('Brawl defaults to 25 life and exactly 2 players', () {
       final config = GameConfiguration.defaultsFor(GameFormat.brawl);
 
       expect(config.startingLife, 25);
       expect(config.minPlayers, 2);
+      expect(config.maxPlayers, 2);
+      expect(config.commanderEnabled, isTrue);
+    });
+
+    test('Duel Commander defaults to 20 life and exactly 2 players', () {
+      final config = GameConfiguration.defaultsFor(GameFormat.duelCommander);
+
+      expect(config.startingLife, 20);
+      expect(config.minPlayers, 2);
+      expect(config.maxPlayers, 2);
+      expect(config.commanderEnabled, isTrue);
+    });
+
+    test('Two-Headed Giant Commander uses 60 shared team life', () {
+      final config = GameConfiguration.defaultsFor(
+        GameFormat.twoHeadedGiantCommander,
+      );
+
+      expect(config.startingLife, 60);
+      expect(config.minPlayers, 4);
       expect(config.maxPlayers, 4);
+      expect(config.teamMode, isTrue);
+      expect(config.sharedTeamLife, isTrue);
       expect(config.commanderEnabled, isTrue);
     });
 

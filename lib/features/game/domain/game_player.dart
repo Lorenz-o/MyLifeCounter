@@ -16,6 +16,7 @@ class GamePlayer {
   final int poisonCounters;
   final String? teamId;
   final bool usesSharedTeamPoison;
+  final bool usesSharedTeamCommanderDamage;
   final bool isWithdrawn;
   final DateTime? withdrawnAt;
   final EliminationReason? eliminationReason;
@@ -31,6 +32,7 @@ class GamePlayer {
     this.poisonCounters = 0,
     this.teamId,
     this.usesSharedTeamPoison = false,
+    this.usesSharedTeamCommanderDamage = false,
     this.isWithdrawn = false,
     this.withdrawnAt,
     this.eliminationReason,
@@ -96,6 +98,12 @@ class GamePlayer {
     if (usesSharedTeamPoison && teamId == null) {
       throw ArgumentError('Shared team poison requires a team assignment');
     }
+
+    if (usesSharedTeamCommanderDamage && teamId == null) {
+      throw ArgumentError(
+        'Shared team Commander damage requires a team assignment',
+      );
+    }
   }
 
   static const int poisonEliminationThreshold = 10;
@@ -109,9 +117,10 @@ class GamePlayer {
     return life <= 0 ||
         (!usesSharedTeamPoison &&
             poisonCounters >= poisonEliminationThreshold) ||
-        commanderDamageReceived.values.any(
-          (damage) => damage >= commanderDamageEliminationThreshold,
-        );
+        (!usesSharedTeamCommanderDamage &&
+            commanderDamageReceived.values.any(
+              (damage) => damage >= commanderDamageEliminationThreshold,
+            ));
   }
 
   bool get isOutOfGame => isWithdrawn || isEliminated;
@@ -124,9 +133,10 @@ class GamePlayer {
       return EliminationReason.poison;
     }
 
-    if (commanderDamageReceived.values.any(
-      (damage) => damage >= commanderDamageEliminationThreshold,
-    )) {
+    if (!usesSharedTeamCommanderDamage &&
+        commanderDamageReceived.values.any(
+          (damage) => damage >= commanderDamageEliminationThreshold,
+        )) {
       return EliminationReason.commanderDamage;
     }
 
@@ -197,6 +207,7 @@ class GamePlayer {
     String? teamId,
     bool clearTeamId = false,
     bool? usesSharedTeamPoison,
+    bool? usesSharedTeamCommanderDamage,
     bool? isWithdrawn,
     DateTime? withdrawnAt,
     bool clearWithdrawnAt = false,
@@ -215,6 +226,8 @@ class GamePlayer {
       poisonCounters: poisonCounters ?? this.poisonCounters,
       teamId: clearTeamId ? null : teamId ?? this.teamId,
       usesSharedTeamPoison: usesSharedTeamPoison ?? this.usesSharedTeamPoison,
+      usesSharedTeamCommanderDamage:
+          usesSharedTeamCommanderDamage ?? this.usesSharedTeamCommanderDamage,
       isWithdrawn: isWithdrawn ?? this.isWithdrawn,
       withdrawnAt: clearWithdrawnAt ? null : withdrawnAt ?? this.withdrawnAt,
       eliminationReason: clearEliminationReason
