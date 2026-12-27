@@ -6,7 +6,6 @@ import 'package:my_life_counter/core/database/app_database.dart';
 import 'package:my_life_counter/features/game/data/game_session_repository.dart';
 import 'package:my_life_counter/features/game/domain/game.dart';
 import 'package:my_life_counter/features/game/domain/game_format.dart';
-import 'package:my_life_counter/features/game/domain/game_status.dart';
 import 'package:my_life_counter/features/game/domain/table_configuration.dart';
 import 'package:my_life_counter/features/statistics/presentation/screens/history_statistics_screen.dart';
 
@@ -78,13 +77,13 @@ void main() {
         home: HistoryStatisticsScreen(repository: repository),
       ),
     );
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 100));
 
     expect(find.text('Storico e statistiche'), findsOneWidget);
     expect(find.text('Nessuna partita trovata'), findsOneWidget);
 
     await tester.tap(find.text('Statistiche'));
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 100));
 
     expect(find.text('PANORAMICA'), findsOneWidget);
     expect(find.text('Statistiche non ancora disponibili'), findsOneWidget);
@@ -98,22 +97,22 @@ void main() {
         home: HistoryStatisticsScreen(repository: repository),
       ),
     );
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 100));
 
     expect(find.text('Commander'), findsOneWidget);
     expect(find.textContaining('Vincitore: Alice'), findsOneWidget);
 
     await tester.tap(find.text('Commander'));
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 100));
 
     expect(find.text('RISULTATO'), findsOneWidget);
     expect(find.text('Alice'), findsOneWidget);
     expect(find.text('Bob'), findsOneWidget);
 
     await tester.tap(find.text('Chiudi'));
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 100));
     await tester.tap(find.text('Statistiche'));
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 100));
 
     expect(find.text('CLASSIFICA GIOCATORI'), findsOneWidget);
     expect(find.text('Alice'), findsOneWidget);
