@@ -434,7 +434,7 @@ class _HistoryStatisticsScreenState extends State<HistoryStatisticsScreen>
                             SizedBox(
                               width: 34,
                               child: Text(
-                                position == null ? '—' : '${position}°',
+                                position == null ? '—' : '$position°',
                                 style: const TextStyle(
                                   color: Color(0xFF63D8F5),
                                   fontWeight: FontWeight.bold,
