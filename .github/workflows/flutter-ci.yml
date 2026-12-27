@@ -2,7 +2,7 @@ name: Flutter CI
 
 on:
   push:
-    branches: [main, feature/step-1-completion]
+    branches: [main, 'feature/**']
   pull_request:
     branches: [main]
 
