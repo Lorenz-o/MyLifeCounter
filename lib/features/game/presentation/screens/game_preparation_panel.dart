@@ -418,69 +418,95 @@ class _PlayerPreparationRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final identity = Row(
+      children: [
+        Container(
+          width: 30,
+          height: 30,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: const Color(0xFF203B53),
+            borderRadius: BorderRadius.circular(9),
+          ),
+          child: Text(
+            '$number',
+            style: const TextStyle(
+              color: Color(0xFF63D8F5),
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Text(
+            name,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(color: Colors.white, fontSize: 14),
+          ),
+        ),
+        if (onManageProfile != null)
+          IconButton(
+            tooltip: hasProfile ? 'Modifica profilo' : 'Associa profilo',
+            visualDensity: VisualDensity.compact,
+            onPressed: onManageProfile,
+            icon: Icon(
+              hasProfile ? Icons.person : Icons.person_add_alt_1,
+              color: const Color(0xFF63D8F5),
+              size: 19,
+            ),
+          ),
+      ],
+    );
+
+    final teamControl = onTeamChanged != null && teamIndex >= 0
+        ? DropdownButton<int>(
+            value: teamIndex,
+            underline: const SizedBox.shrink(),
+            isDense: true,
+            items: const [
+              DropdownMenuItem(value: 0, child: Text('Squadra 1')),
+              DropdownMenuItem(value: 1, child: Text('Squadra 2')),
+            ],
+            onChanged: (value) {
+              if (value != null) onTeamChanged!(value);
+            },
+          )
+        : teamName == null
+            ? null
+            : Text(
+                teamName!,
+                style: const TextStyle(
+                  color: Color(0xFF9CB3C5),
+                  fontSize: 12,
+                ),
+              );
+
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 5),
-      child: Row(
-        children: [
-          Container(
-            width: 30,
-            height: 30,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: const Color(0xFF203B53),
-              borderRadius: BorderRadius.circular(9),
-            ),
-            child: Text(
-              '$number',
-              style: const TextStyle(
-                color: Color(0xFF63D8F5),
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Text(
-              name,
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 14,
-              ),
-            ),
-          ),
-          if (onManageProfile != null)
-            IconButton(
-              tooltip: hasProfile ? 'Modifica profilo' : 'Associa profilo',
-              visualDensity: VisualDensity.compact,
-              onPressed: onManageProfile,
-              icon: Icon(
-                hasProfile ? Icons.person : Icons.person_add_alt_1,
-                color: const Color(0xFF63D8F5),
-                size: 19,
-              ),
-            ),
-          if (onTeamChanged != null && teamIndex >= 0)
-            DropdownButton<int>(
-              value: teamIndex,
-              underline: const SizedBox.shrink(),
-              isDense: true,
-              items: const [
-                DropdownMenuItem(value: 0, child: Text('Squadra 1')),
-                DropdownMenuItem(value: 1, child: Text('Squadra 2')),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          if (constraints.maxWidth < 360) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                identity,
+                if (teamControl != null)
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: teamControl,
+                  ),
               ],
-              onChanged: (value) {
-                if (value != null) onTeamChanged!(value);
-              },
-            )
-          else if (teamName != null)
-            Text(
-              teamName!,
-              style: const TextStyle(
-                color: Color(0xFF9CB3C5),
-                fontSize: 12,
-              ),
-            ),
-        ],
+            );
+          }
+
+          return Row(
+            children: [
+              Expanded(child: identity),
+              if (teamControl != null) teamControl,
+            ],
+          );
+        },
       ),
     );
   }

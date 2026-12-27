@@ -1563,9 +1563,11 @@ class _NewGameSheetState extends State<_NewGameSheet> {
   @override
   Widget build(BuildContext context) {
     return SafeArea(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
-        child: Column(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 620),
+          child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -1638,6 +1640,7 @@ class _NewGameSheetState extends State<_NewGameSheet> {
               ),
             ),
           ],
+          ),
         ),
       ),
     );

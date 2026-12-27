@@ -1,0 +1,54 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:my_life_counter/features/game/domain/game_format.dart';
+import 'package:my_life_counter/features/game/presentation/controllers/game_session_controller.dart';
+import 'package:my_life_counter/features/game/presentation/screens/game_preparation_panel.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  testWidgets('preparation panel adapts to narrow portrait and landscape', (
+    tester,
+  ) async {
+    final controller = GameSessionController();
+    addTearDown(controller.dispose);
+
+    controller.prepareNewGame(
+      format: GameFormat.custom,
+      playerCount: 6,
+    );
+    controller.updatePreparedConfiguration(
+      startingLife: 25,
+      minPlayers: 2,
+      maxPlayers: 6,
+      teamMode: true,
+      sharedTeamLife: false,
+    );
+
+    Future<void> pumpAt(Size size) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = size;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            backgroundColor: const Color(0xFF080F18),
+            body: GamePreparationPanel(
+              game: controller.game,
+              onStart: () {},
+              onCancel: () {},
+              onTeamChanged: (_, _) {},
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+    }
+
+    await pumpAt(const Size(320, 480));
+    await pumpAt(const Size(480, 320));
+
+    tester.view.resetPhysicalSize();
+    tester.view.resetDevicePixelRatio();
+  });
+}
