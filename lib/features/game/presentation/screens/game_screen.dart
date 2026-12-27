@@ -277,6 +277,15 @@ class _GameScreenState extends State<GameScreen> {
                     onRemovePlayer: (game.format == GameFormat.casual || game.format == GameFormat.custom)
                         ? controller.removeCasualPlayer
                         : null,
+                    onConfigureCustom: game.format == GameFormat.custom
+                        ? () => _showCustomConfigurationDialog()
+                        : null,
+                    onManageProfile: (playerId) {
+                      final selected = controller.game.players.firstWhere(
+                        (candidate) => candidate.id == playerId,
+                      );
+                      _showProfileAssociationDialog(selected);
+                    },
                     onCancel: () {
                       controller.cancelPreparedGame();
 
@@ -513,6 +522,140 @@ class _GameScreenState extends State<GameScreen> {
           ),
         ),
       );
+    }
+  }
+
+  Future<void> _showCustomConfigurationDialog() async {
+    final controller = _controller;
+    if (controller == null || !controller.game.isPreparing ||
+        controller.game.format != GameFormat.custom) return;
+
+    final current = controller.game.configuration;
+    final life = TextEditingController(text: current.startingLife.toString());
+    final minimum = TextEditingController(text: current.minPlayers.toString());
+    final maximum = TextEditingController(text: current.maxPlayers.toString());
+    final rules = TextEditingController(text: current.customRules.join('\n'));
+    var teamMode = current.teamMode;
+    var sharedLife = current.sharedTeamLife;
+    var commander = current.commanderEnabled;
+
+    try {
+      await showDialog<void>(
+        context: context,
+        builder: (dialogContext) => StatefulBuilder(
+          builder: (context, setDialogState) => AlertDialog(
+            title: const Text('Configurazione Custom'),
+            content: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  TextField(
+                    controller: life,
+                    keyboardType: TextInputType.number,
+                    decoration: const InputDecoration(labelText: 'Punti vita iniziali'),
+                  ),
+                  Row(children: [
+                    Expanded(child: TextField(
+                      controller: minimum,
+                      keyboardType: TextInputType.number,
+                      decoration: const InputDecoration(labelText: 'Min giocatori'),
+                    )),
+                    const SizedBox(width: 12),
+                    Expanded(child: TextField(
+                      controller: maximum,
+                      keyboardType: TextInputType.number,
+                      decoration: const InputDecoration(labelText: 'Max giocatori'),
+                    )),
+                  ]),
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: const Text('Modalità squadre'),
+                    value: teamMode,
+                    onChanged: (value) => setDialogState(() {
+                      teamMode = value;
+                      if (!value) sharedLife = false;
+                    }),
+                  ),
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: const Text('Punti vita condivisi'),
+                    value: sharedLife,
+                    onChanged: teamMode
+                        ? (value) => setDialogState(() => sharedLife = value)
+                        : null,
+                  ),
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: const Text('Regole Commander e veleno'),
+                    value: commander,
+                    onChanged: (value) => setDialogState(() => commander = value),
+                  ),
+                  TextField(
+                    controller: rules,
+                    minLines: 2,
+                    maxLines: 5,
+                    decoration: const InputDecoration(
+                      labelText: 'Regole personalizzate (una per riga)',
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(dialogContext),
+                child: const Text('Annulla'),
+              ),
+              FilledButton(
+                onPressed: () {
+                  final startingLife = int.tryParse(life.text.trim());
+                  final minPlayers = int.tryParse(minimum.text.trim());
+                  final maxPlayers = int.tryParse(maximum.text.trim());
+                  if (startingLife == null || minPlayers == null ||
+                      maxPlayers == null || startingLife < 1 ||
+                      minPlayers < 2 || maxPlayers > 6 ||
+                      minPlayers > maxPlayers ||
+                      controller.game.players.length > maxPlayers ||
+                      controller.game.players.length < minPlayers) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text(
+                        'Valori non validi: verifica vita, intervallo e giocatori presenti.',
+                      )),
+                    );
+                    return;
+                  }
+                  try {
+                    controller.updatePreparedConfiguration(
+                      startingLife: startingLife,
+                      minPlayers: minPlayers,
+                      maxPlayers: maxPlayers,
+                      teamMode: teamMode,
+                      sharedTeamLife: sharedLife,
+                      commanderEnabled: commander,
+                      customRules: rules.text
+                          .split('\n')
+                          .map((rule) => rule.trim())
+                          .where((rule) => rule.isNotEmpty)
+                          .toList(),
+                    );
+                    Navigator.pop(dialogContext);
+                  } catch (error) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text('Configurazione non valida: $error')),
+                    );
+                  }
+                },
+                child: const Text('Salva configurazione'),
+              ),
+            ],
+          ),
+        ),
+      );
+    } finally {
+      life.dispose();
+      minimum.dispose();
+      maximum.dispose();
+      rules.dispose();
     }
   }
 
