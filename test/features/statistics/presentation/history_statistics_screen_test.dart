@@ -94,7 +94,9 @@ void main() {
   });
 
   testWidgets('shows completed games and player statistics', (tester) async {
-    await saveGame(await createCompletedGame());
+    await tester.runAsync(() async {
+      await saveGame(await createCompletedGame());
+    });
 
     await tester.pumpWidget(
       MaterialApp(
