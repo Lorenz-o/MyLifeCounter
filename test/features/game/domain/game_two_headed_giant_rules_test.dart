@@ -93,7 +93,7 @@ void main() {
       );
     });
 
-    test('does not eliminate a teammate at 21 damage before team total reaches 21', () {
+    test('21 Commander damage to one teammate eliminates the whole team', () {
       final updated = createGame(
         format: GameFormat.twoHeadedGiantCommander,
       ).addCommanderDamage(
@@ -102,16 +102,19 @@ void main() {
         amount: 21,
       );
 
-      expect(updated.status, GameStatus.inProgress);
+      expect(updated.status, GameStatus.completed);
       expect(
         updated.players
             .where((player) => player.teamId == 'team-a')
-            .every((player) => !player.isEliminated),
+            .every((player) => player.isEliminated),
         isTrue,
       );
       expect(
-        updated.commanderDamageForTeam('team-a')['commander-p3'],
-        21,
+        updated.exitEvents
+            .where((event) => event.teamId == 'team-a')
+            .map((event) => event.playerId)
+            .toSet(),
+        {'p1', 'p2'},
       );
     });
 

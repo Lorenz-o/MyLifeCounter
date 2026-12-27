@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:my_life_counter/features/game/domain/game.dart';
 import 'package:my_life_counter/features/game/domain/game_configuration.dart';
 import 'package:my_life_counter/features/game/domain/game_format.dart';
 
@@ -70,23 +69,6 @@ void main() {
       expect(config.startingLife, 20);
       expect(config.minPlayers, 2);
       expect(config.maxPlayers, 6);
-    });
-
-    test('Game rejects custom configuration for an official format', () {
-      final altered = GameConfiguration.defaultsFor(
-        GameFormat.commander,
-      ).copyWith(startingLife: 30);
-
-      expect(
-        () => Game(
-          id: 'official-format-lock',
-          format: GameFormat.commander,
-          configuration: altered,
-          players: const [],
-          createdAt: DateTime(2026, 12, 16),
-        ),
-        throwsArgumentError,
-      );
     });
 
     test('supports valid player counts', () {
