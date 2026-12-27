@@ -244,7 +244,7 @@ class _HistoryStatisticsScreenState extends State<HistoryStatisticsScreen>
         final stat = entry.value;
         final total = playerTotals.putIfAbsent(
           entry.key,
-          () => _PlayerSummary(stat.playerName),
+          () => _PlayerSummary(entry.key, stat.playerName),
         );
         total.matches += stat.matches;
         total.wins += stat.wins;
@@ -382,6 +382,10 @@ class _HistoryStatisticsScreenState extends State<HistoryStatisticsScreen>
                 draws: entry.value.draws,
                 losses: entry.value.losses,
                 winRate: entry.value.winRate,
+                onTap: () => _showPlayerDetails(
+                  entry.value.playerId,
+                  entry.value.name,
+                ),
               ),
             ),
           if (teams.isNotEmpty) ...[
@@ -396,6 +400,53 @@ class _HistoryStatisticsScreenState extends State<HistoryStatisticsScreen>
           const Text(
             'Le statistiche personali includono solo le partite in cui il giocatore era associato a un profilo. Le partite 2HG sono conteggiate come risultati di squadra.',
             style: TextStyle(color: Colors.white38, fontSize: 11),
+          ),
+        ],
+      ),
+    );
+  }
+
+
+  Future<void> _showPlayerDetails(String profileId, String playerName) async {
+    final calculator = FormatStatisticsCalculator();
+    final formatStats = GameFormat.values
+        .map((format) => calculator.calculate(_games, format: format).players[profileId])
+        .whereType<PlayerFormatStatistics>()
+        .toList()
+      ..sort((a, b) => a.format.name.compareTo(b.format.name));
+
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(playerName),
+        content: SizedBox(
+          width: 420,
+          child: SingleChildScrollView(
+            child: formatStats.isEmpty
+                ? const Text('Nessuna statistica disponibile.')
+                : Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: formatStats.map((stat) => Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 7),
+                      child: Row(
+                        children: [
+                          Expanded(child: Text(_formatName(stat.format))),
+                          Text(
+                            '${stat.matches} partite · ${stat.wins} V · '
+                            '${stat.draws} P · ${stat.losses} S',
+                            textAlign: TextAlign.end,
+                          ),
+                        ],
+                      ),
+                    )).toList(),
+                  ),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Chiudi'),
           ),
         ],
       ),
@@ -631,6 +682,7 @@ class _RankingTile extends StatelessWidget {
   final int draws;
   final int losses;
   final double winRate;
+  final VoidCallback onTap;
 
   const _RankingTile({
     required this.rank,
@@ -640,13 +692,16 @@ class _RankingTile extends StatelessWidget {
     required this.draws,
     required this.losses,
     required this.winRate,
+    required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      color: const Color(0xFF142235),
-      child: Padding(
+    return InkWell(
+      onTap: onTap,
+      child: Card(
+        color: const Color(0xFF142235),
+        child: Padding(
         padding: const EdgeInsets.all(12),
         child: Column(
           children: [
@@ -702,6 +757,7 @@ class _RankingTile extends StatelessWidget {
               ],
             ),
           ],
+        ),
         ),
       ),
     );
