@@ -542,8 +542,11 @@ class _GameScreenState extends State<GameScreen> {
 
   Future<void> _showCustomConfigurationDialog() async {
     final controller = _controller;
-    if (controller == null || !controller.game.isPreparing ||
-        controller.game.format != GameFormat.custom) return;
+    if (controller == null ||
+        !controller.game.isPreparing ||
+        controller.game.format != GameFormat.custom) {
+      return;
+    }
 
     final current = controller.game.configuration;
     final life = TextEditingController(text: current.startingLife.toString());
