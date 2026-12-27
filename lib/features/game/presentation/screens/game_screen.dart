@@ -286,6 +286,21 @@ class _GameScreenState extends State<GameScreen> {
                       );
                       _showProfileAssociationDialog(selected);
                     },
+                    onTeamChanged: game.format == GameFormat.custom &&
+                            game.configuration.teamMode
+                        ? (playerId, teamIndex) {
+                            try {
+                              controller.moveCustomPlayerToTeam(
+                                playerId: playerId,
+                                teamIndex: teamIndex,
+                              );
+                            } catch (error) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(content: Text('$error')),
+                              );
+                            }
+                          }
+                        : null,
                     onCancel: () {
                       controller.cancelPreparedGame();
 
