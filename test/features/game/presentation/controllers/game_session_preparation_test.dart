@@ -146,6 +146,54 @@ void main() {
     });
 
 
+    test('allows Casual to use the full preparation configuration', () {
+      controller.prepareNewGame(format: GameFormat.casual, playerCount: 4);
+      controller.updatePreparedConfiguration(
+        startingLife: 25,
+        minPlayers: 2,
+        maxPlayers: 6,
+        teamMode: true,
+        sharedTeamLife: true,
+        commanderEnabled: true,
+        customRules: const ['Niente mulligan gratuito'],
+      );
+      expect(controller.game.configuration.startingLife, 25);
+      expect(controller.game.configuration.customRules, ['Niente mulligan gratuito']);
+      expect(controller.game.teams, hasLength(2));
+      expect(controller.game.players.every((player) => player.commanderIds.isNotEmpty), isTrue);
+    });
+
+    test('adds and removes participants while preserving Custom teams', () {
+      controller.prepareNewGame(format: GameFormat.custom, playerCount: 4);
+      controller.updatePreparedConfiguration(
+        startingLife: 30,
+        minPlayers: 2,
+        maxPlayers: 6,
+        teamMode: true,
+        sharedTeamLife: true,
+      );
+      controller.addCasualPlayer();
+      expect(controller.game.players, hasLength(5));
+      expect(controller.game.teams.fold<int>(0, (total, team) => total + team.playerCount), 5);
+      controller.removeCasualPlayer();
+      expect(controller.game.players, hasLength(4));
+      expect(controller.game.teams, hasLength(2));
+      expect(controller.game.teams.every((team) => team.playerCount >= 1), isTrue);
+    });
+
+    test('supports Commander damage in configurable formats but not Duel Commander', () {
+      controller.prepareNewGame(format: GameFormat.custom, playerCount: 2);
+      controller.updatePreparedConfiguration(
+        startingLife: 20,
+        minPlayers: 2,
+        maxPlayers: 6,
+        commanderEnabled: true,
+      );
+      expect(controller.game.usesCommanderDamage, isTrue);
+      controller.prepareNewGame(format: GameFormat.duelCommander, playerCount: 2);
+      expect(controller.game.usesCommanderDamage, isFalse);
+    });
+
     test('allows Custom starting life and participant count changes', () {
       controller.prepareNewGame(
         format: GameFormat.custom,

@@ -279,16 +279,19 @@ class _GameScreenState extends State<GameScreen> {
                     onRemovePlayer: (game.format == GameFormat.casual || game.format == GameFormat.custom)
                         ? controller.removeCasualPlayer
                         : null,
-                    onConfigureCustom: game.format == GameFormat.custom
-                        ? () => _showCustomConfigurationDialog()
-                        : null,
+                    onConfigureCustom:
+                        (game.format == GameFormat.casual ||
+                                game.format == GameFormat.custom)
+                            ? () => _showCustomConfigurationDialog()
+                            : null,
                     onManageProfile: (playerId) {
                       final selected = controller.game.players.firstWhere(
                         (candidate) => candidate.id == playerId,
                       );
                       _showProfileAssociationDialog(selected);
                     },
-                    onTeamChanged: game.format == GameFormat.custom &&
+                    onTeamChanged: (game.format == GameFormat.custom ||
+                            game.format == GameFormat.casual) &&
                             game.configuration.teamMode
                         ? (playerId, teamIndex) {
                             try {
@@ -546,7 +549,8 @@ class _GameScreenState extends State<GameScreen> {
     final controller = _controller;
     if (controller == null ||
         !controller.game.isPreparing ||
-        controller.game.format != GameFormat.custom) {
+        (controller.game.format != GameFormat.custom &&
+            controller.game.format != GameFormat.casual)) {
       return;
     }
 
@@ -564,7 +568,11 @@ class _GameScreenState extends State<GameScreen> {
         context: context,
         builder: (dialogContext) => StatefulBuilder(
           builder: (context, setDialogState) => AlertDialog(
-            title: const Text('Configurazione Custom'),
+            title: Text(
+              controller.game.format == GameFormat.casual
+                  ? 'Configurazione Casual'
+                  : 'Configurazione Custom',
+            ),
             content: SingleChildScrollView(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -1158,7 +1166,7 @@ class _PlayerPanel extends StatelessWidget {
                       ? 'Contatori veleno della squadra'
                       : 'Contatori veleno',
                 ),
-              if (game.format.usesCommanderDamage) ...[
+              if (game.usesCommanderDamage) ...[
                 const SizedBox(width: 12),
                 _CounterLabel(
                   icon: Icons.shield_outlined,
@@ -1337,7 +1345,7 @@ class _PlayerMenu extends StatelessWidget {
               ),
               const SizedBox(height: 20),
             ],
-            if (game.format.usesCommanderDamage) ...[
+            if (game.usesCommanderDamage) ...[
               const Text(
                 'DANNI COMMANDER RICEVUTI',
                 style: TextStyle(

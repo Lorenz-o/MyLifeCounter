@@ -320,9 +320,10 @@ class GameSessionController extends ChangeNotifier {
       );
     }
 
-    if (game.format != GameFormat.custom) {
+    if (game.format != GameFormat.custom &&
+        game.format != GameFormat.casual) {
       throw StateError(
-        'La configurazione avanzata è disponibile solo per il formato Custom.',
+        'La configurazione avanzata è disponibile solo per Casual e Custom.',
       );
     }
 
@@ -376,65 +377,105 @@ class GameSessionController extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Aggiunge un posto a una partita Casual o Custom senza squadre.
+  /// Aggiunge un partecipante durante la preparazione.
+  /// In modalità squadre viene assegnato alla squadra meno numerosa.
   void addCasualPlayer() {
     _ensureEditablePreparation();
-    if (game.configuration.teamMode) {
-      throw StateError('Disattiva la modalità squadre prima di modificare i posti.');
-    }
-
     final currentCount = game.players.length;
-
-    if (currentCount >= GameConfiguration.maxSupportedPlayers) {
-      throw StateError('È già stato raggiunto il massimo di 6 giocatori.');
+    if (currentCount >= game.configuration.maxPlayers) {
+      throw StateError(
+        'È già stato raggiunto il massimo di ${game.configuration.maxPlayers} giocatori.',
+      );
     }
-
-    final nextNumber = currentCount + 1;
-    final playerId = 'seat-$nextNumber';
-
-    _game = game.addPlayer(
-      game.createPlayer(
+    final playerNumber = currentCount + 1;
+    final playerId = 'seat-$playerNumber';
+    final existingTeams = game.teams;
+    var updated = game;
+    for (final team in existingTeams) {
+      updated = updated.removeTeam(team.id);
+    }
+    updated = updated.addPlayer(
+      updated.createPlayer(
         id: playerId,
-        displayName: 'Giocatore $nextNumber',
+        displayName: 'Giocatore $playerNumber',
+        commanderIds: updated.configuration.commanderEnabled
+            ? ['commander-$playerId']
+            : const [],
       ),
     );
-
+    if (updated.configuration.teamMode) {
+      if (existingTeams.length != 2) {
+        throw StateError('La modalità squadre richiede due squadre.');
+      }
+      final memberships = existingTeams.map((team) => team.playerIds.toList()).toList();
+      final targetIndex = memberships[0].length <= memberships[1].length ? 0 : 1;
+      memberships[targetIndex].add(playerId);
+      for (var index = 0; index < existingTeams.length; index++) {
+        updated = updated.addTeam(GameTeam(
+          id: existingTeams[index].id,
+          name: existingTeams[index].name,
+          playerIds: memberships[index],
+          startingLife: updated.configuration.startingLife,
+        ));
+      }
+    }
+    _game = updated;
     _tableConfiguration = TableConfiguration(
-      playerCount: game.players.length,
+      playerCount: updated.players.length,
       layout: tableConfiguration.layout,
       rotatedPlayers: tableConfiguration.rotatedPlayers,
     );
-
     _schedulePersistence();
     notifyListeners();
   }
 
-  /// Rimuove l'ultimo posto da una partita Casual o Custom senza squadre.
+  /// Rimuove l'ultimo partecipante senza lasciare squadre incoerenti.
   void removeCasualPlayer() {
     _ensureEditablePreparation();
-    if (game.configuration.teamMode) {
-      throw StateError('Disattiva la modalità squadre prima di modificare i posti.');
+    if (game.players.length <= game.configuration.minPlayers) {
+      throw StateError(
+        'La partita deve avere almeno ${game.configuration.minPlayers} giocatori.',
+      );
     }
-
-    if (game.players.length <= GameConfiguration.minSupportedPlayers) {
-      throw StateError('Una partita deve avere almeno 2 giocatori.');
-    }
-
     final lastPlayer = game.players.last;
-
-    _game = game.removePlayer(lastPlayer.id);
-
-    final newCount = game.players.length;
-    final validRotations = tableConfiguration.rotatedPlayers
-        .where((index) => index < newCount)
-        .toSet();
-
+    final existingTeams = game.teams;
+    if (game.configuration.teamMode) {
+      final sourceTeam = existingTeams.firstWhere(
+        (team) => team.containsPlayer(lastPlayer.id),
+        orElse: () => throw StateError(
+          'Il giocatore da rimuovere non è assegnato a una squadra.',
+        ),
+      );
+      if (sourceTeam.playerCount <= 1) {
+        throw StateError('Non puoi svuotare una squadra: riassegna prima i giocatori.');
+      }
+    }
+    var updated = game;
+    for (final team in existingTeams) {
+      updated = updated.removeTeam(team.id);
+    }
+    updated = updated.removePlayer(lastPlayer.id);
+    if (updated.configuration.teamMode) {
+      for (final team in existingTeams) {
+        final remainingIds = team.playerIds.where((id) => id != lastPlayer.id).toList();
+        if (remainingIds.isNotEmpty) {
+          updated = updated.addTeam(GameTeam(
+            id: team.id,
+            name: team.name,
+            playerIds: remainingIds,
+            startingLife: updated.configuration.startingLife,
+          ));
+        }
+      }
+    }
+    _game = updated;
+    final newCount = updated.players.length;
+    final validRotations = tableConfiguration.rotatedPlayers.where((index) => index < newCount).toSet();
     _tableConfiguration = TableConfiguration(
       playerCount: newCount,
       layout: tableConfiguration.layout,
       rotatedPlayers: validRotations,
     );
-
     _schedulePersistence();
     notifyListeners();
   }
@@ -445,12 +486,15 @@ class GameSessionController extends ChangeNotifier {
     required int teamIndex,
   }) {
     _ensureEditablePreparation();
-    if (game.format != GameFormat.custom ||
+    if ((game.format != GameFormat.custom &&
+            game.format != GameFormat.casual) ||
         !game.configuration.teamMode ||
         game.teams.length != 2 ||
         teamIndex < 0 ||
         teamIndex > 1) {
-      throw StateError('Assegnazione squadre non disponibile.');
+      throw StateError(
+        'Assegnazione squadre disponibile solo in Casual o Custom con due squadre attive.',
+      );
     }
     final source = game.teams.firstWhere(
       (team) => team.containsPlayer(playerId),

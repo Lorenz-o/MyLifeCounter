@@ -263,6 +263,13 @@ class Game {
 
   bool get usesSharedTeamPoison => format.isTwoHeadedGiant;
 
+  /// Commander damage is active in Commander variants and can be enabled
+  /// explicitly for Casual/Custom. Duel Commander excludes this rule.
+  bool get usesCommanderDamage =>
+      format.usesCommanderDamage ||
+      ((format == GameFormat.casual || format == GameFormat.custom) &&
+          configuration.commanderEnabled);
+
   /// Somma i danni ricevuti dalla squadra, mantenendo separata
   /// la provenienza da ciascun Commander.
   Map<String, int> commanderDamageForTeam(String teamId) {
@@ -723,7 +730,7 @@ class Game {
     required int amount,
     DateTime? occurredAt,
   }) {
-    if (!format.usesCommanderDamage) {
+    if (!usesCommanderDamage) {
       throw StateError(
         'I danni Commander non sono previsti in questo formato.',
       );

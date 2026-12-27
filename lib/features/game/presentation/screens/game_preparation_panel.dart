@@ -109,30 +109,33 @@ class GamePreparationPanel extends StatelessWidget {
                         letterSpacing: 1.2,
                       ),
                     ),
-                    if (game.format == GameFormat.custom) ...[
-                      OutlinedButton.icon(
-                        onPressed: onConfigureCustom,
-                        icon: const Icon(Icons.settings),
-                        label: const Text('CONFIGURAZIONE AVANZATA'),
-                      ),
-                      const SizedBox(height: 8),
+                    OutlinedButton.icon(
+                      onPressed: onConfigureCustom,
+                      icon: const Icon(Icons.settings),
+                      label: const Text('CONFIGURAZIONE AVANZATA'),
+                    ),
+                    const SizedBox(height: 8),
+                    _PreparationValue(
+                      label: 'Intervallo giocatori',
+                      value: '${configuration.minPlayers}–${configuration.maxPlayers}',
+                    ),
+                    _PreparationValue(
+                      label: 'Squadre',
+                      value: configuration.teamMode ? 'Attive' : 'Disattive',
+                    ),
+                    _PreparationValue(
+                      label: 'Vita condivisa',
+                      value: configuration.sharedTeamLife ? 'Attiva' : 'Disattiva',
+                    ),
+                    _PreparationValue(
+                      label: 'Commander',
+                      value: configuration.commanderEnabled ? 'Attivo' : 'Disattivo',
+                    ),
+                    if (configuration.customRules.isNotEmpty)
                       _PreparationValue(
-                        label: 'Intervallo giocatori',
-                        value: '${configuration.minPlayers}–${configuration.maxPlayers}',
+                        label: 'Regole aggiuntive',
+                        value: '${configuration.customRules.length}',
                       ),
-                      _PreparationValue(
-                        label: 'Squadre',
-                        value: configuration.teamMode ? 'Attive' : 'Disattive',
-                      ),
-                      _PreparationValue(
-                        label: 'Vita condivisa',
-                        value: configuration.sharedTeamLife ? 'Attiva' : 'Disattiva',
-                      ),
-                      _PreparationValue(
-                        label: 'Commander',
-                        value: configuration.commanderEnabled ? 'Attivo' : 'Disattivo',
-                      ),
-                    ],
                     const SizedBox(height: 12),
                     Row(
                       children: [
@@ -176,7 +179,7 @@ class GamePreparationPanel extends StatelessWidget {
                           ),
                         ),
                         IconButton(
-                          onPressed: !configuration.teamMode && game.players.length > 2
+                          onPressed: game.players.length > configuration.minPlayers
                               ? onRemovePlayer
                               : null,
                           icon: const Icon(Icons.remove),
@@ -190,7 +193,7 @@ class GamePreparationPanel extends StatelessWidget {
                           ),
                         ),
                         IconButton(
-                          onPressed: !configuration.teamMode && game.players.length < 6
+                          onPressed: game.players.length < configuration.maxPlayers
                               ? onAddPlayer
                               : null,
                           icon: const Icon(Icons.add),
@@ -199,8 +202,8 @@ class GamePreparationPanel extends StatelessWidget {
                     ),
                     const SizedBox(height: 8),
                     const Text(
-                      'Puoi scegliere da 2 a 6 giocatori e '
-                          'modificare i punti vita prima di iniziare.',
+                      'Puoi modificare il numero di giocatori entro i limiti '
+                          'configurati e personalizzare le impostazioni prima di iniziare.',
                       style: TextStyle(
                         color: Color(0xFF9CB3C5),
                         fontSize: 12,
