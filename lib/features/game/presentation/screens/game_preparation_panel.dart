@@ -90,10 +90,12 @@ class GamePreparationPanel extends StatelessWidget {
                     label: 'Punti vita iniziali',
                     value: '${configuration.startingLife}',
                   ),
-                  if (game.format == GameFormat.casual) ...[
+                  if (game.format == GameFormat.casual || game.format == GameFormat.custom) ...[
                     const SizedBox(height: 22),
                     const Text(
-                      'PERSONALIZZA CASUAL',
+                      game.format == GameFormat.casual
+                          ? 'PERSONALIZZA CASUAL'
+                          : 'PERSONALIZZA CUSTOM',
                       style: TextStyle(
                         color: Color(0xFF63D8F5),
                         fontSize: 12,

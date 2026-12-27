@@ -469,7 +469,9 @@ class Game {
     required String gamePlayerId,
     required String? profileId,
   }) {
-    _requireStatus(GameStatus.inProgress);
+    if (!isPreparing && !isInProgress) {
+      throw StateError('I profili possono essere modificati solo durante la preparazione o una partita in corso.');
+    }
 
     final playerIndex = players.indexWhere(
       (player) => player.id == gamePlayerId,

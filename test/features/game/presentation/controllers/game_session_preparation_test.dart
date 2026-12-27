@@ -145,6 +145,22 @@ void main() {
       expect(controller.tableConfiguration.playerCount, 6);
     });
 
+
+    test('allows Custom starting life and participant count changes', () {
+      controller.prepareNewGame(
+        format: GameFormat.custom,
+        playerCount: 3,
+      );
+
+      controller.updateCasualStartingLife(30);
+      controller.addCasualPlayer();
+      controller.removeCasualPlayer();
+
+      expect(controller.game.configuration.startingLife, 30);
+      expect(controller.game.players, hasLength(3));
+      expect(controller.game.players.every((player) => player.life == 30), isTrue);
+    });
+
     test('does not allow adding more than six Casual players', () {
       controller.prepareNewGame(
         format: GameFormat.casual,

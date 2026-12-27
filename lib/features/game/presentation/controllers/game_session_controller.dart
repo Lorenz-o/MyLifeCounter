@@ -344,7 +344,7 @@ class GameSessionController extends ChangeNotifier {
 
   /// Modifica i punti vita iniziali di una partita Casual.
   void updateCasualStartingLife(int startingLife) {
-    _ensureCasualPreparation();
+    _ensureEditablePreparation();
 
     final configuration = game.configuration.copyWith(
       startingLife: startingLife,
@@ -356,9 +356,9 @@ class GameSessionController extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Aggiunge un posto alla partita Casual.
+  /// Aggiunge un posto a una partita Casual o Custom senza squadre.
   void addCasualPlayer() {
-    _ensureCasualPreparation();
+    _ensureEditablePreparation();
 
     final currentCount = game.players.length;
 
@@ -386,9 +386,9 @@ class GameSessionController extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Rimuove l'ultimo posto dalla partita Casual.
+  /// Rimuove l'ultimo posto da una partita Casual o Custom senza squadre.
   void removeCasualPlayer() {
-    _ensureCasualPreparation();
+    _ensureEditablePreparation();
 
     if (game.players.length <= GameConfiguration.minSupportedPlayers) {
       throw StateError('Una partita deve avere almeno 2 giocatori.');
@@ -413,7 +413,7 @@ class GameSessionController extends ChangeNotifier {
     notifyListeners();
   }
 
-  void _ensureCasualPreparation() {
+  void _ensureEditablePreparation() {
     _ensureActive();
 
     if (!game.isPreparing) {
@@ -422,9 +422,14 @@ class GameSessionController extends ChangeNotifier {
       );
     }
 
-    if (game.format != GameFormat.casual) {
+    if (game.format != GameFormat.casual && game.format != GameFormat.custom) {
       throw StateError(
-        'Questa personalizzazione è disponibile solo per Casual.',
+        'Questa personalizzazione è disponibile solo per Casual e Custom.',
+      );
+    }
+    if (game.configuration.teamMode) {
+      throw StateError(
+        'La gestione dei posti con modalità squadre richiede la configurazione delle squadre.',
       );
     }
   }
