@@ -86,7 +86,8 @@ void main() {
     expect(find.text('Nessuna partita trovata'), findsOneWidget);
 
     await tester.tap(find.text('Statistiche'));
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
 
     expect(find.text('PANORAMICA'), findsOneWidget);
     expect(find.text('Statistiche non ancora disponibili'), findsOneWidget);
@@ -109,16 +110,19 @@ void main() {
     expect(find.textContaining('Vincitore: Alice'), findsOneWidget);
 
     await tester.tap(find.text('Commander'));
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
 
     expect(find.text('RISULTATO'), findsOneWidget);
     expect(find.text('Alice'), findsOneWidget);
     expect(find.text('Bob'), findsOneWidget);
 
     await tester.tap(find.text('Chiudi'));
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
     await tester.tap(find.text('Statistiche'));
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
 
     expect(find.text('CLASSIFICA GIOCATORI'), findsOneWidget);
     expect(find.text('Alice'), findsOneWidget);
