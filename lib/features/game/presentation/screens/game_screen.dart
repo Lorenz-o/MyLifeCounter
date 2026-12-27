@@ -323,17 +323,6 @@ class _GameScreenState extends State<GameScreen> {
                   (candidate) => candidate.id == player.id,
             );
 
-            final poisonOwnerId =
-            currentGame.usesSharedTeamPoison &&
-                currentPlayer.teamId != null
-                ? currentGame.teams
-                .firstWhere(
-                  (team) => team.id == currentPlayer.teamId,
-            )
-                .playerIds
-                .first
-                : currentPlayer.id;
-
             void refreshAfterCounterChange() {
               if (controller.game.isCompleted) {
                 Navigator.pop(sheetContext);
@@ -347,7 +336,7 @@ class _GameScreenState extends State<GameScreen> {
               player: currentPlayer,
               onAddPoison: (amount) {
                 controller.addPoison(
-                  poisonOwnerId,
+                  currentPlayer.id,
                   amount,
                 );
                 refreshAfterCounterChange();
@@ -783,7 +772,14 @@ class _PlayerPanel extends StatelessWidget {
                 (sharedPoison &&
                     poison >= Game.twoHeadedGiantPoisonThreshold)));
 
-    final maxCommanderDamage = player.commanderDamageReceived.values.fold(  0,  (maximum, damage) => damage > maximum ? damage : maximum, );
+    final commanderDamageValues =
+        game.format == GameFormat.twoHeadedGiantCommander && team != null
+        ? game.commanderDamageForTeam(team.id).values
+        : player.commanderDamageReceived.values;
+    final maxCommanderDamage = commanderDamageValues.fold(
+      0,
+      (maximum, damage) => damage > maximum ? damage : maximum,
+    );
 
     return Container(
       decoration: BoxDecoration(
@@ -886,7 +882,9 @@ class _PlayerPanel extends StatelessWidget {
                 _CounterLabel(
                   icon: Icons.shield_outlined,
                   value: '$maxCommanderDamage',
-                  tooltip: 'Massimo danno da un singolo Commander',
+                  tooltip: game.format == GameFormat.twoHeadedGiantCommander
+                      ? 'Massimo danno da un singolo Commander alla squadra'
+                      : 'Massimo danno da un singolo Commander',
                 ),
               ],
               const Spacer(),
