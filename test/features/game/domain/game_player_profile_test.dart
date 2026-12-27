@@ -94,16 +94,13 @@ void main() {
     });
 
     test('consente associazioni durante la preparazione', () {
-      final preparingGame = Game.create(
+      var preparingGame = Game.create(
         id: 'preparing-game',
         format: GameFormat.commander,
         createdAt: DateTime(2026, 12, 16),
-      ).addPlayer(
-        Game.create(
-          id: 'preparing-game-player-factory',
-          format: GameFormat.commander,
-          createdAt: DateTime(2026, 12, 16),
-        ).createPlayer(
+      );
+      preparingGame = preparingGame.addPlayer(
+        preparingGame.createPlayer(
           id: 'seat-1',
           displayName: 'Giocatore 1',
         ),
