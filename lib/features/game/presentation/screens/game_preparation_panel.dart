@@ -494,7 +494,7 @@ class _PlayerPreparationRow extends StatelessWidget {
                 if (teamControl != null)
                   Align(
                     alignment: Alignment.centerRight,
-                    child: teamControl!,
+                    child: teamControl,
                   ),
               ],
             );
