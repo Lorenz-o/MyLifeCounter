@@ -93,20 +93,27 @@ void main() {
       );
     });
 
-    test('non consente associazioni prima dell’avvio', () {
+    test('consente associazioni durante la preparazione', () {
       final preparingGame = Game.create(
         id: 'preparing-game',
         format: GameFormat.commander,
         createdAt: DateTime(2026, 12, 16),
       );
-
-      expect(
-            () => preparingGame.updatePlayerProfile(
-          gamePlayerId: 'seat-1',
-          profileId: 'profile-1',
+      final withPlayer = preparingGame.addPlayer(
+        preparingGame.createPlayer(
+          id: 'seat-1',
+          displayName: 'Giocatore 1',
         ),
-        throwsStateError,
       );
+
+      final updated = withPlayer.updatePlayerProfile(
+        gamePlayerId: 'seat-1',
+        profileId: 'profile-1',
+      );
+
+      expect(updated.isPreparing, isTrue);
+      expect(updated.players.single.playerId, 'profile-1');
+      expect(withPlayer.players.single.playerId, isNull);
     });
   });
 }
