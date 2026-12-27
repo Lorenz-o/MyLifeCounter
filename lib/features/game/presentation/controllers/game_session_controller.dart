@@ -336,7 +336,27 @@ class GameSessionController extends ChangeNotifier {
       customRules: customRules,
     );
 
-    _game = game.updateConfiguration(configuration);
+    var updated = game.updateConfiguration(configuration);
+    if (configuration.teamMode && updated.teams.isEmpty) {
+      final midpoint = (updated.players.length / 2).ceil();
+      final firstIds = updated.players.take(midpoint).map((p) => p.id).toList();
+      final secondIds = updated.players.skip(midpoint).map((p) => p.id).toList();
+      updated = updated.addTeam(GameTeam(
+        id: 'custom-team-1',
+        name: 'Squadra 1',
+        playerIds: firstIds,
+        startingLife: configuration.startingLife,
+      ));
+      if (secondIds.isNotEmpty) {
+        updated = updated.addTeam(GameTeam(
+          id: 'custom-team-2',
+          name: 'Squadra 2',
+          playerIds: secondIds,
+          startingLife: configuration.startingLife,
+        ));
+      }
+    }
+    _game = updated;
 
     _schedulePersistence();
     notifyListeners();
