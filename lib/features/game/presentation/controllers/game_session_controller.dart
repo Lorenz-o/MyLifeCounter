@@ -379,6 +379,9 @@ class GameSessionController extends ChangeNotifier {
   /// Aggiunge un posto a una partita Casual o Custom senza squadre.
   void addCasualPlayer() {
     _ensureEditablePreparation();
+    if (game.configuration.teamMode) {
+      throw StateError('Disattiva la modalità squadre prima di modificare i posti.');
+    }
 
     final currentCount = game.players.length;
 
@@ -409,6 +412,9 @@ class GameSessionController extends ChangeNotifier {
   /// Rimuove l'ultimo posto da una partita Casual o Custom senza squadre.
   void removeCasualPlayer() {
     _ensureEditablePreparation();
+    if (game.configuration.teamMode) {
+      throw StateError('Disattiva la modalità squadre prima di modificare i posti.');
+    }
 
     if (game.players.length <= GameConfiguration.minSupportedPlayers) {
       throw StateError('Una partita deve avere almeno 2 giocatori.');
@@ -445,11 +451,6 @@ class GameSessionController extends ChangeNotifier {
     if (game.format != GameFormat.casual && game.format != GameFormat.custom) {
       throw StateError(
         'Questa personalizzazione è disponibile solo per Casual e Custom.',
-      );
-    }
-    if (game.configuration.teamMode) {
-      throw StateError(
-        'La gestione dei posti con modalità squadre richiede la configurazione delle squadre.',
       );
     }
   }
