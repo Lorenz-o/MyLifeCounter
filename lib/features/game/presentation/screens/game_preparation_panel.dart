@@ -12,6 +12,7 @@ class GamePreparationPanel extends StatelessWidget {
   final VoidCallback? onRemovePlayer;
   final VoidCallback? onConfigureCustom;
   final ValueChanged<String>? onManageProfile;
+  final void Function(String playerId, int teamIndex)? onTeamChanged;
 
   const GamePreparationPanel({
     super.key,
@@ -23,6 +24,7 @@ class GamePreparationPanel extends StatelessWidget {
     this.onRemovePlayer,
     this.onConfigureCustom,
     this.onManageProfile,
+    this.onTeamChanged,
   });
 
   @override
@@ -251,6 +253,15 @@ class GamePreparationPanel extends StatelessWidget {
                           ? null
                           : () => onManageProfile!(game.players[index].id),
                       hasProfile: game.players[index].playerId != null,
+                      teamIndex: game.teams.indexWhere(
+                        (team) => team.containsPlayer(game.players[index].id),
+                      ),
+                      onTeamChanged: onTeamChanged == null
+                          ? null
+                          : (teamIndex) => onTeamChanged!(
+                              game.players[index].id,
+                              teamIndex,
+                            ),
                     ),
                   const SizedBox(height: 26),
                   SizedBox(
@@ -389,6 +400,8 @@ class _PlayerPreparationRow extends StatelessWidget {
   final String? teamName;
   final VoidCallback? onManageProfile;
   final bool hasProfile;
+  final int teamIndex;
+  final ValueChanged<int>? onTeamChanged;
 
   const _PlayerPreparationRow({
     required this.number,
@@ -396,6 +409,8 @@ class _PlayerPreparationRow extends StatelessWidget {
     required this.teamName,
     this.onManageProfile,
     this.hasProfile = false,
+    this.teamIndex = -1,
+    this.onTeamChanged,
   });
 
   @override
@@ -441,7 +456,20 @@ class _PlayerPreparationRow extends StatelessWidget {
                 size: 19,
               ),
             ),
-          if (teamName != null)
+          if (onTeamChanged != null && teamIndex >= 0)
+            DropdownButton<int>(
+              value: teamIndex,
+              underline: const SizedBox.shrink(),
+              isDense: true,
+              items: const [
+                DropdownMenuItem(value: 0, child: Text('Squadra 1')),
+                DropdownMenuItem(value: 1, child: Text('Squadra 2')),
+              ],
+              onChanged: (value) {
+                if (value != null) onTeamChanged!(value);
+              },
+            )
+          else if (teamName != null)
             Text(
               teamName!,
               style: const TextStyle(
