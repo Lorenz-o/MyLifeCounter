@@ -598,77 +598,135 @@ class _GameHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 10, 12, 8),
-      child: Row(
-        children: [
-          const Expanded(
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final compact = constraints.maxWidth < 520;
+
+        final brand = Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              'MY LIFE COUNTER',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: const Color(0xFF63D8F5),
+                fontSize: compact ? 15 : 17,
+                fontWeight: FontWeight.bold,
+                letterSpacing: compact ? 1.4 : 2,
+              ),
+            ),
+            const SizedBox(height: 3),
+            const Text(
+              'MAGIC: THE GATHERING',
+              maxLines: 1,
+              style: TextStyle(
+                color: Color(0xFF8199AD),
+                fontSize: 10,
+                letterSpacing: 1.5,
+              ),
+            ),
+          ],
+        );
+
+        final format = Text(
+          _formatName(game.format),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          textAlign: compact ? TextAlign.start : TextAlign.end,
+          style: const TextStyle(
+            color: Color(0xFFB8D7E8),
+            fontWeight: FontWeight.w600,
+          ),
+        );
+
+        final actions = Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            IconButton(
+              visualDensity: compact
+                  ? VisualDensity.compact
+                  : VisualDensity.standard,
+              tooltip: 'Annulla ultima azione',
+              onPressed: canUndo ? onUndo : null,
+              icon: const Icon(
+                Icons.undo_rounded,
+                color: Color(0xFF63D8F5),
+              ),
+            ),
+            IconButton(
+              visualDensity: compact
+                  ? VisualDensity.compact
+                  : VisualDensity.standard,
+              tooltip: 'Disposizione tavolo',
+              onPressed: onTableSettings,
+              icon: const Icon(
+                Icons.grid_view_rounded,
+                color: Color(0xFF80B8D0),
+              ),
+            ),
+            IconButton(
+              visualDensity: compact
+                  ? VisualDensity.compact
+                  : VisualDensity.standard,
+              tooltip: 'Profili giocatore',
+              onPressed: onPlayers,
+              icon: const Icon(
+                Icons.people_alt_outlined,
+                color: Color(0xFF80B8D0),
+              ),
+            ),
+            IconButton(
+              visualDensity: compact
+                  ? VisualDensity.compact
+                  : VisualDensity.standard,
+              tooltip: 'Nuova partita',
+              onPressed: onNewGame,
+              icon: const Icon(
+                Icons.add_circle_outline,
+                color: Color(0xFF63D8F5),
+              ),
+            ),
+          ],
+        );
+
+        if (compact) {
+          return Padding(
+            padding: const EdgeInsets.fromLTRB(12, 8, 8, 6),
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
               children: [
-                Text(
-                  'MY LIFE COUNTER',
-                  style: TextStyle(
-                    color: Color(0xFF63D8F5),
-                    fontSize: 17,
-                    fontWeight: FontWeight.bold,
-                    letterSpacing: 2,
-                  ),
+                Row(
+                  children: [
+                    Expanded(child: brand),
+                    const SizedBox(width: 8),
+                    Flexible(child: format),
+                  ],
                 ),
-                SizedBox(height: 3),
-                Text(
-                  'MAGIC: THE GATHERING',
-                  style: TextStyle(
-                    color: Color(0xFF8199AD),
-                    fontSize: 10,
-                    letterSpacing: 1.5,
-                  ),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: actions,
                 ),
               ],
             ),
+          );
+        }
+
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(16, 10, 12, 8),
+          child: Row(
+            children: [
+              Expanded(child: brand),
+              const SizedBox(width: 8),
+              Flexible(child: format),
+              const SizedBox(width: 4),
+              actions,
+            ],
           ),
-          Text(
-            _formatName(game.format),
-            style: const TextStyle(
-              color: Color(0xFFB8D7E8),
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          const SizedBox(width: 4),
-          IconButton(
-            tooltip: 'Annulla ultima azione',
-            onPressed: canUndo ? onUndo : null,
-            icon: const Icon(
-              Icons.undo_rounded,
-              color: Color(0xFF63D8F5),
-            ),
-          ),
-          IconButton(
-            tooltip: 'Disposizione tavolo',
-            onPressed: onTableSettings,
-            icon: const Icon(
-              Icons.grid_view_rounded,
-              color: Color(0xFF80B8D0),
-            ),
-          ),
-          IconButton(
-            tooltip: 'Profili giocatore',
-            onPressed: onPlayers,
-            icon: const Icon(
-              Icons.people_alt_outlined,
-              color: Color(0xFF80B8D0),
-            ),
-          ),
-          IconButton(
-            tooltip: 'Nuova partita',
-            onPressed: onNewGame,
-            icon: const Icon(
-              Icons.add_circle_outline,
-              color: Color(0xFF63D8F5),
-            ),
-          ),
-        ],
-      ),
+        );
+      },
     );
   }
 }
