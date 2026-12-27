@@ -6,7 +6,6 @@ import 'package:my_life_counter/core/database/app_database.dart';
 import 'package:my_life_counter/features/game/data/game_session_repository.dart';
 import 'package:my_life_counter/features/game/domain/game.dart';
 import 'package:my_life_counter/features/game/domain/game_format.dart';
-import 'package:my_life_counter/features/game/domain/game_status.dart';
 import 'package:my_life_counter/features/game/domain/table_configuration.dart';
 import 'package:my_life_counter/features/statistics/presentation/screens/history_statistics_screen.dart';
 
@@ -78,7 +77,10 @@ void main() {
         home: HistoryStatisticsScreen(repository: repository),
       ),
     );
-    await tester.pumpAndSettle();
+    await tester.runAsync(() async {
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+    });
+    await tester.pump();
 
     expect(find.text('Storico e statistiche'), findsOneWidget);
     expect(find.text('Nessuna partita trovata'), findsOneWidget);
@@ -98,7 +100,10 @@ void main() {
         home: HistoryStatisticsScreen(repository: repository),
       ),
     );
-    await tester.pumpAndSettle();
+    await tester.runAsync(() async {
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+    });
+    await tester.pump();
 
     expect(find.text('Commander'), findsOneWidget);
     expect(find.textContaining('Vincitore: Alice'), findsOneWidget);
