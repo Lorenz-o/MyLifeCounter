@@ -872,12 +872,16 @@ class _PlayerPanel extends StatelessWidget {
           const SizedBox(height: 8),
           Row(
             children: [
-              if (game.configuration.commanderEnabled) ...[
+              if (game.configuration.commanderEnabled ||
+                  game.usesSharedTeamPoison)
                 _CounterLabel(
                   icon: Icons.coronavirus_outlined,
                   value: '$poison',
-                  tooltip: 'Contatori veleno',
+                  tooltip: game.usesSharedTeamPoison
+                      ? 'Contatori veleno della squadra'
+                      : 'Contatori veleno',
                 ),
+              if (game.format.usesCommanderDamage) ...[
                 const SizedBox(width: 12),
                 _CounterLabel(
                   icon: Icons.shield_outlined,
@@ -1029,7 +1033,8 @@ class _PlayerMenu extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 18),
-            if (game.configuration.commanderEnabled) ...[
+            if (game.configuration.commanderEnabled ||
+                game.usesSharedTeamPoison) ...[
               const Text(
                 'CONTATORI VELENO',
                 style: TextStyle(
@@ -1054,6 +1059,8 @@ class _PlayerMenu extends StatelessWidget {
                 onIncrease: () => onAddPoison(1),
               ),
               const SizedBox(height: 20),
+            ],
+            if (game.format.usesCommanderDamage) ...[
               const Text(
                 'DANNI COMMANDER RICEVUTI',
                 style: TextStyle(
@@ -1064,14 +1071,14 @@ class _PlayerMenu extends StatelessWidget {
               const SizedBox(height: 8),
               for (final opponent in opponents)
                 for (var index = 0;
-                index < opponent.commanderIds.length;
-                index++)
+                    index < opponent.commanderIds.length;
+                    index++)
                   _CounterStepper(
                     label: opponent.commanderIds.length == 1
                         ? opponent.displayName
                         : '${opponent.displayName} — Commander ${index + 1}',
                     value: player.commanderDamageReceived[
-                    opponent.commanderIds[index]] ??
+                            opponent.commanderIds[index]] ??
                         0,
                     onDecrease: () {
                       onAddCommanderDamage(opponent.commanderIds[index], -1);
