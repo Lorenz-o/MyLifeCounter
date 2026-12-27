@@ -376,7 +376,7 @@ void main() {
 
       final restrictedGame = Game(
         id: 'restricted-game',
-        format: GameFormat.standard,
+        format: GameFormat.casual,
         configuration: restrictiveConfiguration,
         players: [
           GamePlayer(id: 'gp-1', displayName: 'Player 1', startingLife: 20),

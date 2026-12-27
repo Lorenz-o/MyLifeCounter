@@ -281,6 +281,10 @@ class GamePreparationPanel extends StatelessWidget {
     switch (format) {
       case GameFormat.commander:
         return 'Commander';
+      case GameFormat.duelCommander:
+        return 'Duel Commander';
+      case GameFormat.twoHeadedGiantCommander:
+        return 'Two-Headed Giant Commander';
       case GameFormat.standard:
         return 'Standard';
       case GameFormat.pioneer:
