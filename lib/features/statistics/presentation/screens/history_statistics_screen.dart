@@ -274,8 +274,15 @@ class _HistoryStatisticsScreenState extends State<HistoryStatisticsScreen>
         final wins = b.wins.compareTo(a.wins);
         return wins != 0 ? wins : b.matches.compareTo(a.matches);
       });
-    final abandoned = _games.where((g) => g.status == GameStatus.abandoned).length;
-    final cancelled = _games.where((g) => g.status == GameStatus.cancelled).length;
+    final scopedGames = _statisticsFormatFilter == null
+        ? _games
+        : _games.where((game) => game.format == _statisticsFormatFilter);
+    final abandoned = scopedGames
+        .where((game) => game.status == GameStatus.abandoned)
+        .length;
+    final cancelled = scopedGames
+        .where((game) => game.status == GameStatus.cancelled)
+        .length;
 
     return RefreshIndicator(
       onRefresh: _loadHistory,
@@ -487,7 +494,8 @@ class _HistoryStatisticsScreenState extends State<HistoryStatisticsScreen>
                     (team) => Padding(
                       padding: const EdgeInsets.symmetric(vertical: 4),
                       child: Text(
-                        '${team.name}: ${team.playerIds.map((id) => game.players.firstWhere((p) => p.id == id).displayName).join(', ')}',
+                        '${team.name}: ${team.playerIds.map((id) => game.players.firstWhere((p) => p.id == id).displayName).join(', ')}'
+                        '${game.isCompleted && game.teamPlacements.containsKey(team.id) ? ' · ${game.teamPlacements[team.id]}° posto' : ''}',
                         style: const TextStyle(color: Colors.white70),
                       ),
                     ),
