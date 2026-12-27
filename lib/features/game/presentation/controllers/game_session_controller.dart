@@ -439,6 +439,50 @@ class GameSessionController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Sposta un giocatore tra le due squadre di una partita Custom.
+  void moveCustomPlayerToTeam({
+    required String playerId,
+    required int teamIndex,
+  }) {
+    _ensureEditablePreparation();
+    if (game.format != GameFormat.custom ||
+        !game.configuration.teamMode ||
+        game.teams.length != 2 ||
+        teamIndex < 0 ||
+        teamIndex > 1) {
+      throw StateError('Assegnazione squadre non disponibile.');
+    }
+    final source = game.teams.firstWhere(
+      (team) => team.containsPlayer(playerId),
+      orElse: () => throw ArgumentError('Giocatore non assegnato a una squadra.'),
+    );
+    final target = game.teams[teamIndex];
+    if (source.id == target.id) return;
+    if (source.playerCount <= 1) {
+      throw StateError('Ogni squadra deve avere almeno un giocatore.');
+    }
+
+    final memberships = game.teams.map((team) => team.playerIds.toList()).toList();
+    memberships[game.teams.indexOf(source)].remove(playerId);
+    memberships[teamIndex].add(playerId);
+
+    var updated = game;
+    for (final team in game.teams) {
+      updated = updated.removeTeam(team.id);
+    }
+    for (var index = 0; index < 2; index++) {
+      updated = updated.addTeam(GameTeam(
+        id: 'custom-team-${index + 1}',
+        name: 'Squadra ${index + 1}',
+        playerIds: memberships[index],
+        startingLife: game.configuration.startingLife,
+      ));
+    }
+    _game = updated;
+    _schedulePersistence();
+    notifyListeners();
+  }
+
   void _ensureEditablePreparation() {
     _ensureActive();
 
