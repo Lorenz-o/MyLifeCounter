@@ -53,6 +53,23 @@ class Game {
       throw ArgumentError('Player IDs must be unique');
     }
 
+    if (GameConfiguration.officialFormats.contains(format)) {
+      final defaults = GameConfiguration.defaultsFor(format);
+      final matchesOfficialRules =
+          configuration.startingLife == defaults.startingLife &&
+          configuration.minPlayers == defaults.minPlayers &&
+          configuration.maxPlayers == defaults.maxPlayers &&
+          configuration.teamMode == defaults.teamMode &&
+          configuration.sharedTeamLife == defaults.sharedTeamLife &&
+          configuration.commanderEnabled == defaults.commanderEnabled &&
+          configuration.customRules.isEmpty;
+      if (!matchesOfficialRules) {
+        throw ArgumentError(
+          'Official format configuration cannot be customized.',
+        );
+      }
+    }
+
     if (players.length > configuration.maxPlayers) {
       throw ArgumentError('Too many players for this configuration');
     }
@@ -373,6 +390,7 @@ class Game {
         usesSharedTeamPoison:
         format.isTwoHeadedGiant &&
             newConfiguration.teamMode,
+        usesSharedTeamCommanderDamage: false,
       );
     }).toList();
 
@@ -418,6 +436,8 @@ class Game {
       teamId: teamId,
       usesSharedTeamPoison:
           format.isTwoHeadedGiant && teamId != null,
+      usesSharedTeamCommanderDamage:
+          format == GameFormat.twoHeadedGiantCommander && teamId != null,
     );
   }
 
@@ -437,6 +457,9 @@ class Game {
       life: configuration.startingLife,
       usesSharedTeamPoison:
           format.isTwoHeadedGiant && player.teamId != null,
+      usesSharedTeamCommanderDamage:
+          format == GameFormat.twoHeadedGiantCommander &&
+          player.teamId != null,
     );
 
     return _copyWith(players: [...players, configuredPlayer]);
@@ -530,6 +553,8 @@ class Game {
         return player.copyWith(
           teamId: team.id,
           usesSharedTeamPoison: format.isTwoHeadedGiant,
+          usesSharedTeamCommanderDamage:
+              format == GameFormat.twoHeadedGiantCommander,
         );
       }
       return player;
@@ -549,7 +574,11 @@ class Game {
 
     final updatedPlayers = players.map((player) {
       if (player.teamId == teamId) {
-        return player.copyWith(clearTeamId: true, usesSharedTeamPoison: false);
+        return player.copyWith(
+          clearTeamId: true,
+          usesSharedTeamPoison: false,
+          usesSharedTeamCommanderDamage: false,
+        );
       }
       return player;
     }).toList();
@@ -848,7 +877,10 @@ class Game {
     for (var i = 0; i < updatedPlayers.length; i++) {
       final player = updatedPlayers[i];
 
-      if (!team.containsPlayer(player.id) || player.isOutOfGame) {
+      final alreadyExited = updatedEvents.any(
+        (event) => event.playerId == player.id,
+      );
+      if (!team.containsPlayer(player.id) || alreadyExited) {
         continue;
       }
 

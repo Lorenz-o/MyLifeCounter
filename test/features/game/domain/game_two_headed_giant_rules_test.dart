@@ -12,13 +12,14 @@ void main() {
     final createdAt = DateTime(2026, 12, 16, 10);
     final startedAt = DateTime(2026, 12, 16, 10, 1);
 
-    Game createGame() {
-      final configuration =
-      GameConfiguration.defaultsFor(GameFormat.twoHeadedGiant);
+    Game createGame({
+      GameFormat format = GameFormat.twoHeadedGiant,
+    }) {
+      final configuration = GameConfiguration.defaultsFor(format);
 
       var game = Game.create(
         id: '2hg-test',
-        format: GameFormat.twoHeadedGiant,
+        format: format,
         createdAt: createdAt,
       );
 
@@ -27,7 +28,9 @@ void main() {
           game.createPlayer(
             id: 'p$i',
             displayName: 'Player $i',
-            commanderIds: ['commander-p$i'],
+            commanderIds: format == GameFormat.twoHeadedGiantCommander
+                ? ['commander-p$i']
+                : const [],
           ),
         );
       }
@@ -54,7 +57,9 @@ void main() {
     }
 
     test('commander damage is shared across teammates', () {
-      final updated = createGame()
+      final updated = createGame(
+        format: GameFormat.twoHeadedGiantCommander,
+      )
           .addCommanderDamage(
         playerId: 'p1',
         commanderId: 'commander-p3',
@@ -89,7 +94,9 @@ void main() {
     });
 
     test('does not combine damage from different commanders across teammates', () {
-      final updated = createGame()
+      final updated = createGame(
+        format: GameFormat.twoHeadedGiantCommander,
+      )
           .addCommanderDamage(
         playerId: 'p1',
         commanderId: 'commander-p3',
@@ -112,12 +119,25 @@ void main() {
 
     test('does not allow commander damage from a teammate', () {
       expect(
-            () => createGame().addCommanderDamage(
+            () => createGame(
+          format: GameFormat.twoHeadedGiantCommander,
+        ).addCommanderDamage(
           playerId: 'p1',
           commanderId: 'commander-p2',
           amount: 1,
         ),
         throwsArgumentError,
+      );
+    });
+
+    test('standard 2HG rejects Commander damage', () {
+      expect(
+        () => createGame().addCommanderDamage(
+          playerId: 'p1',
+          commanderId: 'commander-p3',
+          amount: 1,
+        ),
+        throwsStateError,
       );
     });
 
@@ -128,6 +148,10 @@ void main() {
       expect(game.teams, hasLength(2));
       expect(game.usesSharedTeamLife, isTrue);
       expect(game.usesSharedTeamPoison, isTrue);
+      expect(
+        game.players.every((player) => !player.usesSharedTeamCommanderDamage),
+        isTrue,
+      );
     });
 
     test('shares life between teammates', () {

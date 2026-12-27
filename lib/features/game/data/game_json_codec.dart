@@ -175,6 +175,7 @@ class GameJsonCodec {
       'poisonCounters': player.poisonCounters,
       'teamId': player.teamId,
       'usesSharedTeamPoison': player.usesSharedTeamPoison,
+      'usesSharedTeamCommanderDamage': player.usesSharedTeamCommanderDamage,
       'isWithdrawn': player.isWithdrawn,
       'withdrawnAt': player.withdrawnAt?.toIso8601String(),
       'eliminationReason': player.eliminationReason?.name,
@@ -201,6 +202,10 @@ class GameJsonCodec {
       poisonCounters: _int(json, 'poisonCounters'),
       teamId: json['teamId'] as String?,
       usesSharedTeamPoison: _bool(json, 'usesSharedTeamPoison'),
+      usesSharedTeamCommanderDamage:
+          json['usesSharedTeamCommanderDamage'] == null
+          ? false
+          : _bool(json, 'usesSharedTeamCommanderDamage'),
       isWithdrawn: _bool(json, 'isWithdrawn'),
       withdrawnAt: _date(
         json['withdrawnAt'],
