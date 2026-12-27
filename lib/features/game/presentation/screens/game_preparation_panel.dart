@@ -491,10 +491,10 @@ class _PlayerPreparationRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 identity,
-                if (teamControl case final control?)
+                if (teamControl != null)
                   Align(
                     alignment: Alignment.centerRight,
-                    child: control,
+                    child: teamControl!,
                   ),
               ],
             );
@@ -503,7 +503,7 @@ class _PlayerPreparationRow extends StatelessWidget {
           return Row(
             children: [
               Expanded(child: identity),
-              if (teamControl != null) teamControl,
+              ?teamControl,
             ],
           );
         },
