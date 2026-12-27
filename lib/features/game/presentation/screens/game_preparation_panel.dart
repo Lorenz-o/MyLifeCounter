@@ -10,6 +10,9 @@ class GamePreparationPanel extends StatelessWidget {
   final ValueChanged<int>? onStartingLifeChanged;
   final VoidCallback? onAddPlayer;
   final VoidCallback? onRemovePlayer;
+  final VoidCallback? onConfigureCustom;
+  final ValueChanged<String>? onManageProfile;
+  final void Function(String playerId, int teamIndex)? onTeamChanged;
 
   const GamePreparationPanel({
     super.key,
@@ -19,6 +22,9 @@ class GamePreparationPanel extends StatelessWidget {
     this.onStartingLifeChanged,
     this.onAddPlayer,
     this.onRemovePlayer,
+    this.onConfigureCustom,
+    this.onManageProfile,
+    this.onTeamChanged,
   });
 
   @override
@@ -92,7 +98,7 @@ class GamePreparationPanel extends StatelessWidget {
                   ),
                   if (game.format == GameFormat.casual || game.format == GameFormat.custom) ...[
                     const SizedBox(height: 22),
-                    const Text(
+                    Text(
                       game.format == GameFormat.casual
                           ? 'PERSONALIZZA CASUAL'
                           : 'PERSONALIZZA CUSTOM',
@@ -103,6 +109,30 @@ class GamePreparationPanel extends StatelessWidget {
                         letterSpacing: 1.2,
                       ),
                     ),
+                    if (game.format == GameFormat.custom) ...[
+                      OutlinedButton.icon(
+                        onPressed: onConfigureCustom,
+                        icon: const Icon(Icons.settings),
+                        label: const Text('CONFIGURAZIONE AVANZATA'),
+                      ),
+                      const SizedBox(height: 8),
+                      _PreparationValue(
+                        label: 'Intervallo giocatori',
+                        value: '${configuration.minPlayers}–${configuration.maxPlayers}',
+                      ),
+                      _PreparationValue(
+                        label: 'Squadre',
+                        value: configuration.teamMode ? 'Attive' : 'Disattive',
+                      ),
+                      _PreparationValue(
+                        label: 'Vita condivisa',
+                        value: configuration.sharedTeamLife ? 'Attiva' : 'Disattiva',
+                      ),
+                      _PreparationValue(
+                        label: 'Commander',
+                        value: configuration.commanderEnabled ? 'Attivo' : 'Disattivo',
+                      ),
+                    ],
                     const SizedBox(height: 12),
                     Row(
                       children: [
@@ -146,7 +176,7 @@ class GamePreparationPanel extends StatelessWidget {
                           ),
                         ),
                         IconButton(
-                          onPressed: game.players.length > 2
+                          onPressed: !configuration.teamMode && game.players.length > 2
                               ? onRemovePlayer
                               : null,
                           icon: const Icon(Icons.remove),
@@ -160,7 +190,7 @@ class GamePreparationPanel extends StatelessWidget {
                           ),
                         ),
                         IconButton(
-                          onPressed: game.players.length < 6
+                          onPressed: !configuration.teamMode && game.players.length < 6
                               ? onAddPlayer
                               : null,
                           icon: const Icon(Icons.add),
@@ -219,6 +249,19 @@ class GamePreparationPanel extends StatelessWidget {
                         game,
                         game.players[index].id,
                       ),
+                      onManageProfile: onManageProfile == null
+                          ? null
+                          : () => onManageProfile!(game.players[index].id),
+                      hasProfile: game.players[index].playerId != null,
+                      teamIndex: game.teams.indexWhere(
+                        (team) => team.containsPlayer(game.players[index].id),
+                      ),
+                      onTeamChanged: onTeamChanged == null
+                          ? null
+                          : (teamIndex) => onTeamChanged!(
+                              game.players[index].id,
+                              teamIndex,
+                            ),
                     ),
                   const SizedBox(height: 26),
                   SizedBox(
@@ -355,11 +398,19 @@ class _PlayerPreparationRow extends StatelessWidget {
   final int number;
   final String name;
   final String? teamName;
+  final VoidCallback? onManageProfile;
+  final bool hasProfile;
+  final int teamIndex;
+  final ValueChanged<int>? onTeamChanged;
 
   const _PlayerPreparationRow({
     required this.number,
     required this.name,
     required this.teamName,
+    this.onManageProfile,
+    this.hasProfile = false,
+    this.teamIndex = -1,
+    this.onTeamChanged,
   });
 
   @override
@@ -394,7 +445,31 @@ class _PlayerPreparationRow extends StatelessWidget {
               ),
             ),
           ),
-          if (teamName != null)
+          if (onManageProfile != null)
+            IconButton(
+              tooltip: hasProfile ? 'Modifica profilo' : 'Associa profilo',
+              visualDensity: VisualDensity.compact,
+              onPressed: onManageProfile,
+              icon: Icon(
+                hasProfile ? Icons.person : Icons.person_add_alt_1,
+                color: const Color(0xFF63D8F5),
+                size: 19,
+              ),
+            ),
+          if (onTeamChanged != null && teamIndex >= 0)
+            DropdownButton<int>(
+              value: teamIndex,
+              underline: const SizedBox.shrink(),
+              isDense: true,
+              items: const [
+                DropdownMenuItem(value: 0, child: Text('Squadra 1')),
+                DropdownMenuItem(value: 1, child: Text('Squadra 2')),
+              ],
+              onChanged: (value) {
+                if (value != null) onTeamChanged!(value);
+              },
+            )
+          else if (teamName != null)
             Text(
               teamName!,
               style: const TextStyle(
