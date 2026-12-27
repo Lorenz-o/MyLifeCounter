@@ -187,6 +187,32 @@ void main() {
       expect(controller.game.usesSharedTeamLife, isTrue);
     });
 
+    test('moves Custom players between teams and keeps both teams valid', () {
+      controller.prepareNewGame(
+        format: GameFormat.custom,
+        playerCount: 4,
+      );
+      controller.updatePreparedConfiguration(
+        startingLife: 30,
+        minPlayers: 4,
+        maxPlayers: 4,
+        teamMode: true,
+        sharedTeamLife: true,
+      );
+
+      final movedPlayer = controller.game.teams.first.playerIds.first;
+      controller.moveCustomPlayerToTeam(
+        playerId: movedPlayer,
+        teamIndex: 1,
+      );
+
+      expect(controller.game.teams[0].playerCount, 1);
+      expect(controller.game.teams[1].playerCount, 3);
+      expect(controller.game.players.firstWhere(
+        (player) => player.id == movedPlayer,
+      ).teamId, controller.game.teams[1].id);
+    });
+
     test('does not allow adding more than six Casual players', () {
       controller.prepareNewGame(
         format: GameFormat.casual,
