@@ -174,7 +174,7 @@ class GamePreparationPanel extends StatelessWidget {
                           ),
                         ),
                         IconButton(
-                          onPressed: game.players.length > 2
+                          onPressed: !configuration.teamMode && game.players.length > 2
                               ? onRemovePlayer
                               : null,
                           icon: const Icon(Icons.remove),
@@ -188,7 +188,7 @@ class GamePreparationPanel extends StatelessWidget {
                           ),
                         ),
                         IconButton(
-                          onPressed: game.players.length < 6
+                          onPressed: !configuration.teamMode && game.players.length < 6
                               ? onAddPlayer
                               : null,
                           icon: const Icon(Icons.add),
