@@ -10,6 +10,8 @@ class GamePreparationPanel extends StatelessWidget {
   final ValueChanged<int>? onStartingLifeChanged;
   final VoidCallback? onAddPlayer;
   final VoidCallback? onRemovePlayer;
+  final VoidCallback? onConfigureCustom;
+  final ValueChanged<String>? onManageProfile;
 
   const GamePreparationPanel({
     super.key,
@@ -19,6 +21,8 @@ class GamePreparationPanel extends StatelessWidget {
     this.onStartingLifeChanged,
     this.onAddPlayer,
     this.onRemovePlayer,
+    this.onConfigureCustom,
+    this.onManageProfile,
   });
 
   @override
@@ -92,7 +96,7 @@ class GamePreparationPanel extends StatelessWidget {
                   ),
                   if (game.format == GameFormat.casual || game.format == GameFormat.custom) ...[
                     const SizedBox(height: 22),
-                    const Text(
+                    Text(
                       game.format == GameFormat.casual
                           ? 'PERSONALIZZA CASUAL'
                           : 'PERSONALIZZA CUSTOM',
@@ -103,6 +107,30 @@ class GamePreparationPanel extends StatelessWidget {
                         letterSpacing: 1.2,
                       ),
                     ),
+                    if (game.format == GameFormat.custom) ...[
+                      OutlinedButton.icon(
+                        onPressed: onConfigureCustom,
+                        icon: const Icon(Icons.settings),
+                        label: const Text('CONFIGURAZIONE AVANZATA'),
+                      ),
+                      const SizedBox(height: 8),
+                      _PreparationValue(
+                        label: 'Intervallo giocatori',
+                        value: '${configuration.minPlayers}–${configuration.maxPlayers}',
+                      ),
+                      _PreparationValue(
+                        label: 'Squadre',
+                        value: configuration.teamMode ? 'Attive' : 'Disattive',
+                      ),
+                      _PreparationValue(
+                        label: 'Vita condivisa',
+                        value: configuration.sharedTeamLife ? 'Attiva' : 'Disattiva',
+                      ),
+                      _PreparationValue(
+                        label: 'Commander',
+                        value: configuration.commanderEnabled ? 'Attivo' : 'Disattivo',
+                      ),
+                    ],
                     const SizedBox(height: 12),
                     Row(
                       children: [
@@ -219,6 +247,10 @@ class GamePreparationPanel extends StatelessWidget {
                         game,
                         game.players[index].id,
                       ),
+                      onManageProfile: onManageProfile == null
+                          ? null
+                          : () => onManageProfile!(game.players[index].id),
+                      hasProfile: game.players[index].playerId != null,
                     ),
                   const SizedBox(height: 26),
                   SizedBox(
@@ -355,11 +387,15 @@ class _PlayerPreparationRow extends StatelessWidget {
   final int number;
   final String name;
   final String? teamName;
+  final VoidCallback? onManageProfile;
+  final bool hasProfile;
 
   const _PlayerPreparationRow({
     required this.number,
     required this.name,
     required this.teamName,
+    this.onManageProfile,
+    this.hasProfile = false,
   });
 
   @override
@@ -394,6 +430,17 @@ class _PlayerPreparationRow extends StatelessWidget {
               ),
             ),
           ),
+          if (onManageProfile != null)
+            IconButton(
+              tooltip: hasProfile ? 'Modifica profilo' : 'Associa profilo',
+              visualDensity: VisualDensity.compact,
+              onPressed: onManageProfile,
+              icon: Icon(
+                hasProfile ? Icons.person : Icons.person_add_alt_1,
+                color: const Color(0xFF63D8F5),
+                size: 19,
+              ),
+            ),
           if (teamName != null)
             Text(
               teamName!,
