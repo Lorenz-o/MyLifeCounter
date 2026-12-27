@@ -77,7 +77,12 @@ void main() {
         home: HistoryStatisticsScreen(repository: repository),
       ),
     );
-    await tester.pump(const Duration(milliseconds: 100));
+    // The repository query completes asynchronously; wait for its state update
+    // without pumpAndSettle, because RefreshIndicator has a repeating animation.
+    await tester.runAsync(() async {
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+    });
+    await tester.pump();
 
     expect(find.text('Storico e statistiche'), findsOneWidget);
     expect(find.text('Nessuna partita trovata'), findsOneWidget);
