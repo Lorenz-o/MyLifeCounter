@@ -774,7 +774,7 @@ class _PlayerPanel extends StatelessWidget {
 
     final commanderDamageValues =
         game.format == GameFormat.twoHeadedGiantCommander && team != null
-        ? game.commanderDamageForTeam(team.id).values
+        ? game.commanderDamageForTeam(team!.id).values
         : player.commanderDamageReceived.values;
     final maxCommanderDamage = commanderDamageValues.fold(
       0,
