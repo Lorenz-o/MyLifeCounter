@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:my_life_counter/features/game/domain/game_format.dart';
 import 'package:my_life_counter/features/game/presentation/controllers/game_session_controller.dart';
