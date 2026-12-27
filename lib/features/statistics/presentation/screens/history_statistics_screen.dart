@@ -1,10 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../game/data/game_session_repository.dart';
-import '../../game/domain/game.dart';
-import '../../game/domain/game_format.dart';
-import '../../game/domain/game_status.dart';
-import '../domain/format_statistics.dart';
+import '../../../game/data/game_session_repository.dart';
+import '../../../game/domain/game.dart';
+import '../../../game/domain/game_format.dart';
+import '../../../game/domain/game_status.dart';
+import '../../domain/format_statistics.dart';
 
 class HistoryStatisticsScreen extends StatefulWidget {
   final GameSessionRepository repository;
@@ -365,6 +365,9 @@ class _HistoryStatisticsScreenState extends State<HistoryStatisticsScreen>
   }
 
   Future<void> _showGameDetails(Game game) async {
+    final rankedPlayers = game.players.toList()
+      ..sort((a, b) => (game.placements[a.id] ?? 99)
+          .compareTo(game.placements[b.id] ?? 99));
     await showDialog<void>(
       context: context,
       builder: (dialogContext) => AlertDialog(
@@ -391,10 +394,7 @@ class _HistoryStatisticsScreenState extends State<HistoryStatisticsScreen>
                     ),
                   ),
                   const SizedBox(height: 8),
-                  ...game.players.toList()
-                    ..sort((a, b) => (game.placements[a.id] ?? 99)
-                        .compareTo(game.placements[b.id] ?? 99))
-                    ..map((player) {
+                  ...rankedPlayers.map((player) {
                       final position = game.placements[player.id];
                       return Padding(
                         padding: const EdgeInsets.symmetric(vertical: 5),
