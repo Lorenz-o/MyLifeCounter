@@ -335,15 +335,43 @@ class _GameScreenState extends State<GameScreen> {
               game: currentGame,
               player: currentPlayer,
               onAddPoison: (amount) {
+                final team = currentPlayer.teamId == null
+                    ? null
+                    : currentGame.teams.firstWhere(
+                        (candidate) => candidate.id == currentPlayer.teamId,
+                      );
+                final counterOwner = amount < 0 && team != null
+                    ? currentGame.players.firstWhere(
+                        (candidate) =>
+                            team.containsPlayer(candidate.id) &&
+                            candidate.poisonCounters > 0,
+                        orElse: () => currentPlayer,
+                      )
+                    : currentPlayer;
                 controller.addPoison(
-                  currentPlayer.id,
+                  counterOwner.id,
                   amount,
                 );
                 refreshAfterCounterChange();
               },
               onAddCommanderDamage: (commanderId, amount) {
+                final team = currentPlayer.teamId == null
+                    ? null
+                    : currentGame.teams.firstWhere(
+                        (candidate) => candidate.id == currentPlayer.teamId,
+                      );
+                final damageOwner = amount < 0 && team != null
+                    ? currentGame.players.firstWhere(
+                        (candidate) =>
+                            team.containsPlayer(candidate.id) &&
+                            (candidate.commanderDamageReceived[commanderId] ??
+                                    0) >
+                                0,
+                        orElse: () => currentPlayer,
+                      )
+                    : currentPlayer;
                 controller.addCommanderDamage(
-                  playerId: currentPlayer.id,
+                  playerId: damageOwner.id,
                   commanderId: commanderId,
                   amount: amount,
                 );
@@ -1077,9 +1105,14 @@ class _PlayerMenu extends StatelessWidget {
                     label: opponent.commanderIds.length == 1
                         ? opponent.displayName
                         : '${opponent.displayName} — Commander ${index + 1}',
-                    value: player.commanderDamageReceived[
-                            opponent.commanderIds[index]] ??
-                        0,
+                    value: game.format == GameFormat.twoHeadedGiantCommander &&
+                            player.teamId != null
+                        ? game.commanderDamageForTeam(player.teamId!)[
+                                opponent.commanderIds[index]] ??
+                            0
+                        : player.commanderDamageReceived[
+                                opponent.commanderIds[index]] ??
+                            0,
                     onDecrease: () {
                       onAddCommanderDamage(opponent.commanderIds[index], -1);
                     },
