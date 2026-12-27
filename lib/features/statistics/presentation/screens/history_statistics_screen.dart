@@ -27,6 +27,7 @@ class _HistoryStatisticsScreenState extends State<HistoryStatisticsScreen>
   Object? _error;
   GameFormat? _formatFilter;
   GameStatus? _statusFilter;
+  GameFormat? _statisticsFormatFilter;
 
   @override
   void initState() {
@@ -230,12 +231,15 @@ class _HistoryStatisticsScreenState extends State<HistoryStatisticsScreen>
 
   Widget _buildStatisticsTab() {
     final completed = _games.where((game) => game.isCompleted).toList();
+    final scopedCompleted = _statisticsFormatFilter == null
+        ? completed
+        : completed.where((game) => game.format == _statisticsFormatFilter).toList();
     final calculator = FormatStatisticsCalculator();
     final playerTotals = <String, _PlayerSummary>{};
     final teamTotals = <String, _TeamSummary>{};
 
     for (final format in GameFormat.values) {
-      final statistics = calculator.calculate(completed, format: format);
+      final statistics = calculator.calculate(scopedCompleted, format: format);
       for (final entry in statistics.players.entries) {
         final stat = entry.value;
         final total = playerTotals.putIfAbsent(
@@ -289,6 +293,33 @@ class _HistoryStatisticsScreenState extends State<HistoryStatisticsScreen>
             ),
           ),
           const SizedBox(height: 12),
+          DropdownButtonFormField<GameFormat?>(
+            initialValue: _statisticsFormatFilter,
+            isExpanded: true,
+            decoration: const InputDecoration(
+              labelText: 'Filtra statistiche per formato',
+              contentPadding: EdgeInsets.symmetric(
+                horizontal: 12,
+                vertical: 10,
+              ),
+            ),
+            items: [
+              const DropdownMenuItem<GameFormat?>(
+                value: null,
+                child: Text('Tutti i formati'),
+              ),
+              ...GameFormat.values.map(
+                (format) => DropdownMenuItem<GameFormat?>(
+                  value: format,
+                  child: Text(_formatName(format)),
+                ),
+              ),
+            ],
+            onChanged: (value) => setState(
+              () => _statisticsFormatFilter = value,
+            ),
+          ),
+          const SizedBox(height: 12),
           LayoutBuilder(
             builder: (context, constraints) {
               final columns = constraints.maxWidth > 520 ? 4 : 2;
@@ -300,7 +331,7 @@ class _HistoryStatisticsScreenState extends State<HistoryStatisticsScreen>
                   _MetricCard(
                     width: width,
                     label: 'Partite giocate',
-                    value: '${completed.length}',
+                    value: '${scopedCompleted.length}',
                     icon: Icons.sports_esports_outlined,
                   ),
                   _MetricCard(
