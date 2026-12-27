@@ -454,6 +454,9 @@ class _HistoryStatisticsScreenState extends State<HistoryStatisticsScreen>
   }
 
   Future<void> _showGameDetails(Game game) async {
+    final session = await widget.repository.loadSession(game.id);
+    if (!mounted) return;
+    final actions = session?.actions ?? const [];
     final rankedPlayers = game.players.toList()
       ..sort((a, b) => (game.placements[a.id] ?? 99)
           .compareTo(game.placements[b.id] ?? 99));
@@ -531,6 +534,56 @@ class _HistoryStatisticsScreenState extends State<HistoryStatisticsScreen>
                       ),
                     ),
                   ),
+                ],
+
+                if (game.exitEvents.isNotEmpty) ...[
+                  const SizedBox(height: 16),
+                  const Text(
+                    'ELIMINAZIONI E RITIRI',
+                    style: TextStyle(
+                      color: Color(0xFF63D8F5),
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  ...game.exitEvents.map((event) {
+                    final player = game.players.firstWhere(
+                      (candidate) => candidate.id == event.playerId,
+                    );
+                    final reason = event.reason == null
+                        ? ''
+                        : ' · ${event.reason!.name}';
+                    return Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 4),
+                      child: Text(
+                        '${player.displayName} · ${event.type.name}$reason · ${_dateTime(event.occurredAt)}',
+                        style: const TextStyle(color: Colors.white70),
+                      ),
+                    );
+                  }),
+                ],
+                if (actions.isNotEmpty) ...[
+                  const SizedBox(height: 16),
+                  const Text(
+                    'CRONOLOGIA AZIONI',
+                    style: TextStyle(
+                      color: Color(0xFF63D8F5),
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  ...actions.map((action) => Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 4),
+                    child: Text(
+                      '${action.description} · ${_dateTime(action.occurredAt)}'
+                      '${action.isUndone ? ' · Annullata' : ''}',
+                      style: TextStyle(
+                        color: action.isUndone
+                            ? Colors.white38
+                            : Colors.white70,
+                      ),
+                    ),
+                  )),
                 ],
                 if (game.teams.isNotEmpty) ...[
                   const SizedBox(height: 12),
