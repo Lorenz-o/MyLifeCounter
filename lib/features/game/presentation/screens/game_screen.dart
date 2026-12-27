@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/database/app_database.dart';
 import '../../../players/data/player_repository.dart';
 import '../../../players/presentation/screens/players_screen.dart';
+import '../../../statistics/presentation/screens/history_statistics_screen.dart';
 import '../../data/game_session_repository.dart';
 import '../../domain/game.dart';
 import '../../domain/game_format.dart';
@@ -232,6 +233,7 @@ class _GameScreenState extends State<GameScreen> {
                   onNewGame: _showNewGameDialog,
                   onTableSettings: _showTableSettings,
                   onPlayers: _showPlayers,
+                  onHistory: _showHistoryStatistics,
                   onUndo: controller.undo,
                   canUndo: controller.canUndo,
                 ),
@@ -725,6 +727,21 @@ class _GameScreenState extends State<GameScreen> {
     );
   }
 
+  void _showHistoryStatistics() {
+    final repository = _playerRepository;
+    if (repository == null) return;
+
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => HistoryStatisticsScreen(
+          repository: GameSessionRepository(
+            appDatabase: repository.appDatabase,
+          ),
+        ),
+      ),
+    );
+  }
+
   void _showPlayers() {
     final repository = _playerRepository;
     if (repository == null) return;
@@ -742,6 +759,7 @@ class _GameHeader extends StatelessWidget {
   final VoidCallback onNewGame;
   final VoidCallback onTableSettings;
   final VoidCallback onPlayers;
+  final VoidCallback onHistory;
   final VoidCallback onUndo;
   final bool canUndo;
 
@@ -750,6 +768,7 @@ class _GameHeader extends StatelessWidget {
     required this.onNewGame,
     required this.onTableSettings,
     required this.onPlayers,
+    required this.onHistory,
     required this.onUndo,
     required this.canUndo,
   });
@@ -821,6 +840,17 @@ class _GameHeader extends StatelessWidget {
               onPressed: onTableSettings,
               icon: const Icon(
                 Icons.grid_view_rounded,
+                color: Color(0xFF80B8D0),
+              ),
+            ),
+            IconButton(
+              visualDensity: compact
+                  ? VisualDensity.compact
+                  : VisualDensity.standard,
+              tooltip: 'Storico e statistiche',
+              onPressed: onHistory,
+              icon: const Icon(
+                Icons.query_stats,
                 color: Color(0xFF80B8D0),
               ),
             ),
