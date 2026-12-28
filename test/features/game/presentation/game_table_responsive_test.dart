@@ -115,9 +115,13 @@ void main() {
     );
 
     final eliminatedPanel = find.byKey(const ValueKey('player-1'));
-    await tester.tap(
-      find.descendant(of: eliminatedPanel, matching: find.text('+')),
+    final eliminatedPlus = find.descendant(
+      of: eliminatedPanel,
+      matching: find.text('+'),
     );
+    final eliminatedPlusText = tester.widget<Text>(eliminatedPlus);
+    expect(eliminatedPlusText.style?.color, const Color(0xFF617789));
+    await tester.tap(eliminatedPlus);
     expect(changes, isEmpty);
 
     final activePanel = find.byKey(const ValueKey('player-2'));

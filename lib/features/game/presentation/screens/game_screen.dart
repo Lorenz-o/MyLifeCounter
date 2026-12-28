@@ -938,6 +938,7 @@ class GamePlayerGrid extends StatelessWidget {
   final ValueChanged<int> onToggleRotation;
 
   const GamePlayerGrid({
+    super.key,
     required this.game,
     required this.tableConfiguration,
     required this.onLifeChanged,
@@ -1168,7 +1169,7 @@ class GamePlayerPanel extends StatelessWidget {
                       ? 'Contatori veleno della squadra'
                       : 'Contatori veleno',
                 ),
-              if (game.usesCommanderDamage) ...[
+              if (!player.isOutOfGame && game.usesCommanderDamage) ...[
                 const SizedBox(width: 12),
                 _CounterLabel(
                   icon: Icons.shield_outlined,
@@ -1226,8 +1227,10 @@ class _LifeButton extends StatelessWidget {
         alignment: Alignment.center,
         child: Text(
           symbol,
-          style: const TextStyle(
-            color: Color(0xFF63D8F5),
+          style: TextStyle(
+            color: enabled
+                ? const Color(0xFF63D8F5)
+                : const Color(0xFF617789),
             fontSize: 30,
             fontWeight: FontWeight.bold,
           ),
@@ -1324,8 +1327,14 @@ class _PlayerMenu extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 18),
-            if (game.configuration.commanderEnabled ||
-                game.usesSharedTeamPoison) ...[
+            if (player.isOutOfGame)
+              const Text(
+                'Giocatore fuori dalla partita.',
+                style: TextStyle(color: Colors.white54),
+              ),
+            if (!player.isOutOfGame &&
+                (game.configuration.commanderEnabled ||
+                    game.usesSharedTeamPoison)) ...[
               const Text(
                 'CONTATORI VELENO',
                 style: TextStyle(
@@ -1396,7 +1405,8 @@ class _PlayerMenu extends StatelessWidget {
               icon: Icons.person_outline,
               onPressed: onManageProfile,
             ),
-            _MenuAction(
+            if (!player.isOutOfGame)
+              _MenuAction(
               label: 'Ritira giocatore',
               icon: Icons.exit_to_app,
               color: const Color(0xFFE78383),
