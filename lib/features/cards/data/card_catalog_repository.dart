@@ -26,7 +26,7 @@ class CardCatalogRepository {
         'colors_json': jsonEncode(card.colors),
         'color_identity_json': jsonEncode(card.colorIdentity),
       },
-      conflictAlgorithm: ConflictAlgorithm.replace,
+      conflictAlgorithm: ConflictAlgorithm.update,
     );
   }
 
@@ -46,7 +46,7 @@ class CardCatalogRepository {
         'is_foil': printing.isFoil ? 1 : 0,
         'is_etched': printing.isEtched ? 1 : 0,
       },
-      conflictAlgorithm: ConflictAlgorithm.replace,
+      conflictAlgorithm: ConflictAlgorithm.update,
     );
   }
 
@@ -74,14 +74,14 @@ class CardCatalogRepository {
           'colors_json': jsonEncode(card.colors),
           'color_identity_json': jsonEncode(card.colorIdentity),
         },
-        conflictAlgorithm: ConflictAlgorithm.replace,
+        conflictAlgorithm: ConflictAlgorithm.update,
       );
 
       for (final printing in printings) {
         await transaction.insert(
           'card_printings',
           _printingValues(printing),
-          conflictAlgorithm: ConflictAlgorithm.replace,
+          conflictAlgorithm: ConflictAlgorithm.update,
         );
       }
     });
@@ -116,7 +116,11 @@ class CardCatalogRepository {
 
     addFilter('ci.name', name);
     addFilter('cp.artist', artist);
-    addFilter('cp.set_code', setCode?.toLowerCase());
+    final normalizedSetCode = setCode?.trim().toLowerCase();
+    if (normalizedSetCode != null && normalizedSetCode.isNotEmpty) {
+      clauses.add('cp.set_code = ? COLLATE NOCASE');
+      arguments.add(normalizedSetCode);
+    }
     addFilter('cp.language', language?.toLowerCase());
 
     final normalizedQuery = query?.trim();

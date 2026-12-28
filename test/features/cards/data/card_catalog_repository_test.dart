@@ -63,6 +63,17 @@ void main() {
     expect((await repository.search(query: 'Alpha Edition')).length, 2);
   });
 
+  test('updating identity does not delete printings omitted from the batch', () async {
+    await repository.saveCard(card: identity(), printings: [
+      printing(),
+      printing(id: 'bolt-it', setCode: 'lea-it', setName: 'Alpha Edition Italiana', language: 'it'),
+    ]);
+    await repository.saveCard(card: identity(name: 'Lightning Bolt updated'), printings: [
+      printing(id: 'bolt-fr', setCode: 'lea-fr', setName: 'Alpha Edition French', language: 'fr'),
+    ]);
+    expect(await repository.loadPrintings('oracle-bolt'), hasLength(3));
+  });
+
   test('updates card identity without duplicating it', () async {
     await repository.saveCard(card: identity(), printings: [printing()]);
     await repository.saveCard(card: identity(name: 'Lightning Bolt updated'), printings: [printing()]);
