@@ -535,9 +535,13 @@ class _GameScreenState extends State<GameScreen> {
     if (!mounted || result == null) return;
 
     try {
+      final selectedProfile = result.isEmpty
+          ? null
+          : profiles.firstWhere((profile) => profile.id == result);
       controller.updatePlayerProfile(
         gamePlayerId: player.id,
-        profileId: result.isEmpty ? null : result,
+        profileId: selectedProfile?.id,
+        profileName: selectedProfile?.name,
       );
     } catch (error) {
       if (!mounted) return;

@@ -738,12 +738,14 @@ class GameSessionController extends ChangeNotifier {
   void updatePlayerProfile({
     required String gamePlayerId,
     required String? profileId,
+    String? profileName,
   }) {
     _ensureActive();
 
     final updatedGame = game.updatePlayerProfile(
       gamePlayerId: gamePlayerId,
       profileId: profileId,
+      profileName: profileName,
     );
 
     _game = updatedGame;
@@ -758,6 +760,7 @@ class GameSessionController extends ChangeNotifier {
         gameBefore: entry.gameBefore.updatePlayerProfile(
           gamePlayerId: gamePlayerId,
           profileId: profileId,
+          profileName: profileName,
         ),
       );
     }

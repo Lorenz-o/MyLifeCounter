@@ -11,6 +11,18 @@ class PlayerRepository {
   Database get _db => appDatabase.database;
 
   Future<void> save(Player player) async {
+    final normalizedName = player.name.trim().toLowerCase();
+    final duplicates = await _db.query(
+      'players',
+      columns: ['id'],
+      where: 'LOWER(TRIM(name)) = ? AND id != ?',
+      whereArgs: [normalizedName, player.id],
+      limit: 1,
+    );
+    if (duplicates.isNotEmpty) {
+      throw StateError('Esiste già un profilo con questo nome.');
+    }
+
     await _db.insert(
       'players',
       {

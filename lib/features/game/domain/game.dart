@@ -475,6 +475,7 @@ class Game {
   Game updatePlayerProfile({
     required String gamePlayerId,
     required String? profileId,
+    String? profileName,
   }) {
     if (!isPreparing && !isInProgress) {
       throw StateError('I profili possono essere modificati solo durante la preparazione o una partita in corso.');
@@ -507,6 +508,13 @@ class Game {
 
       return player.copyWith(
         playerId: profileId,
+        displayName: profileId == null
+            ? (player.displayName.startsWith('Giocatore ')
+                ? player.displayName
+                : player.displayName)
+            : (profileName?.trim().isNotEmpty == true
+                ? profileName!.trim()
+                : player.displayName),
         clearPlayerId: profileId == null,
       );
     }).toList();
