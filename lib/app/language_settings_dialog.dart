@@ -68,10 +68,11 @@ class _LanguageSettingsDialogState extends State<LanguageSettingsDialog> {
           }
         },
       );
+      final currentCount = await repository.countPrintings();
       if (mounted) {
         setState(() {
           _importedPrintings = result.importedPrintings;
-          _existingPrintings = await repository.countPrintings();
+          _existingPrintings = currentCount;
           _importCompleted = true;
         });
       }
@@ -139,7 +140,7 @@ class _LanguageSettingsDialogState extends State<LanguageSettingsDialog> {
             if (_importError != null) ...[
               const SizedBox(height: 8),
               Text(
-                strings.catalogImportFailed + ': $_importError',
+                '${strings.catalogImportFailed}: $_importError',
                 style: TextStyle(color: Theme.of(context).colorScheme.error),
               ),
             ],

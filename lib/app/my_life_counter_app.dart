@@ -2,7 +2,6 @@ import 'package:material_ui/material_ui.dart';
 
 import 'language_settings_dialog.dart';
 import 'locale_controller.dart';
-import '../core/database/app_database.dart';
 import '../generated/l10n/app_localizations.dart';
 import '../features/game/presentation/screens/game_screen.dart';
 
