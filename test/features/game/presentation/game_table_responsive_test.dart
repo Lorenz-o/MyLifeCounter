@@ -118,7 +118,7 @@ void main() {
     tester.view.resetDevicePixelRatio();
   });
 
-  testWidgets('life controls are disabled for eliminated players', (
+  testWidgets('life controls remain available for eliminated players', (
     tester,
   ) async {
     final game = createGame(
@@ -143,15 +143,15 @@ void main() {
       matching: find.text('+'),
     );
     final eliminatedPlusText = tester.widget<Text>(eliminatedPlus);
-    expect(eliminatedPlusText.style?.color, const Color(0xFF617789));
+    expect(eliminatedPlusText.style?.color, const Color(0xFF63D8F5));
     await tester.tap(eliminatedPlus);
-    expect(changes, isEmpty);
+    expect(changes, ['player-1:1']);
 
     final activePanel = find.byKey(const ValueKey('player-2'));
     await tester.tap(
       find.descendant(of: activePanel, matching: find.text('+')),
     );
-    expect(changes, ['player-2:1']);
+    expect(changes, ['player-1:1', 'player-2:1']);
 
     tester.view.resetPhysicalSize();
     tester.view.resetDevicePixelRatio();

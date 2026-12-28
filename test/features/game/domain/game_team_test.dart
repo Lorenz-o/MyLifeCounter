@@ -58,10 +58,12 @@ void main() {
       expect(updated.isEliminated, isTrue);
     });
 
-    test('does not allow modifying an eliminated team', () {
+    test('allows restoring life after accidental elimination', () {
       final eliminated = team.adjustLife(-30);
+      final restored = eliminated.adjustLife(5);
 
-      expect(() => eliminated.adjustLife(5), throwsStateError);
+      expect(restored.life, 5);
+      expect(restored.isEliminated, isFalse);
     });
 
     test('resets shared life to starting life', () {
