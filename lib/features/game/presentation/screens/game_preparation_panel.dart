@@ -258,6 +258,15 @@ class GamePreparationPanel extends StatelessWidget {
                           ? null
                           : () => onManageProfile!(game.players[index].id),
                       hasProfile: game.players[index].playerId != null,
+                      commanderCount: game.players[index].commanderIds.length
+                          .clamp(1, 2)
+                          .toInt(),
+                      onCommanderCountChanged: configuration.commanderEnabled
+                          ? (count) => onCommanderCountChanged?.call(
+                              game.players[index].id,
+                              count,
+                            )
+                          : null,
                       teamIndex: game.teams.indexWhere(
                         (team) => team.containsPlayer(game.players[index].id),
                       ),
