@@ -319,7 +319,7 @@ class _GameScreenState extends State<GameScreen> {
                   )
                       : game.isCompleted
                       ? _GameFinished(game: game)
-                      : _PlayerGrid(
+                      : GamePlayerGrid(
                     game: game,
                     tableConfiguration: controller.tableConfiguration,
                     onLifeChanged: controller.adjustLife,
@@ -930,14 +930,14 @@ class _GameHeader extends StatelessWidget {
   }
 }
 
-class _PlayerGrid extends StatelessWidget {
+class GamePlayerGrid extends StatelessWidget {
   final Game game;
   final TableConfiguration tableConfiguration;
   final void Function(String playerId, int amount) onLifeChanged;
   final ValueChanged<GamePlayer> onOpenMenu;
   final ValueChanged<int> onToggleRotation;
 
-  const _PlayerGrid({
+  const GamePlayerGrid({
     required this.game,
     required this.tableConfiguration,
     required this.onLifeChanged,
@@ -1000,7 +1000,7 @@ class _PlayerGrid extends StatelessWidget {
 
             return RotatedBox(
               quarterTurns: isRotated ? 2 : 0,
-              child: _PlayerPanel(
+              child: GamePlayerPanel(
                 key: ValueKey(player.id),
                 game: game,
                 player: player,
@@ -1020,7 +1020,7 @@ class _PlayerGrid extends StatelessWidget {
   }
 }
 
-class _PlayerPanel extends StatelessWidget {
+class GamePlayerPanel extends StatelessWidget {
   final Game game;
   final GamePlayer player;
   final GameTeam? team;
@@ -1029,7 +1029,7 @@ class _PlayerPanel extends StatelessWidget {
   final VoidCallback onOpenMenu;
   final VoidCallback onToggleRotation;
 
-  const _PlayerPanel({
+  const GamePlayerPanel({
     super.key,
     required this.game,
     required this.player,
@@ -1140,6 +1140,7 @@ class _PlayerPanel extends StatelessWidget {
               Expanded(
                 child: _LifeButton(
                   symbol: '−',
+                  enabled: !eliminated,
                   onTap: () => onLifeChanged(-1),
                   onLongPress: () => onLifeChanged(-10),
                 ),
@@ -1148,6 +1149,7 @@ class _PlayerPanel extends StatelessWidget {
               Expanded(
                 child: _LifeButton(
                   symbol: '+',
+                  enabled: !eliminated,
                   onTap: () => onLifeChanged(1),
                   onLongPress: () => onLifeChanged(10),
                 ),
@@ -1198,23 +1200,27 @@ class _LifeButton extends StatelessWidget {
   final String symbol;
   final VoidCallback onTap;
   final VoidCallback onLongPress;
+  final bool enabled;
 
   const _LifeButton({
     required this.symbol,
     required this.onTap,
     required this.onLongPress,
+    this.enabled = true,
   });
 
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
-      onTap: onTap,
-      onLongPress: onLongPress,
+      onTap: enabled ? onTap : null,
+      onLongPress: enabled ? onLongPress : null,
       child: Container(
         constraints: const BoxConstraints(minHeight: 48),
         decoration: BoxDecoration(
-          color: const Color(0xFF203B52),
+          color: enabled
+              ? const Color(0xFF203B52)
+              : const Color(0xFF182A3A),
           borderRadius: BorderRadius.circular(13),
         ),
         alignment: Alignment.center,
