@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:my_life_counter/features/game/domain/game.dart';
 import 'package:my_life_counter/features/game/domain/game_format.dart';
 import 'package:my_life_counter/features/game/domain/table_configuration.dart';
+import 'package:my_life_counter/features/game/domain/game_team.dart';
 import 'package:my_life_counter/features/game/presentation/screens/game_screen.dart';
 
 void main() {
@@ -25,9 +26,31 @@ void main() {
         game.createPlayer(
           id: playerId,
           displayName: 'Player $index',
+          teamId: format.isTwoHeadedGiant
+              ? (index <= 2 ? 'team-1' : 'team-2')
+              : null,
           commanderIds: game.configuration.commanderEnabled
               ? ['commander-$playerId']
               : const [],
+        ),
+      );
+    }
+
+    if (format.isTwoHeadedGiant) {
+      game = game.addTeam(
+        GameTeam(
+          id: 'team-1',
+          name: 'Team 1',
+          playerIds: const ['player-1', 'player-2'],
+          startingLife: game.configuration.startingLife,
+        ),
+      );
+      game = game.addTeam(
+        GameTeam(
+          id: 'team-2',
+          name: 'Team 2',
+          playerIds: const ['player-3', 'player-4'],
+          startingLife: game.configuration.startingLife,
         ),
       );
     }
@@ -129,6 +152,32 @@ void main() {
       find.descendant(of: activePanel, matching: find.text('+')),
     );
     expect(changes, ['player-2:1']);
+
+    tester.view.resetPhysicalSize();
+    tester.view.resetDevicePixelRatio();
+  });
+
+
+  testWidgets('Two-Headed Giant Commander shares life on both table sides', (
+    tester,
+  ) async {
+    final game = createGame(
+      format: GameFormat.twoHeadedGiantCommander,
+      playerCount: 4,
+    );
+
+    for (final size in [
+      const Size(320, 480),
+      const Size(480, 320),
+    ]) {
+      await pumpTable(
+        tester,
+        size: size,
+        game: game,
+        onLifeChanged: (_, _) {},
+      );
+      expect(find.text('60'), findsNWidgets(4));
+    }
 
     tester.view.resetPhysicalSize();
     tester.view.resetDevicePixelRatio();

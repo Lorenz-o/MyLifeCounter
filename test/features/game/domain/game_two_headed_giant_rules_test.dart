@@ -57,10 +57,12 @@ void main() {
     }
 
     test('commander damage is shared across teammates', () {
-      final updated = createGame(
+      final initial = createGame(
         format: GameFormat.twoHeadedGiantCommander,
-      )
-          .addCommanderDamage(
+      );
+      expect(initial.teams.map((team) => team.life), everyElement(60));
+
+      final updated = initial.addCommanderDamage(
         playerId: 'p1',
         commanderId: 'commander-p3',
         amount: 11,
