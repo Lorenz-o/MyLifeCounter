@@ -91,9 +91,15 @@ class CardCatalogRepository {
     addLike('cp.language', language);
     final q = query?.trim();
     if (q != null && q.isNotEmpty) {
-      clauses.add('(ci.name LIKE ? COLLATE NOCASE OR cp.artist LIKE ? COLLATE NOCASE OR cp.set_name LIKE ? COLLATE NOCASE OR cp.set_code LIKE ? COLLATE NOCASE)');
-      final pattern = '%$q%';
-      args.addAll([pattern, pattern, pattern, pattern]);
+      // Match every query term, regardless of word order, across searchable fields.
+      // This allows "Alpha Edition" to match both "Alpha Edition Italiana"
+      // and "Limited Edition Alpha".
+      final terms = q.split(RegExp(r'\s+')).where((term) => term.isNotEmpty);
+      for (final term in terms) {
+        clauses.add('(ci.name LIKE ? COLLATE NOCASE OR cp.artist LIKE ? COLLATE NOCASE OR cp.set_name LIKE ? COLLATE NOCASE OR cp.set_code LIKE ? COLLATE NOCASE)');
+        final pattern = '%$term%';
+        args.addAll([pattern, pattern, pattern, pattern]);
+      }
     }
     final where = clauses.isEmpty ? '' : 'WHERE ${clauses.join(' AND ')}';
     final rows = await _db.rawQuery('''
