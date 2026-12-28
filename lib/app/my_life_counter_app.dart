@@ -33,8 +33,8 @@ class MyLifeCounterApp extends StatelessWidget {
         scaffoldBackgroundColor: const Color(0xFF080F18),
       ),
       home: GameScreen(
-        onOpenSettings: () => showDialog<void>(
-          context: context,
+        onOpenSettings: (settingsContext) => showDialog<void>(
+          context: settingsContext,
           builder: (_) => LanguageSettingsDialog(
             localeController: localeController,
           ),

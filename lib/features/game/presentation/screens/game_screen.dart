@@ -17,7 +17,7 @@ import '../../domain/table_configuration.dart';
 import '../controllers/game_session_controller.dart';
 
 class GameScreen extends StatefulWidget {
-  final VoidCallback onOpenSettings;
+  final ValueChanged<BuildContext> onOpenSettings;
 
   const GameScreen({super.key, required this.onOpenSettings});
 
@@ -238,7 +238,7 @@ class _GameScreenState extends State<GameScreen> {
                   onPlayers: _showPlayers,
                   onHistory: _showHistoryStatistics,
                   onUndo: controller.undo,
-                  onSettings: widget.onOpenSettings,
+                  onSettings: () => widget.onOpenSettings(context),
                   canUndo: controller.canUndo,
                 ),
                 if (controller.persistenceError != null)

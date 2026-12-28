@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../generated/l10n/app_localizations.dart';
 import 'locale_controller.dart';
 
-class LanguageSettingsDialog extends StatelessWidget {
+class LanguageSettingsDialog extends StatefulWidget {
   final AppLocaleController localeController;
 
   const LanguageSettingsDialog({
@@ -12,15 +12,27 @@ class LanguageSettingsDialog extends StatelessWidget {
   });
 
   @override
+  State<LanguageSettingsDialog> createState() => _LanguageSettingsDialogState();
+}
+
+class _LanguageSettingsDialogState extends State<LanguageSettingsDialog> {
+  late String _selectedLanguage;
+
+  @override
+  void initState() {
+    super.initState();
+    _selectedLanguage =
+        widget.localeController.locale?.languageCode ?? 'system';
+  }
+
+  @override
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context)!;
-    final selectedLanguage =
-        localeController.locale?.languageCode ?? 'system';
 
     return AlertDialog(
       title: Text(strings.settings),
       content: DropdownButtonFormField<String>(
-        initialValue: selectedLanguage,
+        initialValue: _selectedLanguage,
         isExpanded: true,
         decoration: InputDecoration(labelText: strings.appLanguage),
         items: [
@@ -37,7 +49,8 @@ class LanguageSettingsDialog extends StatelessWidget {
         ],
         onChanged: (value) {
           if (value != null) {
-            localeController.setLanguageCode(
+            setState(() => _selectedLanguage = value);
+            widget.localeController.setLanguageCode(
               value == 'system' ? null : value,
             );
           }
