@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import '../l10n/app_localizations.dart';
+import '../generated/l10n/app_localizations.dart';
 import '../features/game/presentation/screens/game_screen.dart';
 
 class MyLifeCounterApp extends StatelessWidget {

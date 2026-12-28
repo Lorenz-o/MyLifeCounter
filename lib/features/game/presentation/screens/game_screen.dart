@@ -1,4 +1,4 @@
-import '../../../../l10n/app_localizations.dart';
+import '../../../../generated/l10n/app_localizations.dart';
 import 'game_preparation_panel.dart';
 import 'dart:async';
 import '../../../players/domain/player.dart';
