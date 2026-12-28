@@ -292,6 +292,12 @@ class _GameScreenState extends State<GameScreen> {
                                 game.format == GameFormat.custom)
                             ? () => _showCustomConfigurationDialog()
                             : null,
+                    onCommanderCountChanged: (playerId, count) {
+                      controller.setPlayerCommanderCount(
+                        playerId: playerId,
+                        count: count,
+                      );
+                    },
                     onManageProfile: (playerId) {
                       final selected = controller.game.players.firstWhere(
                         (candidate) => candidate.id == playerId,

@@ -13,6 +13,7 @@ class GamePreparationPanel extends StatelessWidget {
   final VoidCallback? onConfigureCustom;
   final ValueChanged<String>? onManageProfile;
   final void Function(String playerId, int teamIndex)? onTeamChanged;
+  final void Function(String playerId, int count)? onCommanderCountChanged;
 
   const GamePreparationPanel({
     super.key,
@@ -25,6 +26,7 @@ class GamePreparationPanel extends StatelessWidget {
     this.onConfigureCustom,
     this.onManageProfile,
     this.onTeamChanged,
+    this.onCommanderCountChanged,
   });
 
   @override
@@ -405,6 +407,8 @@ class _PlayerPreparationRow extends StatelessWidget {
   final bool hasProfile;
   final int teamIndex;
   final ValueChanged<int>? onTeamChanged;
+  final int commanderCount;
+  final ValueChanged<int>? onCommanderCountChanged;
 
   const _PlayerPreparationRow({
     required this.number,
@@ -414,6 +418,8 @@ class _PlayerPreparationRow extends StatelessWidget {
     this.hasProfile = false,
     this.teamIndex = -1,
     this.onTeamChanged,
+    this.commanderCount = 1,
+    this.onCommanderCountChanged,
   });
 
   @override
@@ -459,6 +465,21 @@ class _PlayerPreparationRow extends StatelessWidget {
       ],
     );
 
+    final commanderControl = onCommanderCountChanged == null
+        ? null
+        : DropdownButton<int>(
+            value: commanderCount,
+            underline: const SizedBox.shrink(),
+            isDense: true,
+            items: const [
+              DropdownMenuItem(value: 1, child: Text('1 Commander')),
+              DropdownMenuItem(value: 2, child: Text('2 Commander')),
+            ],
+            onChanged: (value) {
+              if (value != null) onCommanderCountChanged!(value);
+            },
+          );
+
     final teamControl = onTeamChanged != null && teamIndex >= 0
         ? DropdownButton<int>(
             value: teamIndex,
@@ -491,6 +512,11 @@ class _PlayerPreparationRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 identity,
+                if (commanderControl != null)
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: commanderControl,
+                  ),
                 if (teamControl != null)
                   Align(
                     alignment: Alignment.centerRight,
@@ -503,6 +529,7 @@ class _PlayerPreparationRow extends StatelessWidget {
           return Row(
             children: [
               Expanded(child: identity),
+              ?commanderControl,
               ?teamControl,
             ],
           );

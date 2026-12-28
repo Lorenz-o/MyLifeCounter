@@ -746,6 +746,19 @@ class GameSessionController extends ChangeNotifier {
     );
   }
 
+  void setPlayerCommanderCount({
+    required String playerId,
+    required int count,
+  }) {
+    _ensureActive();
+    _game = game.setPlayerCommanderCount(
+      playerId: playerId,
+      count: count,
+    );
+    _schedulePersistence();
+    notifyListeners();
+  }
+
   void updatePlayerProfile({
     required String gamePlayerId,
     required String? profileId,
