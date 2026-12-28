@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-
+import '../l10n/app_localizations.dart';
 import '../features/game/presentation/screens/game_screen.dart';
 
 class MyLifeCounterApp extends StatelessWidget {
@@ -10,8 +10,10 @@ class MyLifeCounterApp extends StatelessWidget {
     const accent = Color(0xFF63D8F5);
 
     return MaterialApp(
-      title: 'MyLifeCounter',
+      onGenerateTitle: (context) => AppLocalizations.of(context)!.appTitle,
       debugShowCheckedModeBanner: false,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
       theme: ThemeData(
         useMaterial3: true,
         brightness: Brightness.dark,

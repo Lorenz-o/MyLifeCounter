@@ -1,0 +1,9 @@
+{
+  "@@locale": "de",
+  "appTitle": "MyLifeCounter",
+  "undoLastAction": "Letzte Aktion rückgängig",
+  "tableLayout": "Tischanordnung",
+  "historyAndStatistics": "Verlauf und Statistiken",
+  "playerProfiles": "Spielerprofile",
+  "newGame": "Neues Spiel"
+}

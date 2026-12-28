@@ -1,3 +1,4 @@
+import '../../../../l10n/app_localizations.dart';
 import 'game_preparation_panel.dart';
 import 'dart:async';
 import '../../../players/domain/player.dart';
@@ -836,7 +837,7 @@ class _GameHeader extends StatelessWidget {
               visualDensity: compact
                   ? VisualDensity.compact
                   : VisualDensity.standard,
-              tooltip: 'Annulla ultima azione',
+              tooltip: AppLocalizations.of(context)!.undoLastAction,
               onPressed: canUndo ? onUndo : null,
               icon: const Icon(
                 Icons.undo_rounded,
@@ -847,7 +848,7 @@ class _GameHeader extends StatelessWidget {
               visualDensity: compact
                   ? VisualDensity.compact
                   : VisualDensity.standard,
-              tooltip: 'Disposizione tavolo',
+              tooltip: AppLocalizations.of(context)!.tableLayout,
               onPressed: onTableSettings,
               icon: const Icon(
                 Icons.grid_view_rounded,
@@ -858,7 +859,7 @@ class _GameHeader extends StatelessWidget {
               visualDensity: compact
                   ? VisualDensity.compact
                   : VisualDensity.standard,
-              tooltip: 'Storico e statistiche',
+              tooltip: AppLocalizations.of(context)!.historyAndStatistics,
               onPressed: onHistory,
               icon: const Icon(
                 Icons.query_stats,
@@ -869,7 +870,7 @@ class _GameHeader extends StatelessWidget {
               visualDensity: compact
                   ? VisualDensity.compact
                   : VisualDensity.standard,
-              tooltip: 'Profili giocatore',
+              tooltip: AppLocalizations.of(context)!.playerProfiles,
               onPressed: onPlayers,
               icon: const Icon(
                 Icons.people_alt_outlined,
@@ -880,7 +881,7 @@ class _GameHeader extends StatelessWidget {
               visualDensity: compact
                   ? VisualDensity.compact
                   : VisualDensity.standard,
-              tooltip: 'Nuova partita',
+              tooltip: AppLocalizations.of(context)!.newGame,
               onPressed: onNewGame,
               icon: const Icon(
                 Icons.add_circle_outline,
