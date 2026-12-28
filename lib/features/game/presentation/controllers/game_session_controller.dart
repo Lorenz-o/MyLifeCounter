@@ -210,6 +210,17 @@ class GameSessionController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Registra l'abbandono della partita corrente prima di tornare al menu.
+  void abandonCurrentGame() {
+    _ensureActive();
+    if (!game.isInProgress) {
+      throw StateError('Non c’è una partita in corso da annullare.');
+    }
+    _game = game.abandon(abandonedAt: DateTime.now());
+    _schedulePersistence();
+    notifyListeners();
+  }
+
   /// Annulla la preparazione corrente.
   void cancelPreparedGame() {
     _ensureActive();

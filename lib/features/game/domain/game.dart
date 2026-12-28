@@ -644,7 +644,11 @@ class Game {
   }
 
   Game adjustPlayerLife(String playerId, int amount, {DateTime? occurredAt}) {
-    final player = _requireActivePlayer(playerId);
+    _requireStatus(GameStatus.inProgress);
+    final player = players.firstWhere(
+      (candidate) => candidate.id == playerId,
+      orElse: () => throw ArgumentError('Player not found'),
+    );
 
     if (usesSharedTeamLife) {
       final team = _teamForPlayer(player);
@@ -667,10 +671,6 @@ class Game {
 
     final team = _teamById(teamId);
 
-    if (team.isEliminated) {
-      throw StateError('Eliminated team cannot be modified');
-    }
-
     final actionTime = occurredAt ?? DateTime.now();
     _validateActionTime(actionTime);
 
@@ -681,6 +681,19 @@ class Game {
     }).toList();
 
     var updatedGame = _copyWith(teams: updatedTeams);
+
+    if (!updatedTeam.isEliminated && team.isEliminated) {
+      final restoredPlayerIds = team.playerIds.toSet();
+      updatedGame = updatedGame._copyWith(
+        players: updatedGame.players.map((player) {
+          if (!restoredPlayerIds.contains(player.id)) return player;
+          return player.copyWith(clearEliminationReason: true);
+        }).toList(),
+        exitEvents: updatedGame.exitEvents.where(
+          (event) => !restoredPlayerIds.contains(event.playerId),
+        ).toList(),
+      );
+    }
 
     if (updatedTeam.isEliminated) {
       updatedGame = updatedGame._eliminateTeam(
@@ -872,6 +885,12 @@ class Game {
           reason: reason,
         ),
       ];
+    }
+
+    if (wasOut && !isOut) {
+      updatedEvents = updatedEvents.where(
+        (event) => event.playerId != updatedPlayer.id,
+      ).toList();
     }
 
     final updatedGame = _copyWith(

@@ -59,10 +59,6 @@ class GameTeam {
   }
 
   GameTeam adjustLife(int amount) {
-    if (isEliminated) {
-      throw StateError('An eliminated team cannot be modified');
-    }
-
     return copyWith(life: life + amount);
   }
 

@@ -234,6 +234,7 @@ class _GameScreenState extends State<GameScreen> {
                 _GameHeader(
                   game: game,
                   onNewGame: _showNewGameDialog,
+                  onCancelGame: _confirmAbandonGame,
                   onTableSettings: _showTableSettings,
                   onPlayers: _showPlayers,
                   onHistory: _showHistoryStatistics,
@@ -698,6 +699,36 @@ class _GameScreenState extends State<GameScreen> {
     }
   }
 
+  Future<void> _confirmAbandonGame() async {
+    final controller = _controller;
+    if (controller == null || !controller.game.isInProgress) return;
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Annullare la partita?'),
+        content: const Text(
+          'La partita verrà registrata come abbandonata. '
+          'Potrai poi scegliere il formato per una nuova partita.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Continua a giocare'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Annulla partita'),
+          ),
+        ],
+      ),
+    );
+
+    if (!mounted || confirmed != true) return;
+    controller.abandonCurrentGame();
+    _showNewGameDialog();
+  }
+
   void _showNewGameDialog({
     bool replacingRecoveredSession = false,
   }) {
@@ -779,6 +810,7 @@ class _GameScreenState extends State<GameScreen> {
 class _GameHeader extends StatelessWidget {
   final Game game;
   final VoidCallback onNewGame;
+  final VoidCallback onCancelGame;
   final VoidCallback onTableSettings;
   final VoidCallback onPlayers;
   final VoidCallback onHistory;
@@ -789,6 +821,7 @@ class _GameHeader extends StatelessWidget {
   const _GameHeader({
     required this.game,
     required this.onNewGame,
+    required this.onCancelGame,
     required this.onTableSettings,
     required this.onPlayers,
     required this.onHistory,
@@ -845,6 +878,18 @@ class _GameHeader extends StatelessWidget {
         final actions = Row(
           mainAxisSize: MainAxisSize.min,
           children: [
+            if (game.isInProgress)
+              IconButton(
+                visualDensity: compact
+                    ? VisualDensity.compact
+                    : VisualDensity.standard,
+                tooltip: 'Annulla partita',
+                onPressed: onCancelGame,
+                icon: const Icon(
+                  Icons.stop_circle_outlined,
+                  color: Color(0xFFE78383),
+                ),
+              ),
             IconButton(
               visualDensity: compact
                   ? VisualDensity.compact
@@ -1165,7 +1210,7 @@ class GamePlayerPanel extends StatelessWidget {
               Expanded(
                 child: _LifeButton(
                   symbol: '−',
-                  enabled: !eliminated,
+                  enabled: true,
                   onTap: () => onLifeChanged(-1),
                   onLongPress: () => onLifeChanged(-10),
                 ),
@@ -1174,7 +1219,7 @@ class GamePlayerPanel extends StatelessWidget {
               Expanded(
                 child: _LifeButton(
                   symbol: '+',
-                  enabled: !eliminated,
+                  enabled: true,
                   onTap: () => onLifeChanged(1),
                   onLongPress: () => onLifeChanged(10),
                 ),
