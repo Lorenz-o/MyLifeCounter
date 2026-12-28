@@ -17,7 +17,9 @@ import '../../domain/table_configuration.dart';
 import '../controllers/game_session_controller.dart';
 
 class GameScreen extends StatefulWidget {
-  const GameScreen({super.key});
+  final VoidCallback onOpenSettings;
+
+  const GameScreen({super.key, required this.onOpenSettings});
 
   @override
   State<GameScreen> createState() => _GameScreenState();
@@ -236,6 +238,7 @@ class _GameScreenState extends State<GameScreen> {
                   onPlayers: _showPlayers,
                   onHistory: _showHistoryStatistics,
                   onUndo: controller.undo,
+                  onSettings: widget.onOpenSettings,
                   canUndo: controller.canUndo,
                 ),
                 if (controller.persistenceError != null)
@@ -773,6 +776,7 @@ class _GameHeader extends StatelessWidget {
   final VoidCallback onPlayers;
   final VoidCallback onHistory;
   final VoidCallback onUndo;
+  final VoidCallback onSettings;
   final bool canUndo;
 
   const _GameHeader({
@@ -782,6 +786,7 @@ class _GameHeader extends StatelessWidget {
     required this.onPlayers,
     required this.onHistory,
     required this.onUndo,
+    required this.onSettings,
     required this.canUndo,
   });
 
@@ -833,6 +838,17 @@ class _GameHeader extends StatelessWidget {
         final actions = Row(
           mainAxisSize: MainAxisSize.min,
           children: [
+            IconButton(
+              visualDensity: compact
+                  ? VisualDensity.compact
+                  : VisualDensity.standard,
+              tooltip: AppLocalizations.of(context)!.settings,
+              onPressed: onSettings,
+              icon: const Icon(
+                Icons.settings_outlined,
+                color: Color(0xFF80B8D0),
+              ),
+            ),
             IconButton(
               visualDensity: compact
                   ? VisualDensity.compact

@@ -5,5 +5,8 @@
   "tableLayout": "Disposição da mesa",
   "historyAndStatistics": "Histórico e estatísticas",
   "playerProfiles": "Perfis dos jogadores",
-  "newGame": "Novo jogo"
+  "newGame": "Novo jogo",
+  "settings": "Definições",
+  "appLanguage": "Idioma da aplicação",
+  "systemDefault": "Usar idioma do dispositivo"
 }

@@ -5,5 +5,8 @@
   "tableLayout": "Disposition de la table",
   "historyAndStatistics": "Historique et statistiques",
   "playerProfiles": "Profils des joueurs",
-  "newGame": "Nouvelle partie"
+  "newGame": "Nouvelle partie",
+  "settings": "Paramètres",
+  "appLanguage": "Langue de l’application",
+  "systemDefault": "Langue de l’appareil"
 }

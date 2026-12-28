@@ -5,5 +5,8 @@
   "tableLayout": "Table layout",
   "historyAndStatistics": "History and statistics",
   "playerProfiles": "Player profiles",
-  "newGame": "New game"
+  "newGame": "New game",
+  "settings": "Settings",
+  "appLanguage": "App language",
+  "systemDefault": "Use device language"
 }

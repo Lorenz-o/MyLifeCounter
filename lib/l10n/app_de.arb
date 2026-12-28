@@ -5,5 +5,8 @@
   "tableLayout": "Tischanordnung",
   "historyAndStatistics": "Verlauf und Statistiken",
   "playerProfiles": "Spielerprofile",
-  "newGame": "Neues Spiel"
+  "newGame": "Neues Spiel",
+  "settings": "Einstellungen",
+  "appLanguage": "App-Sprache",
+  "systemDefault": "Gerätesprache verwenden"
 }
