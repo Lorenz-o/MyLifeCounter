@@ -8,5 +8,34 @@
   "newGame": "Novo jogo",
   "settings": "Definições",
   "appLanguage": "Idioma da aplicação",
-  "systemDefault": "Usar idioma do dispositivo"
+  "systemDefault": "Usar idioma do dispositivo",
+  "cardCatalog": "Catálogo de cartas",
+  "catalogImportDescription": "Descarrega todas as edições e idiomas do Scryfall para pesquisa offline.",
+  "catalogImporting": "A importar: {count} edições...",
+  "catalogImportCompleted": "Importação concluída: {count} edições processadas.",
+  "catalogImportFailed": "Falha na importação",
+  "importCatalogButton": "Importar / atualizar catálogo",
+  "catalogLocalCount": "Catálogo local: {count} edições.",
+  "catalogImageNote": "Dados das cartas fornecidos pelo Scryfall. As imagens mantêm os URLs originais.",
+  "@catalogImporting": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@catalogImportCompleted": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@catalogLocalCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

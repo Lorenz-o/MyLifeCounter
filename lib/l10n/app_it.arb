@@ -8,5 +8,34 @@
   "newGame": "Nuova partita",
   "settings": "Impostazioni",
   "appLanguage": "Lingua dell'app",
-  "systemDefault": "Lingua del dispositivo"
+  "systemDefault": "Lingua del dispositivo",
+  "cardCatalog": "Catalogo carte",
+  "catalogImportDescription": "Scarica tutte le stampe e le lingue da Scryfall per la ricerca offline.",
+  "catalogImporting": "Importazione in corso: {count} stampe...",
+  "catalogImportCompleted": "Importazione completata: {count} stampe elaborate.",
+  "catalogImportFailed": "Importazione non riuscita",
+  "importCatalogButton": "Importa / aggiorna catalogo",
+  "catalogLocalCount": "Catalogo locale: {count} stampe.",
+  "catalogImageNote": "Dati delle carte forniti da Scryfall. Le immagini restano collegate agli URL originali.",
+  "@catalogImporting": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@catalogImportCompleted": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@catalogLocalCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

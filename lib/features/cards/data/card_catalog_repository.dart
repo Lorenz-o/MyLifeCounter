@@ -24,11 +24,15 @@ class CardCatalogRepository {
     'language': printing.language.toLowerCase(), 'artist': printing.artist,
     'released_at': printing.releasedAt?.toIso8601String(),
     'image_uris_json': printing.imageUrisJson,
+    'printed_name': printing.printedName,
+    'printed_type_line': printing.printedTypeLine,
+    'printed_text': printing.printedText,
     'is_foil': printing.isFoil ? 1 : 0, 'is_etched': printing.isEtched ? 1 : 0,
   };
 
-  Future<void> saveIdentity(CardIdentity card) async {
-    await _db.rawInsert('''
+  Future<void> _upsertIdentity(DatabaseExecutor executor, CardIdentity card) async {
+    final values = _identityValues(card);
+    await executor.rawInsert('''
       INSERT INTO card_identities
       (oracle_id, name, mana_cost, type_line, oracle_text, colors_json, color_identity_json)
       VALUES (?, ?, ?, ?, ?, ?, ?)
@@ -36,7 +40,11 @@ class CardCatalogRepository {
         name=excluded.name, mana_cost=excluded.mana_cost,
         type_line=excluded.type_line, oracle_text=excluded.oracle_text,
         colors_json=excluded.colors_json, color_identity_json=excluded.color_identity_json
-    ''', _identityValues(card).values.toList());
+    ''', values.values.toList());
+  }
+
+  Future<void> saveIdentity(CardIdentity card) async {
+    await _upsertIdentity(_db, card);
   }
 
   Future<void> savePrinting(CardPrinting printing) async {
@@ -49,21 +57,47 @@ class CardCatalogRepository {
       throw ArgumentError('Every printing must belong to the supplied Oracle identity');
     }
     await _db.transaction((transaction) async {
-      final values = _identityValues(card);
-      await transaction.rawInsert('''
-        INSERT INTO card_identities
-        (oracle_id, name, mana_cost, type_line, oracle_text, colors_json, color_identity_json)
-        VALUES (?, ?, ?, ?, ?, ?, ?)
-        ON CONFLICT(oracle_id) DO UPDATE SET
-          name=excluded.name, mana_cost=excluded.mana_cost,
-          type_line=excluded.type_line, oracle_text=excluded.oracle_text,
-          colors_json=excluded.colors_json, color_identity_json=excluded.color_identity_json
-      ''', values.values.toList());
+      await _upsertIdentity(transaction, card);
       for (final printing in printings) {
         await transaction.insert('card_printings', _printingValues(printing),
           conflictAlgorithm: ConflictAlgorithm.replace);
       }
     });
+  }
+
+  Future<void> importBatch(List<CardCatalogEntry> entries) async {
+    if (entries.isEmpty) return;
+    await _db.transaction((transaction) async {
+      final batch = transaction.batch();
+      for (final entry in entries) {
+        if (entry.card.oracleId != entry.printing.oracleId) {
+          throw ArgumentError('Card identity and printing Oracle IDs must match');
+        }
+        final identity = _identityValues(entry.card);
+        batch.rawInsert('''
+          INSERT INTO card_identities
+          (oracle_id, name, mana_cost, type_line, oracle_text, colors_json, color_identity_json)
+          VALUES (?, ?, ?, ?, ?, ?, ?)
+          ON CONFLICT(oracle_id) DO UPDATE SET
+            name=excluded.name, mana_cost=excluded.mana_cost,
+            type_line=excluded.type_line, oracle_text=excluded.oracle_text,
+            colors_json=excluded.colors_json, color_identity_json=excluded.color_identity_json
+        ''', identity.values.toList());
+        batch.insert('card_printings', _printingValues(entry.printing),
+          conflictAlgorithm: ConflictAlgorithm.replace);
+      }
+      await batch.commit(noResult: true);
+    });
+  }
+
+  Future<int> countIdentities() async {
+    final rows = await _db.rawQuery('SELECT COUNT(*) AS count FROM card_identities');
+    return Sqflite.firstIntValue(rows) ?? 0;
+  }
+
+  Future<int> countPrintings() async {
+    final rows = await _db.rawQuery('SELECT COUNT(*) AS count FROM card_printings');
+    return Sqflite.firstIntValue(rows) ?? 0;
   }
 
   Future<List<CardCatalogEntry>> search({
@@ -74,6 +108,11 @@ class CardCatalogRepository {
     if (offset < 0) throw ArgumentError.value(offset, 'offset');
     final clauses = <String>[];
     final args = <Object?>[];
+    final normalizedName = name?.trim();
+    if (normalizedName != null && normalizedName.isNotEmpty) {
+      clauses.add('(ci.name LIKE ? COLLATE NOCASE OR cp.printed_name LIKE ? COLLATE NOCASE)');
+      args.addAll(['%$normalizedName%', '%$normalizedName%']);
+    }
     void addLike(String column, String? value) {
       final normalized = value?.trim();
       if (normalized != null && normalized.isNotEmpty) {
@@ -81,7 +120,6 @@ class CardCatalogRepository {
         args.add('%$normalized%');
       }
     }
-    addLike('ci.name', name);
     addLike('cp.artist', artist);
     final set = setCode?.trim().toLowerCase();
     if (set != null && set.isNotEmpty) {
@@ -91,14 +129,11 @@ class CardCatalogRepository {
     addLike('cp.language', language);
     final q = query?.trim();
     if (q != null && q.isNotEmpty) {
-      // Match every query term, regardless of word order, across searchable fields.
-      // This allows "Alpha Edition" to match both "Alpha Edition Italiana"
-      // and "Limited Edition Alpha".
       final terms = q.split(RegExp(r'\s+')).where((term) => term.isNotEmpty);
       for (final term in terms) {
-        clauses.add('(ci.name LIKE ? COLLATE NOCASE OR cp.artist LIKE ? COLLATE NOCASE OR cp.set_name LIKE ? COLLATE NOCASE OR cp.set_code LIKE ? COLLATE NOCASE)');
+        clauses.add('(ci.name LIKE ? COLLATE NOCASE OR cp.printed_name LIKE ? COLLATE NOCASE OR cp.artist LIKE ? COLLATE NOCASE OR cp.set_name LIKE ? COLLATE NOCASE OR cp.set_code LIKE ? COLLATE NOCASE OR cp.printed_text LIKE ? COLLATE NOCASE OR cp.printed_type_line LIKE ? COLLATE NOCASE)');
         final pattern = '%$term%';
-        args.addAll([pattern, pattern, pattern, pattern]);
+        args.addAll(List<Object?>.filled(7, pattern));
       }
     }
     final where = clauses.isEmpty ? '' : 'WHERE ${clauses.join(' AND ')}';
@@ -106,7 +141,8 @@ class CardCatalogRepository {
       SELECT ci.oracle_id, ci.name, ci.mana_cost, ci.type_line, ci.oracle_text,
         ci.colors_json, ci.color_identity_json, cp.id AS printing_id,
         cp.set_code, cp.set_name, cp.collector_number, cp.language, cp.artist,
-        cp.released_at, cp.image_uris_json, cp.is_foil, cp.is_etched
+        cp.released_at, cp.image_uris_json, cp.printed_name, cp.printed_type_line,
+        cp.printed_text, cp.is_foil, cp.is_etched
       FROM card_printings cp INNER JOIN card_identities ci ON ci.oracle_id=cp.oracle_id
       $where ORDER BY ci.name COLLATE NOCASE, cp.set_code, cp.collector_number
       LIMIT ? OFFSET ?
@@ -132,7 +168,11 @@ class CardCatalogRepository {
       setCode: row['set_code'] as String, setName: row['set_name'] as String,
       collectorNumber: row['collector_number'] as String, language: row['language'] as String,
       artist: row['artist'] as String?, releasedAt: row['released_at'] == null ? null : DateTime.parse(row['released_at'] as String),
-      imageUrisJson: row['image_uris_json'] as String?, isFoil: row['is_foil'] == 1, isEtched: row['is_etched'] == 1,
+      imageUrisJson: row['image_uris_json'] as String?,
+      printedName: row['printed_name'] as String?,
+      printedTypeLine: row['printed_type_line'] as String?,
+      printedText: row['printed_text'] as String?,
+      isFoil: row['is_foil'] == 1, isEtched: row['is_etched'] == 1,
     ),
   );
 
@@ -149,6 +189,10 @@ class CardCatalogRepository {
     setCode: row['set_code'] as String, setName: row['set_name'] as String,
     collectorNumber: row['collector_number'] as String, language: row['language'] as String,
     artist: row['artist'] as String?, releasedAt: row['released_at'] == null ? null : DateTime.parse(row['released_at'] as String),
-    imageUrisJson: row['image_uris_json'] as String?, isFoil: row['is_foil'] == 1, isEtched: row['is_etched'] == 1,
+    imageUrisJson: row['image_uris_json'] as String?,
+    printedName: row['printed_name'] as String?,
+    printedTypeLine: row['printed_type_line'] as String?,
+    printedText: row['printed_text'] as String?,
+    isFoil: row['is_foil'] == 1, isEtched: row['is_etched'] == 1,
   );
 }

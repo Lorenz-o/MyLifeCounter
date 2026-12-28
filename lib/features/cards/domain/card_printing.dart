@@ -9,6 +9,9 @@ class CardPrinting {
     this.artist,
     this.releasedAt,
     this.imageUrisJson,
+    this.printedName,
+    this.printedTypeLine,
+    this.printedText,
     this.isFoil = false,
     this.isEtched = false,
   }) {
@@ -27,6 +30,9 @@ class CardPrinting {
   final String? artist;
   final DateTime? releasedAt;
   final String? imageUrisJson;
+  final String? printedName;
+  final String? printedTypeLine;
+  final String? printedText;
   final bool isFoil;
   final bool isEtched;
 }

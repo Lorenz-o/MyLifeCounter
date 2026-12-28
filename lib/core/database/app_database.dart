@@ -7,7 +7,7 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 class AppDatabase {
   AppDatabase._(this.database);
   final Database database;
-  static const int schemaVersion = 3;
+  static const int schemaVersion = 4;
   static const String databaseName = 'my_life_counter.db';
 
   static Future<AppDatabase> open() async {
@@ -86,7 +86,8 @@ class AppDatabase {
         id TEXT PRIMARY KEY, oracle_id TEXT NOT NULL, set_code TEXT NOT NULL,
         set_name TEXT NOT NULL, collector_number TEXT NOT NULL,
         language TEXT NOT NULL, artist TEXT, released_at TEXT,
-        image_uris_json TEXT, is_foil INTEGER NOT NULL DEFAULT 0,
+        image_uris_json TEXT, printed_name TEXT, printed_type_line TEXT,
+        printed_text TEXT, is_foil INTEGER NOT NULL DEFAULT 0,
         is_etched INTEGER NOT NULL DEFAULT 0,
         FOREIGN KEY (oracle_id) REFERENCES card_identities(oracle_id)
           ON DELETE CASCADE
@@ -96,11 +97,23 @@ class AppDatabase {
     await db.execute('CREATE INDEX idx_card_printings_set_code ON card_printings(set_code)');
     await db.execute('CREATE INDEX idx_card_printings_language ON card_printings(language)');
     await db.execute('CREATE INDEX idx_card_printings_artist ON card_printings(artist COLLATE NOCASE)');
+    await db.execute('CREATE INDEX idx_card_printings_printed_name ON card_printings(printed_name COLLATE NOCASE)');
+  }
+
+  static Future<void> _upgradeCardPrintingsSchema(Database db) async {
+    await db.execute('ALTER TABLE card_printings ADD COLUMN printed_name TEXT');
+    await db.execute('ALTER TABLE card_printings ADD COLUMN printed_type_line TEXT');
+    await db.execute('ALTER TABLE card_printings ADD COLUMN printed_text TEXT');
+    await db.execute('CREATE INDEX idx_card_printings_printed_name ON card_printings(printed_name COLLATE NOCASE)');
   }
 
   static Future<void> _upgradeSchema(Database db, int oldVersion, int newVersion) async {
     if (oldVersion < 2) await _createPlayersSchema(db);
-    if (oldVersion < 3) await _createCardCatalogSchema(db);
+    if (oldVersion < 3) {
+      await _createCardCatalogSchema(db);
+    } else if (oldVersion < 4) {
+      await _upgradeCardPrintingsSchema(db);
+    }
   }
 
   Future<void> close() => database.close();

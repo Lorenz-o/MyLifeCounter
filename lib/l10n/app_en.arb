@@ -8,5 +8,34 @@
   "newGame": "New game",
   "settings": "Settings",
   "appLanguage": "App language",
-  "systemDefault": "Use device language"
+  "systemDefault": "Use device language",
+  "cardCatalog": "Card catalog",
+  "catalogImportDescription": "Download all printings and languages from Scryfall for offline search.",
+  "catalogImporting": "Importing: {count} printings...",
+  "catalogImportCompleted": "Import complete: {count} printings processed.",
+  "catalogImportFailed": "Import failed",
+  "importCatalogButton": "Import / update catalog",
+  "catalogLocalCount": "Local catalog: {count} printings.",
+  "catalogImageNote": "Card data is provided by Scryfall. Images remain linked to their original URLs.",
+  "@catalogImporting": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@catalogImportCompleted": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@catalogLocalCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }
