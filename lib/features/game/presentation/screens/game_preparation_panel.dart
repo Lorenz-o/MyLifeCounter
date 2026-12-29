@@ -57,7 +57,7 @@ class GamePreparationPanel extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Row(
+                  Row(
                     children: [
                       Icon(
                         Icons.tune_rounded,
@@ -117,7 +117,7 @@ class GamePreparationPanel extends StatelessWidget {
                     OutlinedButton.icon(
                       onPressed: onConfigureCustom,
                       icon: const Icon(Icons.settings),
-                      label: const Text(strings.advancedConfiguration),
+                      label: Text(strings.advancedConfiguration),
                     ),
                     const SizedBox(height: 8),
                     _PreparationValue(
@@ -177,7 +177,7 @@ class GamePreparationPanel extends StatelessWidget {
                     const SizedBox(height: 12),
                     Row(
                       children: [
-                        const Expanded(
+                        Expanded(
                           child: Text(
                             strings.playerCount,
                             style: TextStyle(color: Color(0xFFB5D0E0)),
