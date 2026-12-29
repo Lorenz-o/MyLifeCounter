@@ -83,5 +83,42 @@
         "type": "int"
       }
     }
+  },
+  "newPlayerProfile": "New profile",
+  "editPlayerProfile": "Edit profile",
+  "playerName": "Player name",
+  "cancel": "Cancel",
+  "save": "Save",
+  "deleteProfileQuestion": "Delete profile?",
+  "deleteProfileConfirmation": "Do you want to delete the profile “{name}”?",
+  "delete": "Delete",
+  "saveProfileError": "Unable to save profile: {error}",
+  "deleteProfileError": "Unable to delete profile: {error}",
+  "loadProfilesError": "Unable to load profiles.",
+  "retry": "Retry",
+  "noSavedProfiles": "No profiles saved yet.",
+  "createProfileToStart": "Create a profile to get started.",
+  "createdOn": "Created on",
+  "rename": "Rename",
+  "@deleteProfileConfirmation": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@saveProfileError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "@deleteProfileError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
   }
 }

@@ -83,5 +83,42 @@
         "type": "int"
       }
     }
+  },
+  "newPlayerProfile": "Neues Profil",
+  "editPlayerProfile": "Profil bearbeiten",
+  "playerName": "Spielername",
+  "cancel": "Abbrechen",
+  "save": "Speichern",
+  "deleteProfileQuestion": "Profil löschen?",
+  "deleteProfileConfirmation": "Möchtest du das Profil „{name}“ löschen?",
+  "delete": "Löschen",
+  "saveProfileError": "Profil konnte nicht gespeichert werden: {error}",
+  "deleteProfileError": "Profil konnte nicht gelöscht werden: {error}",
+  "loadProfilesError": "Profile konnten nicht geladen werden.",
+  "retry": "Erneut versuchen",
+  "noSavedProfiles": "Noch keine Profile gespeichert.",
+  "createProfileToStart": "Erstelle ein Profil, um loszulegen.",
+  "createdOn": "Erstellt am",
+  "rename": "Umbenennen",
+  "@deleteProfileConfirmation": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@saveProfileError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "@deleteProfileError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
   }
 }

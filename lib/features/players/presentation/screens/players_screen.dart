@@ -1,5 +1,6 @@
 
 import 'package:material_ui/material_ui.dart';
+import '../../../../generated/l10n/app_localizations.dart';
 
 import '../../data/player_repository.dart';
 import '../../domain/player.dart';
@@ -39,7 +40,7 @@ class _PlayersScreenState extends State<PlayersScreen> {
       builder: (dialogContext) {
         return AlertDialog(
           title: Text(
-            player == null ? 'Nuovo profilo' : 'Modifica profilo',
+            player == null ? strings.newPlayerProfile : strings.editPlayerProfile,
           ),
           content: TextField(
             controller: nameController,
@@ -47,7 +48,7 @@ class _PlayersScreenState extends State<PlayersScreen> {
             maxLength: 30,
             textCapitalization: TextCapitalization.words,
             decoration: const InputDecoration(
-              labelText: 'Nome giocatore',
+              labelText: strings.playerName,
             ),
             onSubmitted: (value) {
               if (value.trim().isNotEmpty) {
@@ -58,7 +59,7 @@ class _PlayersScreenState extends State<PlayersScreen> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialogContext),
-              child: const Text('Annulla'),
+              child: Text(strings.cancel),
             ),
             FilledButton(
               onPressed: () {
@@ -67,7 +68,7 @@ class _PlayersScreenState extends State<PlayersScreen> {
                   Navigator.pop(dialogContext, value);
                 }
               },
-              child: const Text('Salva'),
+              child: Text(strings.save),
             ),
           ],
         );
@@ -94,7 +95,7 @@ class _PlayersScreenState extends State<PlayersScreen> {
       setState(_reload);
     } catch (error) {
       if (!mounted) return;
-      _showError('Impossibile salvare il profilo: $error');
+      _showError(strings.saveProfileError('$error'));
     }
   }
 
@@ -103,10 +104,9 @@ class _PlayersScreenState extends State<PlayersScreen> {
       context: context,
       builder: (dialogContext) {
         return AlertDialog(
-          title: const Text('Eliminare il profilo?'),
+          title: Text(strings.deleteProfileQuestion),
           content: Text(
-            'Vuoi eliminare il profilo "${player.name}"? '
-                'Le partite già registrate manterranno i dati storici.',
+            strings.deleteProfileConfirmation(player.name),
           ),
           actions: [
             TextButton(
@@ -115,7 +115,7 @@ class _PlayersScreenState extends State<PlayersScreen> {
             ),
             FilledButton(
               onPressed: () => Navigator.pop(dialogContext, true),
-              child: const Text('Elimina'),
+              child: Text(strings.delete),
             ),
           ],
         );
@@ -132,7 +132,7 @@ class _PlayersScreenState extends State<PlayersScreen> {
       setState(_reload);
     } catch (error) {
       if (!mounted) return;
-      _showError('Impossibile eliminare il profilo: $error');
+      _showError(strings.deleteProfileError('$error'));
     }
   }
 
@@ -144,10 +144,11 @@ class _PlayersScreenState extends State<PlayersScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context)!;
     return Scaffold(
       backgroundColor: const Color(0xFF080F18),
       appBar: AppBar(
-        title: const Text('PROFILI GIOCATORE'),
+        title: Text(strings.playerProfiles.toUpperCase()),
         backgroundColor: const Color(0xFF080F18),
         foregroundColor: const Color(0xFF63D8F5),
       ),
@@ -156,7 +157,7 @@ class _PlayersScreenState extends State<PlayersScreen> {
         backgroundColor: const Color(0xFF63D8F5),
         foregroundColor: const Color(0xFF080F18),
         icon: const Icon(Icons.person_add_alt_1),
-        label: const Text('Nuovo profilo'),
+        label: Text(strings.newPlayerProfile),
       ),
       body: FutureBuilder<List<Player>>(
         future: _playersFuture,
@@ -175,13 +176,13 @@ class _PlayersScreenState extends State<PlayersScreen> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   const Text(
-                    'Impossibile caricare i profili.',
+                    strings.loadProfilesError,
                     style: TextStyle(color: Colors.white),
                   ),
                   const SizedBox(height: 12),
                   FilledButton(
                     onPressed: () => setState(_reload),
-                    child: const Text('Riprova'),
+                    child: Text(strings.retry),
                   ),
                 ],
               ),
@@ -195,8 +196,7 @@ class _PlayersScreenState extends State<PlayersScreen> {
               child: Padding(
                 padding: EdgeInsets.all(32),
                 child: Text(
-                  'Non ci sono ancora profili salvati.\n'
-                      'Crea un profilo per iniziare.',
+                  '${strings.noSavedProfiles}\n${strings.createProfileToStart}',
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     color: Color(0xFFB5D0E0),
@@ -232,7 +232,7 @@ class _PlayersScreenState extends State<PlayersScreen> {
                     style: const TextStyle(color: Colors.white),
                   ),
                   subtitle: Text(
-                    'Creato il ${player.createdAt.day.toString().padLeft(2, '0')}/'
+                    '${strings.createdOn} ${player.createdAt.day.toString().padLeft(2, '0')}/'
                         '${player.createdAt.month.toString().padLeft(2, '0')}/'
                         '${player.createdAt.year}',
                     style: const TextStyle(color: Color(0xFF8199AD)),
@@ -249,7 +249,7 @@ class _PlayersScreenState extends State<PlayersScreen> {
                     itemBuilder: (_) => const [
                       PopupMenuItem(
                         value: 'edit',
-                        child: Text('Rinomina'),
+                        child: Text(strings.rename),
                       ),
                       PopupMenuItem(
                         value: 'delete',

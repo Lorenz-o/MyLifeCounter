@@ -83,5 +83,42 @@
         "type": "int"
       }
     }
+  },
+  "newPlayerProfile": "Nuevo perfil",
+  "editPlayerProfile": "Editar perfil",
+  "playerName": "Nombre del jugador",
+  "cancel": "Cancelar",
+  "save": "Guardar",
+  "deleteProfileQuestion": "¿Eliminar el perfil?",
+  "deleteProfileConfirmation": "¿Quieres eliminar el perfil «{name}»?",
+  "delete": "Eliminar",
+  "saveProfileError": "No se pudo guardar el perfil: {error}",
+  "deleteProfileError": "No se pudo eliminar el perfil: {error}",
+  "loadProfilesError": "No se pudieron cargar los perfiles.",
+  "retry": "Reintentar",
+  "noSavedProfiles": "Todavía no hay perfiles guardados.",
+  "createProfileToStart": "Crea un perfil para empezar.",
+  "createdOn": "Creado el",
+  "rename": "Cambiar nombre",
+  "@deleteProfileConfirmation": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@saveProfileError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "@deleteProfileError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
   }
 }
