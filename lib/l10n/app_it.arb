@@ -45,5 +45,43 @@
   "allLanguages": "Tutte",
   "applyFilters": "Applica filtri",
   "noImagesFound": "Nessuna immagine trovata",
-  "loadMoreImages": "Carica altre immagini"
+  "loadMoreImages": "Carica altre immagini",
+  "gamePreparation": "Preparazione partita",
+  "preparationDescription": "Controlla il formato e i giocatori. La partita inizierà solo quando darai conferma.",
+  "formatLabel": "Formato",
+  "playersLabel": "Giocatori",
+  "startingLifeLabel": "Punti vita iniziali",
+  "customizeCasual": "Personalizza Casual",
+  "customizeCustom": "Personalizza Custom",
+  "advancedConfiguration": "Configurazione avanzata",
+  "playerRange": "Intervallo giocatori",
+  "teamsLabel": "Squadre",
+  "enabled": "Attive",
+  "disabled": "Disattive",
+  "sharedLife": "Vita condivisa",
+  "commanderLabel": "Commander",
+  "additionalRules": "Regole aggiuntive",
+  "playerCount": "Numero giocatori",
+  "preparationEditHint": "Puoi modificare il numero di giocatori entro i limiti configurati e personalizzare le impostazioni prima di iniziare.",
+  "teamMode": "Modalità squadre",
+  "chooseCommanderImage": "Scegli immagine Commander {count}",
+  "changeCommanderImage": "Modifica immagine Commander {count}",
+  "startGame": "Inizia partita",
+  "cancelPreparation": "Annulla preparazione",
+  "editProfile": "Modifica profilo",
+  "linkProfile": "Associa profilo",
+  "@chooseCommanderImage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@changeCommanderImage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

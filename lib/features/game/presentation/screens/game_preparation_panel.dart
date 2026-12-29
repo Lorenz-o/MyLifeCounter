@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../domain/game.dart';
 import '../../domain/game_format.dart';
+import '../../../../generated/l10n/app_localizations.dart';
 
 class GamePreparationPanel extends StatelessWidget {
   final Game game;
@@ -34,6 +35,7 @@ class GamePreparationPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final configuration = game.configuration;
+    final strings = AppLocalizations.of(context)!;
 
     return SafeArea(
       child: Center(
@@ -65,7 +67,7 @@ class GamePreparationPanel extends StatelessWidget {
                       SizedBox(width: 10),
                       Expanded(
                         child: Text(
-                          'PREPARAZIONE PARTITA',
+                          strings.gamePreparation,
                           style: TextStyle(
                             color: Color(0xFF63D8F5),
                             fontSize: 18,
@@ -77,9 +79,8 @@ class GamePreparationPanel extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: 8),
-                  const Text(
-                    'Controlla il formato e i giocatori. '
-                        'La partita inizierà solo quando darai conferma.',
+                  Text(
+                    strings.preparationDescription,
                     style: TextStyle(
                       color: Color(0xFF9CB3C5),
                       fontSize: 13,
@@ -87,25 +88,25 @@ class GamePreparationPanel extends StatelessWidget {
                   ),
                   const SizedBox(height: 24),
                   _PreparationValue(
-                    label: 'Formato',
+                    label: strings.formatLabel,
                     value: _formatName(game.format),
                   ),
                   const SizedBox(height: 14),
                   _PreparationValue(
-                    label: 'Giocatori',
+                    label: strings.playersLabel,
                     value: '${game.players.length}',
                   ),
                   const SizedBox(height: 14),
                   _PreparationValue(
-                    label: 'Punti vita iniziali',
+                    label: strings.startingLifeLabel,
                     value: '${configuration.startingLife}',
                   ),
                   if (game.format == GameFormat.casual || game.format == GameFormat.custom) ...[
                     const SizedBox(height: 22),
                     Text(
                       game.format == GameFormat.casual
-                          ? 'PERSONALIZZA CASUAL'
-                          : 'PERSONALIZZA CUSTOM',
+                          ? strings.customizeCasual
+                          : strings.customizeCustom,
                       style: TextStyle(
                         color: Color(0xFF63D8F5),
                         fontSize: 12,
@@ -116,28 +117,28 @@ class GamePreparationPanel extends StatelessWidget {
                     OutlinedButton.icon(
                       onPressed: onConfigureCustom,
                       icon: const Icon(Icons.settings),
-                      label: const Text('CONFIGURAZIONE AVANZATA'),
+                      label: const Text(strings.advancedConfiguration),
                     ),
                     const SizedBox(height: 8),
                     _PreparationValue(
-                      label: 'Intervallo giocatori',
+                      label: strings.playerRange,
                       value: '${configuration.minPlayers}–${configuration.maxPlayers}',
                     ),
                     _PreparationValue(
-                      label: 'Squadre',
-                      value: configuration.teamMode ? 'Attive' : 'Disattive',
+                      label: strings.teamsLabel,
+                      value: configuration.teamMode ? strings.enabled : strings.disabled,
                     ),
                     _PreparationValue(
-                      label: 'Vita condivisa',
-                      value: configuration.sharedTeamLife ? 'Attiva' : 'Disattiva',
+                      label: strings.sharedLife,
+                      value: configuration.sharedTeamLife ? strings.enabled : strings.disabled,
                     ),
                     _PreparationValue(
-                      label: 'Commander',
-                      value: configuration.commanderEnabled ? 'Attivo' : 'Disattivo',
+                      label: strings.commanderLabel,
+                      value: configuration.commanderEnabled ? strings.enabled : strings.disabled,
                     ),
                     if (configuration.customRules.isNotEmpty)
                       _PreparationValue(
-                        label: 'Regole aggiuntive',
+                        label: strings.additionalRules,
                         value: '${configuration.customRules.length}',
                       ),
                     const SizedBox(height: 12),
@@ -178,7 +179,7 @@ class GamePreparationPanel extends StatelessWidget {
                       children: [
                         const Expanded(
                           child: Text(
-                            'Numero giocatori',
+                            strings.playerCount,
                             style: TextStyle(color: Color(0xFFB5D0E0)),
                           ),
                         ),
@@ -206,8 +207,7 @@ class GamePreparationPanel extends StatelessWidget {
                     ),
                     const SizedBox(height: 8),
                     const Text(
-                      'Puoi modificare il numero di giocatori entro i limiti '
-                          'configurati e personalizzare le impostazioni prima di iniziare.',
+                      strings.preparationEditHint,
                       style: TextStyle(
                         color: Color(0xFF9CB3C5),
                         fontSize: 12,
@@ -223,21 +223,21 @@ class GamePreparationPanel extends StatelessWidget {
                   ],
                   if (configuration.teamMode) ...[
                     const SizedBox(height: 14),
-                    const _PreparationValue(
-                      label: 'Modalità squadre',
-                      value: 'Attiva',
+                    _PreparationValue(
+                      label: strings.teamMode,
+                      value: strings.enabled,
                     ),
                   ],
                   if (configuration.sharedTeamLife) ...[
                     const SizedBox(height: 14),
-                    const _PreparationValue(
-                      label: 'Punti vita condivisi',
-                      value: 'Attivi',
+                    _PreparationValue(
+                      label: strings.sharedLife,
+                      value: strings.enabled,
                     ),
                   ],
                   const SizedBox(height: 24),
-                  const Text(
-                    'GIOCATORI',
+                  Text(
+                    strings.playersLabel.toUpperCase(),
                     style: TextStyle(
                       color: Color(0xFF63D8F5),
                       fontSize: 12,
@@ -308,8 +308,8 @@ class GamePreparationPanel extends StatelessWidget {
                                 label: Text(
                                   game.players[playerIndex].commanderIds[slot]
                                           .startsWith('commander-slot:')
-                                      ? 'Scegli immagine Commander ${slot + 1}'
-                                      : 'Modifica immagine Commander ${slot + 1}',
+                                      ? strings.chooseCommanderImage(slot + 1)
+                                      : strings.changeCommanderImage(slot + 1),
                                 ),
                               ),
                           ],
@@ -324,7 +324,7 @@ class GamePreparationPanel extends StatelessWidget {
                       label: const Padding(
                         padding: EdgeInsets.symmetric(vertical: 12),
                         child: Text(
-                          'INIZIA PARTITA',
+                          strings.startGame.toUpperCase(),
                           style: TextStyle(
                             fontWeight: FontWeight.bold,
                             letterSpacing: 0.8,
@@ -343,7 +343,7 @@ class GamePreparationPanel extends StatelessWidget {
                     child: TextButton(
                       onPressed: onCancel,
                       child: const Text(
-                        'ANNULLA PREPARAZIONE',
+                        strings.cancelPreparation.toUpperCase(),
                         style: TextStyle(
                           color: Color(0xFF9CB3C5),
                         ),

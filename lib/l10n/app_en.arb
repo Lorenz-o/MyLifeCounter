@@ -45,5 +45,43 @@
   "allLanguages": "All",
   "applyFilters": "Apply filters",
   "noImagesFound": "No card images found",
-  "loadMoreImages": "Load more images"
+  "loadMoreImages": "Load more images",
+  "gamePreparation": "Game preparation",
+  "preparationDescription": "Check the format and players. The game will start only after you confirm.",
+  "formatLabel": "Format",
+  "playersLabel": "Players",
+  "startingLifeLabel": "Starting life",
+  "customizeCasual": "Customize Casual",
+  "customizeCustom": "Customize Custom",
+  "advancedConfiguration": "Advanced settings",
+  "playerRange": "Player range",
+  "teamsLabel": "Teams",
+  "enabled": "Enabled",
+  "disabled": "Disabled",
+  "sharedLife": "Shared life",
+  "commanderLabel": "Commander",
+  "additionalRules": "Additional rules",
+  "playerCount": "Number of players",
+  "preparationEditHint": "You can change the number of players within the configured limits and customize settings before starting.",
+  "teamMode": "Team mode",
+  "chooseCommanderImage": "Choose Commander image {count}",
+  "changeCommanderImage": "Change Commander image {count}",
+  "startGame": "Start game",
+  "cancelPreparation": "Cancel preparation",
+  "editProfile": "Edit profile",
+  "linkProfile": "Link profile",
+  "@chooseCommanderImage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@changeCommanderImage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }
