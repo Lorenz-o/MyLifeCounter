@@ -279,7 +279,24 @@ class _GameScreenState extends State<GameScreen> {
                   child: game.isPreparing
                       ? GamePreparationPanel(
                     game: game,
-                    onStart: controller.startPreparedGame,
+                    onStart: () {
+                      if (game.configuration.commanderEnabled &&
+                          game.players.any((player) =>
+                              player.commanderIds.isEmpty ||
+                              player.commanderIds.any(
+                                (id) => id.startsWith('commander-slot:'),
+                              ))) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text(
+                              'Seleziona l’immagine di tutti i Commander prima di iniziare.',
+                            ),
+                          ),
+                        );
+                        return;
+                      }
+                      controller.startPreparedGame();
+                    },
                     onStartingLifeChanged: (game.format == GameFormat.casual || game.format == GameFormat.custom)
                         ? controller.updateCasualStartingLife
                         : null,
