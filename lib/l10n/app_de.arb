@@ -120,5 +120,14 @@
         "type": "String"
       }
     }
+  },
+  "active": "Aktiv",
+  "teamNumber": "Team {number}",
+  "@teamNumber": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
   }
 }

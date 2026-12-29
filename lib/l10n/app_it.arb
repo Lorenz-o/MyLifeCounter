@@ -120,5 +120,14 @@
         "type": "String"
       }
     }
+  },
+  "active": "Attivo",
+  "teamNumber": "Squadra {number}",
+  "@teamNumber": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
   }
 }

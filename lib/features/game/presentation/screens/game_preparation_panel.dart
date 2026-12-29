@@ -146,7 +146,7 @@ class GamePreparationPanel extends StatelessWidget {
                       children: [
                         const Expanded(
                           child: Text(
-                            'Punti vita iniziali',
+                            strings.startingLifeLabel,
                             style: TextStyle(color: Color(0xFFB5D0E0)),
                           ),
                         ),
@@ -218,7 +218,7 @@ class GamePreparationPanel extends StatelessWidget {
                     const SizedBox(height: 14),
                     _PreparationValue(
                       label: strings.commanderLabel,
-                      value: 'Attivo',
+                      value: strings.active,
                     ),
                   ],
                   if (configuration.teamMode) ...[
@@ -500,7 +500,7 @@ class _PlayerPreparationRow extends StatelessWidget {
         ),
         if (onManageProfile != null)
           IconButton(
-            tooltip: hasProfile ? 'Modifica profilo' : 'Associa profilo',
+            tooltip: hasProfile ? strings.editProfile : strings.linkProfile,
             visualDensity: VisualDensity.compact,
             onPressed: onManageProfile,
             icon: Icon(
@@ -533,8 +533,8 @@ class _PlayerPreparationRow extends StatelessWidget {
             underline: const SizedBox.shrink(),
             isDense: true,
             items: const [
-              DropdownMenuItem(value: 0, child: Text('Squadra 1')),
-              DropdownMenuItem(value: 1, child: Text('Squadra 2')),
+              DropdownMenuItem(value: 0, child: Text(strings.teamNumber(1))),
+              DropdownMenuItem(value: 1, child: Text(strings.teamNumber(2))),
             ],
             onChanged: (value) {
               if (value != null) onTeamChanged!(value);
