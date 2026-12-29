@@ -162,7 +162,7 @@ class _HistoryStatisticsScreenState extends State<HistoryStatisticsScreen>
                     ),
                   ),
                   items: [
-                    const DropdownMenuItem<GameFormat?>(
+                    DropdownMenuItem<GameFormat?>(
                       value: null,
                       child: Text(strings.allFormats),
                     ),
@@ -315,7 +315,7 @@ class _HistoryStatisticsScreenState extends State<HistoryStatisticsScreen>
               ),
             ),
             items: [
-              const DropdownMenuItem<GameFormat?>(
+              DropdownMenuItem<GameFormat?>(
                 value: null,
                 child: Text(strings.allFormats),
               ),

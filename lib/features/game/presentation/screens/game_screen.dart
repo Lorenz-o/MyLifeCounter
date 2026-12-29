@@ -1167,6 +1167,7 @@ class GamePlayerPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context)!;
     final sharedLife = game.usesSharedTeamLife && team != null;
     final life = sharedLife ? team!.life : player.life;
 
@@ -1825,7 +1826,7 @@ class _TableLayoutSheet extends StatelessWidget {
                   onLayoutChanged(value);
                 }
               },
-              child: const Column(
+              child: Column(
                 children: [
                   RadioListTile<TableLayoutPreset>(
                     value: TableLayoutPreset.oneColumn,
