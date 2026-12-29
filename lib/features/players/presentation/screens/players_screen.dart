@@ -20,6 +20,8 @@ class PlayersScreen extends StatefulWidget {
 class _PlayersScreenState extends State<PlayersScreen> {
   late Future<List<Player>> _playersFuture;
 
+  AppLocalizations get strings => AppLocalizations.of(context)!;
+
   @override
   void initState() {
     super.initState();
@@ -47,7 +49,7 @@ class _PlayersScreenState extends State<PlayersScreen> {
             autofocus: true,
             maxLength: 30,
             textCapitalization: TextCapitalization.words,
-            decoration: const InputDecoration(
+            decoration: InputDecoration(
               labelText: strings.playerName,
             ),
             onSubmitted: (value) {
@@ -111,7 +113,7 @@ class _PlayersScreenState extends State<PlayersScreen> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialogContext, false),
-              child: const Text('Annulla'),
+              child: Text(strings.cancel),
             ),
             FilledButton(
               onPressed: () => Navigator.pop(dialogContext, true),
@@ -144,7 +146,6 @@ class _PlayersScreenState extends State<PlayersScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final strings = AppLocalizations.of(context)!;
     return Scaffold(
       backgroundColor: const Color(0xFF080F18),
       appBar: AppBar(
@@ -175,7 +176,7 @@ class _PlayersScreenState extends State<PlayersScreen> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Text(
+                  Text(
                     strings.loadProfilesError,
                     style: TextStyle(color: Colors.white),
                   ),
@@ -192,7 +193,7 @@ class _PlayersScreenState extends State<PlayersScreen> {
           final players = snapshot.data ?? [];
 
           if (players.isEmpty) {
-            return const Center(
+            return Center(
               child: Padding(
                 padding: EdgeInsets.all(32),
                 child: Text(
@@ -246,14 +247,14 @@ class _PlayersScreenState extends State<PlayersScreen> {
                         _deletePlayer(player);
                       }
                     },
-                    itemBuilder: (_) => const [
+                    itemBuilder: (_) => [
                       PopupMenuItem(
                         value: 'edit',
                         child: Text(strings.rename),
                       ),
                       PopupMenuItem(
                         value: 'delete',
-                        child: Text('Elimina'),
+                        child: Text(strings.delete),
                       ),
                     ],
                   ),
