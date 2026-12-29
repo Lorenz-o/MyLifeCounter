@@ -5,7 +5,7 @@ import '../../../cards/domain/card_catalog_entry.dart';
 import 'dart:async';
 import '../../../players/domain/player.dart';
 import 'package:material_ui/material_ui.dart';
-import '../../../../generated/l10n/app_localizations.dart';
+
 
 import '../../../../core/database/app_database.dart';
 import '../../../players/data/player_repository.dart';
