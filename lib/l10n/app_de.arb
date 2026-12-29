@@ -424,5 +424,12 @@
         "type": "String"
       }
     }
-  }
+  },
+  "unexpectedError": "Ein Fehler ist aufgetreten. Bitte versuche es erneut.",
+  "commanderNotEnabledError": "Commander ist für dieses Spielformat nicht aktiviert.",
+  "duplicateCommanderError": "Dieselbe Commander-Karte kann nicht beiden Plätzen zugewiesen werden.",
+  "profileAlreadyAssignedError": "Dieses Profil ist bereits einem anderen Spieler zugewiesen.",
+  "profileEditUnavailableError": "Spielerprofile können nur während der Vorbereitung oder eines laufenden Spiels bearbeitet werden.",
+  "playerNotActiveError": "Dieser Spieler ist nicht mehr aktiv.",
+  "playerAlreadyWithdrawnError": "Dieser Spieler ist bereits ausgeschieden."
 }

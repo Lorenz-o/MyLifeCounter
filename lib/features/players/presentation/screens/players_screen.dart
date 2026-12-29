@@ -97,7 +97,7 @@ class _PlayersScreenState extends State<PlayersScreen> {
       setState(_reload);
     } catch (error) {
       if (!mounted) return;
-      _showError(strings.saveProfileError('$error'));
+      _showError(strings.saveProfileError(strings.unexpectedError));
     }
   }
 
@@ -134,7 +134,7 @@ class _PlayersScreenState extends State<PlayersScreen> {
       setState(_reload);
     } catch (error) {
       if (!mounted) return;
-      _showError(strings.deleteProfileError('$error'));
+      _showError(strings.deleteProfileError(strings.unexpectedError));
     }
   }
 

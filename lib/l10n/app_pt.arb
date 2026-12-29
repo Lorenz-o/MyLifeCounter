@@ -424,5 +424,12 @@
         "type": "String"
       }
     }
-  }
+  },
+  "unexpectedError": "Ocorreu um erro. Tenta novamente.",
+  "commanderNotEnabledError": "Commander não está ativado para este formato de jogo.",
+  "duplicateCommanderError": "A mesma carta Commander não pode ser atribuída aos dois espaços.",
+  "profileAlreadyAssignedError": "Este perfil já está associado a outro jogador.",
+  "profileEditUnavailableError": "Os perfis só podem ser editados durante a preparação ou uma partida em curso.",
+  "playerNotActiveError": "Este jogador já não está ativo.",
+  "playerAlreadyWithdrawnError": "Este jogador já se retirou."
 }

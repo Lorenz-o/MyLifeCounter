@@ -424,5 +424,12 @@
         "type": "String"
       }
     }
-  }
+  },
+  "unexpectedError": "Something went wrong. Please try again.",
+  "commanderNotEnabledError": "Commander is not enabled for this game format.",
+  "duplicateCommanderError": "The same Commander card cannot be assigned to both slots.",
+  "profileAlreadyAssignedError": "This profile is already assigned to another player.",
+  "profileEditUnavailableError": "Player profiles can only be edited during preparation or an ongoing game.",
+  "playerNotActiveError": "This player is no longer active.",
+  "playerAlreadyWithdrawnError": "This player has already withdrawn."
 }

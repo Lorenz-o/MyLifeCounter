@@ -424,5 +424,12 @@
         "type": "String"
       }
     }
-  }
+  },
+  "unexpectedError": "Si è verificato un problema. Riprova.",
+  "commanderNotEnabledError": "Il formato di questa partita non supporta Commander.",
+  "duplicateCommanderError": "La stessa carta Commander non può essere assegnata a entrambi gli slot.",
+  "profileAlreadyAssignedError": "Questo profilo è già associato a un altro giocatore.",
+  "profileEditUnavailableError": "I profili possono essere modificati solo durante la preparazione o una partita in corso.",
+  "playerNotActiveError": "Questo giocatore non è più attivo.",
+  "playerAlreadyWithdrawnError": "Questo giocatore si è già ritirato."
 }

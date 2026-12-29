@@ -190,7 +190,7 @@ class _GameScreenState extends State<GameScreen> {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  '$_initializationError',
+                  strings.unexpectedError,
                   textAlign: TextAlign.center,
                   style: const TextStyle(
                     color: Colors.white70,
@@ -335,7 +335,7 @@ class _GameScreenState extends State<GameScreen> {
                               );
                             } catch (error) {
                               ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(content: Text('$error')),
+                                SnackBar(content: Text(_localizedGameError(error, strings))),
                               );
                             }
                           }
@@ -389,7 +389,7 @@ class _GameScreenState extends State<GameScreen> {
         oracleId: selected.card.oracleId,
       );
     } catch (error) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$error')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(_localizedGameError(error, strings))));
     }
   }
 
@@ -598,7 +598,7 @@ class _GameScreenState extends State<GameScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            strings.profileUpdateError(error.toString()),
+            _localizedGameError(error, strings),
           ),
         ),
       );
@@ -729,7 +729,7 @@ class _GameScreenState extends State<GameScreen> {
                     Navigator.pop(dialogContext);
                   } catch (error) {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text(strings.invalidConfiguration(error.toString()))),
+                      SnackBar(content: Text(_localizedGameError(error, strings))),
                     );
                   }
                 },
@@ -1920,4 +1920,28 @@ String _formatName(GameFormat format, AppLocalizations strings) {
     case GameFormat.twoHeadedGiantCommander:
       return 'Two-Headed Giant Commander';
   }
+}
+
+String _localizedGameError(Object error, AppLocalizations strings) {
+  final message = error.toString();
+  if (message.contains('Il formato non prevede i Commander')) {
+    return strings.commanderNotEnabledError;
+  }
+  if (message.contains('La stessa carta Commander')) {
+    return strings.duplicateCommanderError;
+  }
+  if (message.contains('already assigned to another player')) {
+    return strings.profileAlreadyAssignedError;
+  }
+  if (message.contains('I profili possono essere modificati')) {
+    return strings.profileEditUnavailableError;
+  }
+  if (message.contains('Player is no longer active') ||
+      message.contains('Eliminated player cannot withdraw')) {
+    return strings.playerNotActiveError;
+  }
+  if (message.contains('Player has already withdrawn')) {
+    return strings.playerAlreadyWithdrawnError;
+  }
+  return strings.unexpectedError;
 }
