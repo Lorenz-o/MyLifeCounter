@@ -368,5 +368,61 @@
         "type": "int"
       }
     }
+  },
+  "commanderCount": "{count} Commander",
+  "actionLifeDescription": "{player}: {amount} punti vita",
+  "actionPoisonDescription": "{player}: {amount} veleno",
+  "actionCommanderDamageDescription": "{player}: {amount} danni Commander",
+  "actionWithdrawalDescription": "{player} si è ritirato",
+  "playerEliminated": "Eliminato",
+  "playerWithdrawn": "Ritirato",
+  "teamEliminated": "Squadra eliminata",
+  "eliminationByLife": "Punti vita",
+  "eliminationByPoison": "Contatori veleno",
+  "eliminationByCommanderDamage": "Danni Commander",
+  "eliminationByTeamLoss": "Sconfitta della squadra",
+  "@commanderCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@actionLifeDescription": {
+    "placeholders": {
+      "player": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "@actionPoisonDescription": {
+    "placeholders": {
+      "player": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "@actionCommanderDamageDescription": {
+    "placeholders": {
+      "player": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "@actionWithdrawalDescription": {
+    "placeholders": {
+      "player": {
+        "type": "String"
+      }
+    }
   }
 }

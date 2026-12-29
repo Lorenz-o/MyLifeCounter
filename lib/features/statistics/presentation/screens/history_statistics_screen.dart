@@ -3,6 +3,9 @@ import '../../../../generated/l10n/app_localizations.dart';
 
 import '../../../game/data/game_session_repository.dart';
 import '../../../game/domain/game.dart';
+import '../../../game/domain/game_action.dart';
+import '../../../game/domain/game_exit.dart';
+import '../../../game/domain/game_player.dart';
 import '../../../game/domain/game_format.dart';
 import '../../../game/domain/game_status.dart';
 import '../../domain/format_statistics.dart';
@@ -553,11 +556,11 @@ class _HistoryStatisticsScreenState extends State<HistoryStatisticsScreen>
                     );
                     final reason = event.reason == null
                         ? ''
-                        : ' · ${event.reason!.name}';
+                        : ' · ${_eliminationReasonName(event.reason!, strings)}';
                     return Padding(
                       padding: const EdgeInsets.symmetric(vertical: 4),
                       child: Text(
-                        '${player.displayName} · ${event.type.name}$reason · ${_dateTime(event.occurredAt)}',
+                        '${player.displayName} · ${_exitTypeName(event.type, strings)}$reason · ${_dateTime(event.occurredAt)}',
                         style: const TextStyle(color: Colors.white70),
                       ),
                     );
@@ -585,7 +588,7 @@ class _HistoryStatisticsScreenState extends State<HistoryStatisticsScreen>
                         ...actions.map((action) => Padding(
                           padding: const EdgeInsets.symmetric(vertical: 4),
                           child: Text(
-                            '${action.description} · ${_dateTime(action.occurredAt)}'
+                            '${_actionDescription(action, strings)} · ${_dateTime(action.occurredAt)}'
                             '${action.isUndone ? ' · ${strings.cancelled}' : ''}',
                             style: TextStyle(
                               color: action.isUndone
@@ -1035,4 +1038,50 @@ String _dateTime(DateTime value) {
   String two(int number) => number.toString().padLeft(2, '0');
   return '${two(value.day)}/${two(value.month)}/${value.year} '
       '${two(value.hour)}:${two(value.minute)}';
+}
+
+String _actionDescription(GameAction action, AppLocalizations strings) {
+  switch (action.type) {
+    case GameActionType.life:
+      return strings.actionLifeDescription(
+        action.playerName,
+        action.amount > 0 ? '+${action.amount}' : '${action.amount}',
+      );
+    case GameActionType.poison:
+      return strings.actionPoisonDescription(
+        action.playerName,
+        action.amount > 0 ? '+${action.amount}' : '${action.amount}',
+      );
+    case GameActionType.commanderDamage:
+      return strings.actionCommanderDamageDescription(
+        action.playerName,
+        action.amount > 0 ? '+${action.amount}' : '${action.amount}',
+      );
+    case GameActionType.withdrawal:
+      return strings.actionWithdrawalDescription(action.playerName);
+  }
+}
+
+String _exitTypeName(GameExitType type, AppLocalizations strings) {
+  switch (type) {
+    case GameExitType.eliminated:
+      return strings.playerEliminated;
+    case GameExitType.withdrawn:
+      return strings.playerWithdrawn;
+    case GameExitType.teamEliminated:
+      return strings.teamEliminated;
+  }
+}
+
+String _eliminationReasonName(EliminationReason reason, AppLocalizations strings) {
+  switch (reason) {
+    case EliminationReason.life:
+      return strings.eliminationByLife;
+    case EliminationReason.poison:
+      return strings.eliminationByPoison;
+    case EliminationReason.commanderDamage:
+      return strings.eliminationByCommanderDamage;
+    case EliminationReason.teamLoss:
+      return strings.eliminationByTeamLoss;
+  }
 }

@@ -519,9 +519,9 @@ class _PlayerPreparationRow extends StatelessWidget {
             value: commanderCount,
             underline: const SizedBox.shrink(),
             isDense: true,
-            items: const [
-              DropdownMenuItem(value: 1, child: Text('1 Commander')),
-              DropdownMenuItem(value: 2, child: Text('2 Commander')),
+            items: [
+              DropdownMenuItem(value: 1, child: Text(strings.commanderCount(1))),
+              DropdownMenuItem(value: 2, child: Text(strings.commanderCount(2))),
             ],
             onChanged: (value) {
               if (value != null) onCommanderCountChanged!(value);

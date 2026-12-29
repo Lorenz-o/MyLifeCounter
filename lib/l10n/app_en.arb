@@ -368,5 +368,61 @@
         "type": "int"
       }
     }
+  },
+  "commanderCount": "{count} Commander",
+  "actionLifeDescription": "{player}: {amount} life",
+  "actionPoisonDescription": "{player}: {amount} poison",
+  "actionCommanderDamageDescription": "{player}: {amount} Commander damage",
+  "actionWithdrawalDescription": "{player} withdrew",
+  "playerEliminated": "Eliminated",
+  "playerWithdrawn": "Withdrew",
+  "teamEliminated": "Team eliminated",
+  "eliminationByLife": "Life total",
+  "eliminationByPoison": "Poison counters",
+  "eliminationByCommanderDamage": "Commander damage",
+  "eliminationByTeamLoss": "Team loss",
+  "@commanderCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@actionLifeDescription": {
+    "placeholders": {
+      "player": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "@actionPoisonDescription": {
+    "placeholders": {
+      "player": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "@actionCommanderDamageDescription": {
+    "placeholders": {
+      "player": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "@actionWithdrawalDescription": {
+    "placeholders": {
+      "player": {
+        "type": "String"
+      }
+    }
   }
 }
