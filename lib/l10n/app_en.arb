@@ -185,7 +185,7 @@
   "playerMenu": "Player menu",
   "eliminated": "ELIMINATED",
   "playerOut": "Player is out of the game.",
-  "poisonCounters": "POISON COUNTERS",
+  "poisonCounters": "Poison counters",
   "teamTotal": "Team total: {value}",
   "total": "Total: {value}",
   "teamPoison": "Team poison",
@@ -240,5 +240,45 @@
     }
   },
   "loadProfilesError": "Unable to load profiles",
-  "@loadProfilesError": {}
+  "@loadProfilesError": {},
+  "recoveryPreparationTitle": "Preparation interrupted",
+  "recoveryGameTitle": "Game interrupted",
+  "recoveryPreparationMessage": "An unfinished game setup was found. Would you like to continue where you left off?",
+  "recoveryGameMessage": "An unfinished game was found. Would you like to resume it?",
+  "profileAssociationHelp": "Link a saved profile to this seat. The game's historical player name will remain unchanged.",
+  "noProfilesYet": "You haven't created any profiles yet. You can do this from the Player Profiles screen.",
+  "profileUpdateError": "Unable to update profile: {error}",
+  "casualConfiguration": "Casual configuration",
+  "customConfiguration": "Custom configuration",
+  "invalidConfigValues": "Invalid values: check life, player range and current player count.",
+  "invalidConfiguration": "Invalid configuration: {error}",
+  "teamPoisonCounters": "Team poison counters",
+  "teamCommanderDamageTooltip": "Highest damage from a single Commander to the team",
+  "commanderDamageTooltip": "Highest damage from a single Commander",
+  "withdrawPlayerMessage": "{name} will leave the game.",
+  "twoHeadedGiantCommanderDescription": "Two-Headed Giant Commander: 4 players, 2 teams.",
+  "twoHeadedGiantDescription": "Two-Headed Giant: 4 players, 2 teams.",
+  "casualFormat": "Casual",
+  "customFormat": "Custom",
+  "@profileUpdateError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "@invalidConfiguration": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "@withdrawPlayerMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }

@@ -110,15 +110,13 @@ class _GameScreenState extends State<GameScreen> {
         return AlertDialog(
           title: Text(
             isPreparing
-                ? 'Preparazione interrotta'
-                : 'Partita interrotta',
+                ? strings.recoveryPreparationTitle
+                : strings.recoveryGameTitle,
           ),
           content: Text(
             isPreparing
-                ? 'È stata trovata una partita ancora in preparazione. '
-                'Vuoi continuare da dove eri rimasto?'
-                : 'È stata trovata una partita non terminata. '
-                'Vuoi riprenderla?',
+                ? strings.recoveryPreparationMessage
+                : strings.recoveryGameMessage,
           ),
           actions: [
             TextButton(
@@ -206,7 +204,7 @@ class _GameScreenState extends State<GameScreen> {
                     });
                     _initialize();
                   },
-                  child: const Text('Riprova'),
+                  child: Text(strings.retry),
                 ),
               ],
             ),
@@ -251,8 +249,8 @@ class _GameScreenState extends State<GameScreen> {
                   canUndo: controller.canUndo,
                 ),
                 if (controller.persistenceError != null)
-                  const Padding(
-                    padding: EdgeInsets.symmetric(
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
                       horizontal: 12,
                       vertical: 6,
                     ),
@@ -267,8 +265,7 @@ class _GameScreenState extends State<GameScreen> {
                         SizedBox(width: 8),
                         Flexible(
                           child: Text(
-                            'Impossibile salvare la partita. '
-                                'I dati potrebbero non essere aggiornati.',
+                            strings.saveGameError,
                             style: TextStyle(
                               color: Color(0xFFE78383),
                               fontSize: 12,
@@ -520,9 +517,8 @@ class _GameScreenState extends State<GameScreen> {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'Associa un profilo salvato a questo posto. '
-                        'Il nome storico della partita resterà invariato.',
+                  Text(
+                    strings.profileAssociationHelp,
                   ),
                   const SizedBox(height: 16),
                   DropdownButtonFormField<String?>(
@@ -536,9 +532,9 @@ class _GameScreenState extends State<GameScreen> {
                       labelText: strings.profileLabel,
                     ),
                     items: [
-                      const DropdownMenuItem<String?>(
+                      DropdownMenuItem<String?>(
                         value: null,
-                        child: Text('Ospite / Nessun profilo'),
+                        child: Text(strings.guest),
                       ),
                       ...profiles.map(
                             (profile) => DropdownMenuItem<String?>(
@@ -555,9 +551,8 @@ class _GameScreenState extends State<GameScreen> {
                   ),
                   if (profiles.isEmpty) ...[
                     const SizedBox(height: 12),
-                    const Text(
-                      'Non hai ancora creato profili. '
-                          'Puoi farlo dalla schermata Profili giocatore.',
+                    Text(
+                      strings.noProfilesYet,
                       style: TextStyle(fontSize: 12),
                     ),
                   ],
@@ -603,7 +598,7 @@ class _GameScreenState extends State<GameScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            'Impossibile aggiornare il profilo: $error',
+            strings.profileUpdateError(error.toString()),
           ),
         ),
       );
@@ -635,8 +630,8 @@ class _GameScreenState extends State<GameScreen> {
           builder: (context, setDialogState) => AlertDialog(
             title: Text(
               controller.game.format == GameFormat.casual
-                  ? 'Configurazione Casual'
-                  : 'Configurazione Custom',
+                  ? strings.casualConfiguration
+                  : strings.customConfiguration,
             ),
             content: SingleChildScrollView(
               child: Column(
@@ -711,8 +706,8 @@ class _GameScreenState extends State<GameScreen> {
                       controller.game.players.length > maxPlayers ||
                       controller.game.players.length < minPlayers) {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text(
-                        'Valori non validi: verifica vita, intervallo e giocatori presenti.',
+                      SnackBar(content: Text(
+                        strings.invalidConfigValues,
                       )),
                     );
                     return;
@@ -734,7 +729,7 @@ class _GameScreenState extends State<GameScreen> {
                     Navigator.pop(dialogContext);
                   } catch (error) {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text('Configurazione non valida: $error')),
+                      SnackBar(content: Text(strings.invalidConfiguration(error.toString()))),
                     );
                   }
                 },
@@ -760,10 +755,7 @@ class _GameScreenState extends State<GameScreen> {
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: Text(strings.cancelGameQuestion),
-        content: const Text(
-          'La partita verrà registrata come abbandonata. '
-          'Potrai poi scegliere il formato per una nuova partita.',
-        ),
+        content: Text(strings.cancelGameHelp),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
@@ -919,7 +911,7 @@ class _GameHeader extends StatelessWidget {
         );
 
         final format = Text(
-          _formatName(game.format),
+          _formatName(game.format, strings),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           textAlign: compact ? TextAlign.start : TextAlign.end,
@@ -1224,8 +1216,8 @@ class GamePlayerPanel extends StatelessWidget {
               IconButton(
                 visualDensity: VisualDensity.compact,
                 tooltip: isRotated
-                    ? 'Ripristina orientamento'
-                    : 'Ruota giocatore',
+                    ? strings.restoreOrientation
+                    : strings.rotatePlayer,
                 onPressed: onToggleRotation,
                 icon: const Icon(
                   Icons.screen_rotation_alt,
@@ -1291,8 +1283,8 @@ class GamePlayerPanel extends StatelessWidget {
                   icon: Icons.coronavirus_outlined,
                   value: '$poison',
                   tooltip: game.usesSharedTeamPoison
-                      ? 'Contatori veleno della squadra'
-                      : 'Contatori veleno',
+                      ? strings.teamPoisonCounters
+                      : strings.poisonCounters,
                 ),
               if (!player.isOutOfGame && game.usesCommanderDamage) ...[
                 const SizedBox(width: 12),
@@ -1300,8 +1292,8 @@ class GamePlayerPanel extends StatelessWidget {
                   icon: Icons.shield_outlined,
                   value: '$maxCommanderDamage',
                   tooltip: game.format == GameFormat.twoHeadedGiantCommander
-                      ? 'Massimo danno da un singolo Commander alla squadra'
-                      : 'Massimo danno da un singolo Commander',
+                      ? strings.teamCommanderDamageTooltip
+                      : strings.commanderDamageTooltip,
                 ),
               ],
               const Spacer(),
@@ -1471,15 +1463,15 @@ class _PlayerMenu extends StatelessWidget {
               const SizedBox(height: 4),
               Text(
                 game.usesSharedTeamPoison
-                    ? 'Totale squadra: $poison'
-                    : 'Totale: $poison',
+                    ? strings.teamTotal('$poison')
+                    : strings.total('$poison'),
                 style: const TextStyle(color: Colors.white70),
               ),
               const SizedBox(height: 8),
               _CounterStepper(
                 label: game.usesSharedTeamPoison
-                    ? 'Veleno squadra'
-                    : 'Veleno',
+                    ? strings.teamPoison
+                    : strings.poison,
                 value: poison,
                 onDecrease: () => onAddPoison(-1),
                 onIncrease: () => onAddPoison(1),
@@ -1542,7 +1534,7 @@ class _PlayerMenu extends StatelessWidget {
                   builder: (dialogContext) => AlertDialog(
                     title: Text(strings.withdrawConfirm),
                     content: Text(
-                      '${player.displayName} uscirà dalla partita.',
+                      strings.withdrawPlayerMessage(player.displayName),
                     ),
                     actions: [
                       TextButton(
@@ -1726,11 +1718,11 @@ class _NewGameSheetState extends State<_NewGameSheet> {
             const SizedBox(height: 20),
             DropdownButtonFormField<GameFormat>(
               initialValue: _format,
-              decoration: const InputDecoration(labelText: 'Formato'),
+              decoration: InputDecoration(labelText: strings.formatLabel),
               items: GameFormat.values.map((format) {
                 return DropdownMenuItem(
                   value: format,
-                  child: Text(_formatName(format)),
+                  child: Text(_formatName(format, strings)),
                 );
               }).toList(),
               onChanged: (value) {
@@ -1741,16 +1733,16 @@ class _NewGameSheetState extends State<_NewGameSheet> {
             if (_format.isTwoHeadedGiant)
               Text(
                 _format == GameFormat.twoHeadedGiantCommander
-                    ? 'Two-Headed Giant Commander: 4 giocatori, 2 squadre.'
-                    : 'Two-Headed Giant: 4 giocatori, 2 squadre.',
+                    ? strings.twoHeadedGiantCommanderDescription
+                    : strings.twoHeadedGiantDescription,
                 style: const TextStyle(color: Color(0xFFB5D0E0)),
               )
             else
               Row(
                 children: [
-                  const Expanded(
+                  Expanded(
                     child: Text(
-                      'Numero giocatori',
+                      strings.playerCount,
                       style: TextStyle(color: Color(0xFFB5D0E0)),
                     ),
                   ),
@@ -1895,7 +1887,7 @@ class _GameFinished extends StatelessWidget {
   }
 }
 
-String _formatName(GameFormat format) {
+String _formatName(GameFormat format, AppLocalizations strings) {
   switch (format) {
     case GameFormat.commander:
       return 'Commander';
@@ -1920,9 +1912,9 @@ String _formatName(GameFormat format) {
     case GameFormat.sealed:
       return 'Sealed';
     case GameFormat.casual:
-      return 'Casual';
+      return strings.casualFormat;
     case GameFormat.custom:
-      return 'Custom';
+      return strings.customFormat;
     case GameFormat.duelCommander:
       return 'Duel Commander';
     case GameFormat.twoHeadedGiantCommander:

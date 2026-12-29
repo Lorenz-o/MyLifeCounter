@@ -185,7 +185,7 @@
   "playerMenu": "Menu du joueur",
   "eliminated": "ÉLIMINÉ",
   "playerOut": "Le joueur est hors de la partie.",
-  "poisonCounters": "COMPTEURS DE POISON",
+  "poisonCounters": "Compteurs de poison",
   "teamTotal": "Total de l’équipe : {value}",
   "total": "Total : {value}",
   "teamPoison": "Poison de l’équipe",
@@ -240,5 +240,45 @@
     }
   },
   "loadProfilesError": "Impossible de charger les profils",
-  "@loadProfilesError": {}
+  "@loadProfilesError": {},
+  "recoveryPreparationTitle": "Préparation interrompue",
+  "recoveryGameTitle": "Partie interrompue",
+  "recoveryPreparationMessage": "Une préparation de partie inachevée a été trouvée. Voulez-vous reprendre là où vous en étiez ?",
+  "recoveryGameMessage": "Une partie inachevée a été trouvée. Voulez-vous la reprendre ?",
+  "profileAssociationHelp": "Associez un profil enregistré à cette place. Le nom historique du joueur dans la partie restera inchangé.",
+  "noProfilesYet": "Vous n'avez pas encore créé de profils. Vous pouvez le faire depuis l'écran Profils des joueurs.",
+  "profileUpdateError": "Impossible de mettre à jour le profil : {error}",
+  "casualConfiguration": "Configuration Casual",
+  "customConfiguration": "Configuration personnalisée",
+  "invalidConfigValues": "Valeurs invalides : vérifiez les points de vie, la plage et le nombre actuel de joueurs.",
+  "invalidConfiguration": "Configuration invalide : {error}",
+  "teamPoisonCounters": "Compteurs de poison de l’équipe",
+  "teamCommanderDamageTooltip": "Dégâts maximums infligés à l’équipe par un seul Commander",
+  "commanderDamageTooltip": "Dégâts maximums infligés par un seul Commander",
+  "withdrawPlayerMessage": "{name} va quitter la partie.",
+  "twoHeadedGiantCommanderDescription": "Two-Headed Giant Commander : 4 joueurs, 2 équipes.",
+  "twoHeadedGiantDescription": "Two-Headed Giant : 4 joueurs, 2 équipes.",
+  "casualFormat": "Casual",
+  "customFormat": "Personnalisé",
+  "@profileUpdateError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "@invalidConfiguration": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "@withdrawPlayerMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }
