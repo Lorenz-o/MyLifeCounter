@@ -37,5 +37,13 @@
         "type": "int"
       }
     }
-  }
+  },
+  "cardImages": "Immagini carte",
+  "searchCard": "Cerca una carta…",
+  "setCodeHint": "Codice set (es. mkm)",
+  "language": "Lingua",
+  "allLanguages": "Tutte",
+  "applyFilters": "Applica filtri",
+  "noImagesFound": "Nessuna immagine trovata",
+  "loadMoreImages": "Carica altre immagini"
 }

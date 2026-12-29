@@ -37,5 +37,13 @@
         "type": "int"
       }
     }
-  }
+  },
+  "cardImages": "Card images",
+  "searchCard": "Search for a card…",
+  "setCodeHint": "Set code (e.g. mkm)",
+  "language": "Language",
+  "allLanguages": "All",
+  "applyFilters": "Apply filters",
+  "noImagesFound": "No card images found",
+  "loadMoreImages": "Load more images"
 }

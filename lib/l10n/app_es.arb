@@ -37,5 +37,13 @@
         "type": "int"
       }
     }
-  }
+  },
+  "cardImages": "Imágenes de cartas",
+  "searchCard": "Buscar una carta…",
+  "setCodeHint": "Código de edición (p. ej., mkm)",
+  "language": "Idioma",
+  "allLanguages": "Todos",
+  "applyFilters": "Aplicar filtros",
+  "noImagesFound": "No se encontraron imágenes",
+  "loadMoreImages": "Cargar más imágenes"
 }
