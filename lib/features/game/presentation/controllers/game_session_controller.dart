@@ -279,7 +279,7 @@ class GameSessionController extends ChangeNotifier {
               ? (i < 2 ? 'team-1' : 'team-2')
               : null,
           commanderIds: next.configuration.commanderEnabled
-              ? ['commander-$id']
+              ? ['commander-slot:$id:0']
               : const [],
         ),
       );
@@ -415,7 +415,7 @@ class GameSessionController extends ChangeNotifier {
         id: playerId,
         displayName: 'Giocatore $playerNumber',
         commanderIds: updated.configuration.commanderEnabled
-            ? ['commander-$playerId']
+            ? ['commander-slot:$playerId:0']
             : const [],
       ),
     );

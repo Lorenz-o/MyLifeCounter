@@ -487,40 +487,14 @@ class Game {
     if (index < 0) throw ArgumentError('Player not found: $playerId');
     final player = players[index];
     final ids = List<String>.of(player.commanderIds);
-    if (ids.isEmpty) ids.add('commander-slot:$playerId:0');
+    if (ids.isEmpty) ids.add('commander-$playerId');
     if (count == 2 && ids.length == 1) {
-      ids.add('commander-slot:$playerId:1');
+      ids.add('${ids.first}-partner');
     } else if (count == 1 && ids.length > 1) {
       ids.removeRange(1, ids.length);
     }
     final updatedPlayers = [...players];
     updatedPlayers[index] = player.copyWith(commanderIds: ids);
-    return _copyWith(players: updatedPlayers);
-  }
-
-  Game setPlayerCommanderId({
-    required String playerId,
-    required int slot,
-    required String oracleId,
-  }) {
-    _requireStatus(GameStatus.preparing);
-    if (!configuration.commanderEnabled) {
-      throw StateError('Il formato non prevede i Commander.');
-    }
-    final index = players.indexWhere((player) => player.id == playerId);
-    if (index < 0) throw ArgumentError('Player not found: $playerId');
-    final ids = List<String>.of(players[index].commanderIds);
-    if (slot < 0 || slot >= ids.length) {
-      throw RangeError.index(slot, ids, 'slot');
-    }
-    if (ids.asMap().entries.any(
-      (entry) => entry.key != slot && entry.value == oracleId,
-    )) {
-      throw ArgumentError('La stessa carta Commander non può occupare due slot.');
-    }
-    ids[slot] = oracleId;
-    final updatedPlayers = [...players];
-    updatedPlayers[index] = players[index].copyWith(commanderIds: ids);
     return _copyWith(players: updatedPlayers);
   }
 

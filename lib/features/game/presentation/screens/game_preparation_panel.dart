@@ -14,7 +14,6 @@ class GamePreparationPanel extends StatelessWidget {
   final ValueChanged<String>? onManageProfile;
   final void Function(String playerId, int teamIndex)? onTeamChanged;
   final void Function(String playerId, int count)? onCommanderCountChanged;
-  final void Function(String playerId, int slot)? onSelectCommander;
 
   const GamePreparationPanel({
     super.key,
@@ -28,7 +27,6 @@ class GamePreparationPanel extends StatelessWidget {
     this.onManageProfile,
     this.onTeamChanged,
     this.onCommanderCountChanged,
-    this.onSelectCommander,
   });
 
   @override
@@ -279,44 +277,6 @@ class GamePreparationPanel extends StatelessWidget {
                               teamIndex,
                             ),
                     ),
-                  if (configuration.commanderEnabled)
-                    for (var playerIndex = 0;
-                        playerIndex < game.players.length;
-                        playerIndex++) ...[
-                      Padding(
-                        padding: const EdgeInsets.only(left: 42, bottom: 4),
-                        child: Wrap(
-                          spacing: 8,
-                          runSpacing: 4,
-                          children: [
-                            for (var slot = 0;
-                                slot < game.players[playerIndex].commanderIds.length;
-                                slot++)
-                              OutlinedButton.icon(
-                                onPressed: onSelectCommander == null
-                                    ? null
-                                    : () => onSelectCommander!(
-                                        game.players[playerIndex].id,
-                                        slot,
-                                      ),
-                                icon: Icon(
-                                  game.players[playerIndex].commanderIds[slot]
-                                          .startsWith('commander-slot:')
-                                      ? Icons.add_photo_alternate_outlined
-                                      : Icons.check_circle_outline,
-                                  size: 16,
-                                ),
-                                label: Text(
-                                  game.players[playerIndex].commanderIds[slot]
-                                          .startsWith('commander-slot:')
-                                      ? 'Scegli immagine Commander ${slot + 1}'
-                                      : 'Modifica immagine Commander ${slot + 1}',
-                                ),
-                              ),
-                          ],
-                        ),
-                      ),
-                    ],
                   const SizedBox(height: 26),
                   SizedBox(
                     width: double.infinity,
