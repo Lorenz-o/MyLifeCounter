@@ -169,7 +169,7 @@ class _HistoryStatisticsScreenState extends State<HistoryStatisticsScreen>
                     ...GameFormat.values.map(
                       (format) => DropdownMenuItem<GameFormat?>(
                         value: format,
-                        child: Text(_formatName(format)),
+                        child: Text(_formatName(format, strings)),
                       ),
                     ),
                   ],
@@ -322,7 +322,7 @@ class _HistoryStatisticsScreenState extends State<HistoryStatisticsScreen>
               ...GameFormat.values.map(
                 (format) => DropdownMenuItem<GameFormat?>(
                   value: format,
-                  child: Text(_formatName(format)),
+                  child: Text(_formatName(format, strings)),
                 ),
               ),
             ],
@@ -435,10 +435,9 @@ class _HistoryStatisticsScreenState extends State<HistoryStatisticsScreen>
                       padding: const EdgeInsets.symmetric(vertical: 7),
                       child: Row(
                         children: [
-                          Expanded(child: Text(_formatName(stat.format))),
+                          Expanded(child: Text(_formatName(stat.format, strings))),
                           Text(
-                            '${stat.matches} partite · ${stat.wins} V · '
-                            '${stat.draws} P · ${stat.losses} S',
+                            strings.playerRecord(stat.matches, stat.wins, stat.draws, stat.losses),
                             textAlign: TextAlign.end,
                           ),
                         ],
@@ -465,7 +464,7 @@ class _HistoryStatisticsScreenState extends State<HistoryStatisticsScreen>
     await showDialog<void>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: Text(_formatName(game.format)),
+        title: Text(_formatName(game.format, strings)),
         content: SizedBox(
           width: 420,
           child: SingleChildScrollView(
@@ -474,7 +473,7 @@ class _HistoryStatisticsScreenState extends State<HistoryStatisticsScreen>
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  '${_statusName(game.status)} · ${_dateTime(game.finishedAt ?? game.createdAt)}',
+                  '${_statusName(game.status, strings)} · ${_dateTime(game.finishedAt ?? game.createdAt)}',
                   style: const TextStyle(color: Colors.white60, fontSize: 12),
                 ),
                 const SizedBox(height: 16),
@@ -511,7 +510,7 @@ class _HistoryStatisticsScreenState extends State<HistoryStatisticsScreen>
                               ),
                             ),
                             Text(
-                              '${player.life} PV',
+                              strings.lifePoints(player.life),
                               style: const TextStyle(color: Colors.white60),
                             ),
                           ],
@@ -587,7 +586,7 @@ class _HistoryStatisticsScreenState extends State<HistoryStatisticsScreen>
                           padding: const EdgeInsets.symmetric(vertical: 4),
                           child: Text(
                             '${action.description} · ${_dateTime(action.occurredAt)}'
-                            '${action.isUndone ? ' · Annullata' : ''}',
+                            '${action.isUndone ? ' · ${strings.cancelled}' : ''}',
                             style: TextStyle(
                               color: action.isUndone
                                   ? Colors.white38
@@ -613,7 +612,7 @@ class _HistoryStatisticsScreenState extends State<HistoryStatisticsScreen>
                       padding: const EdgeInsets.symmetric(vertical: 4),
                       child: Text(
                         '${team.name}: ${team.playerIds.map((id) => game.players.firstWhere((p) => p.id == id).displayName).join(', ')}'
-                        '${game.isCompleted && game.teamPlacements.containsKey(team.id) ? ' · ${game.teamPlacements[team.id]}° posto' : ''}',
+                        '${game.isCompleted && game.teamPlacements.containsKey(team.id) ? ' · ${strings.teamPlacement(game.teamPlacements[team.id]!)}' : ''}',
                         style: const TextStyle(color: Colors.white70),
                       ),
                     ),
@@ -642,6 +641,7 @@ class _HistoryGameTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context)!;
     final date = game.finishedAt ?? game.createdAt;
     final winners = game.isCompleted
         ? game.players
@@ -661,15 +661,15 @@ class _HistoryGameTile extends StatelessWidget {
           ),
         ),
         title: Text(
-          _formatName(game.format),
+          _formatName(game.format, strings),
           style: const TextStyle(
             color: Colors.white,
             fontWeight: FontWeight.bold,
           ),
         ),
         subtitle: Text(
-          '${_dateTime(date)} · ${game.players.length} giocatori'
-          '${winners.isEmpty ? '' : '\\nVincitore: ${winners.join(', ')}'}',
+          '${_dateTime(date)} · ${strings.playerCountLabel(game.players.length)}'
+          '${winners.isEmpty ? '' : '\\n${strings.winnerLabel}: ${winners.join(', ')}'}',
           style: const TextStyle(color: Colors.white60, fontSize: 12),
         ),
         isThreeLine: winners.isNotEmpty,
@@ -678,7 +678,7 @@ class _HistoryGameTile extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
             Text(
-              _statusName(game.status),
+              _statusName(game.status, strings),
               style: TextStyle(
                 color: game.isCompleted
                     ? const Color(0xFF63D8F5)
@@ -764,6 +764,7 @@ class _RankingTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context)!;
     return InkWell(
       onTap: onTap,
       child: Card(
@@ -794,7 +795,7 @@ class _RankingTile extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  '$wins V',
+                  strings.winsShort(wins),
                   style: const TextStyle(
                     color: Color(0xFF8BD7B0),
                     fontWeight: FontWeight.bold,
@@ -813,12 +814,12 @@ class _RankingTile extends StatelessWidget {
             Row(
               children: [
                 Text(
-                  '$matches partite',
+                  strings.matchesCount(matches),
                   style: const TextStyle(color: Colors.white54, fontSize: 11),
                 ),
                 const Spacer(),
                 Text(
-                  '$draws P · $losses S · ${(winRate * 100).toStringAsFixed(0)}% vittorie',
+                  strings.rankingRecord(draws, losses, (winRate * 100).toStringAsFixed(0)),
                   style: const TextStyle(color: Colors.white54, fontSize: 11),
                 ),
               ],
@@ -838,6 +839,7 @@ class _TeamRankingTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context)!;
     return Card(
       color: const Color(0xFF142235),
       child: ListTile(
@@ -847,11 +849,11 @@ class _TeamRankingTile extends StatelessWidget {
           style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
         ),
         subtitle: Text(
-          '${team.matches} partite · ${team.draws} pareggi · ${team.losses} sconfitte',
+          strings.teamRecord(team.matches, team.draws, team.losses),
           style: const TextStyle(color: Colors.white54, fontSize: 11),
         ),
         trailing: Text(
-          '${team.wins} V',
+          strings.winsShort(team.wins),
           style: const TextStyle(
             color: Color(0xFF8BD7B0),
             fontWeight: FontWeight.bold,
@@ -979,7 +981,7 @@ class _ErrorState extends StatelessWidget {
   }
 }
 
-String _formatName(GameFormat format) {
+String _formatName(GameFormat format, AppLocalizations strings) {
   switch (format) {
     case GameFormat.commander:
       return 'Commander';
@@ -1004,9 +1006,9 @@ String _formatName(GameFormat format) {
     case GameFormat.sealed:
       return 'Sealed';
     case GameFormat.casual:
-      return 'Casual';
+      return strings.casualFormat;
     case GameFormat.custom:
-      return 'Custom';
+      return strings.customFormat;
     case GameFormat.duelCommander:
       return 'Duel Commander';
     case GameFormat.twoHeadedGiantCommander:
@@ -1014,18 +1016,18 @@ String _formatName(GameFormat format) {
   }
 }
 
-String _statusName(GameStatus status) {
+String _statusName(GameStatus status, AppLocalizations strings) {
   switch (status) {
     case GameStatus.preparing:
-      return 'In preparazione';
+      return strings.preparing;
     case GameStatus.inProgress:
-      return 'In corso';
+      return strings.inProgress;
     case GameStatus.completed:
-      return 'Completata';
+      return strings.completed;
     case GameStatus.cancelled:
-      return 'Annullata';
+      return strings.cancelled;
     case GameStatus.abandoned:
-      return 'Abbandonata';
+      return strings.abandoned;
   }
 }
 

@@ -280,5 +280,93 @@
         "type": "String"
       }
     }
+  },
+  "preparing": "In Vorbereitung",
+  "inProgress": "Läuft",
+  "winnerLabel": "Sieger",
+  "playerRecord": "{matches} Spiele · {wins} S · {draws} U · {losses} N",
+  "lifePoints": "{points} Leben",
+  "teamPlacement": "Platz {position}",
+  "playerCountLabel": "{count} Spieler",
+  "winsShort": "{count} S",
+  "matchesCount": "{count} Spiele",
+  "rankingRecord": "{draws} Unentschieden · {losses} Niederlagen · {percent}% Siege",
+  "teamRecord": "{matches} Spiele · {draws} Unentschieden · {losses} Niederlagen",
+  "@playerRecord": {
+    "placeholders": {
+      "matches": {
+        "type": "int"
+      },
+      "wins": {
+        "type": "int"
+      },
+      "draws": {
+        "type": "int"
+      },
+      "losses": {
+        "type": "int"
+      }
+    }
+  },
+  "@lifePoints": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "@teamPlacement": {
+    "placeholders": {
+      "position": {
+        "type": "int"
+      }
+    }
+  },
+  "@playerCountLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@winsShort": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@matchesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@rankingRecord": {
+    "placeholders": {
+      "draws": {
+        "type": "int"
+      },
+      "losses": {
+        "type": "int"
+      },
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "@teamRecord": {
+    "placeholders": {
+      "matches": {
+        "type": "int"
+      },
+      "draws": {
+        "type": "int"
+      },
+      "losses": {
+        "type": "int"
+      }
+    }
   }
 }
