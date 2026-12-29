@@ -94,7 +94,6 @@
   "delete": "Eliminar",
   "saveProfileError": "No se pudo guardar el perfil: {error}",
   "deleteProfileError": "No se pudo eliminar el perfil: {error}",
-  "loadProfilesError": "No se pudieron cargar los perfiles.",
   "retry": "Reintentar",
   "noSavedProfiles": "Todavía no hay perfiles guardados.",
   "createProfileToStart": "Crea un perfil para empezar.",
@@ -129,5 +128,117 @@
         "type": "int"
       }
     }
-  }
+  },
+  "historyTab": "Historial",
+  "statisticsTab": "Estadísticas",
+  "refresh": "Actualizar",
+  "yourGames": "TUS PARTIDAS",
+  "archivedGames": "{count} partidas archivadas",
+  "allFormats": "Todos los formatos",
+  "statusLabel": "Estado",
+  "allStatuses": "Todos los estados",
+  "completed": "Completadas",
+  "abandoned": "Abandonadas",
+  "cancelled": "Canceladas",
+  "noGamesFound": "No se encontraron partidas",
+  "changeFilters": "Prueba a cambiar los filtros o termina una nueva partida.",
+  "overview": "RESUMEN",
+  "filterStats": "Filtrar estadísticas por formato",
+  "gamesPlayed": "Partidas jugadas",
+  "rankedProfiles": "Perfiles en clasificación",
+  "playerRanking": "CLASIFICACIÓN DE JUGADORES",
+  "statsUnavailable": "Estadísticas aún no disponibles",
+  "associateProfiles": "Vincula perfiles a los jugadores y termina algunas partidas.",
+  "teams2hg": "EQUIPOS 2HG",
+  "statsNote": "Las estadísticas personales solo incluyen partidas en las que el jugador estaba vinculado a un perfil. Las partidas 2HG cuentan como resultados de equipo.",
+  "noStats": "No hay estadísticas disponibles.",
+  "close": "Cerrar",
+  "result": "RESULTADO",
+  "participants": "Participantes",
+  "exits": "ELIMINACIONES Y RETIRADAS",
+  "actionHistory": "HISTORIAL DE ACCIONES",
+  "teams": "EQUIPOS",
+  "loadHistoryError": "No se pudo cargar el historial",
+  "resumePreparation": "Continuar preparación",
+  "resumeGame": "Reanudar partida",
+  "dbInitError": "No se pudo inicializar la base de datos",
+  "saveGameError": "No se pudo guardar la partida. Es posible que los datos no estén actualizados.",
+  "selectCommanderImages": "Selecciona la imagen de todos los Commander antes de empezar.",
+  "profileFor": "Perfil de {name}",
+  "profileLabel": "Perfil",
+  "guest": "Invitado / Sin perfil",
+  "confirm": "Confirmar",
+  "startingLife": "Puntos de vida iniciales",
+  "minPlayers": "Mínimo de jugadores",
+  "maxPlayers": "Máximo de jugadores",
+  "commanderPoisonRules": "Reglas de Commander y veneno",
+  "customRules": "Reglas personalizadas (una por línea)",
+  "saveConfig": "Guardar configuración",
+  "cancelGameQuestion": "¿Cancelar la partida?",
+  "cancelGameHelp": "La partida se registrará como abandonada. Después podrás elegir el formato de una nueva partida.",
+  "continuePlaying": "Seguir jugando",
+  "cancelGame": "Cancelar partida",
+  "cancelGameTooltip": "Cancelar partida",
+  "noPlayer": "Ningún jugador",
+  "rotatePlayer": "Girar jugador",
+  "restoreOrientation": "Restablecer orientación",
+  "playerMenu": "Menú del jugador",
+  "eliminated": "ELIMINADO",
+  "playerOut": "El jugador está fuera de la partida.",
+  "poisonCounters": "CONTADORES DE VENENO",
+  "teamTotal": "Total del equipo: {value}",
+  "total": "Total: {value}",
+  "teamPoison": "Veneno del equipo",
+  "poison": "Veneno",
+  "commanderDamage": "DAÑO DE COMMANDER RECIBIDO",
+  "noOpponentCommander": "No hay ningún Commander rival configurado.",
+  "withdrawPlayer": "Retirar jugador",
+  "withdrawConfirm": "¿Confirmar retirada?",
+  "decrease": "Disminuir",
+  "increase": "Aumentar",
+  "newGameHeading": "NUEVA PARTIDA",
+  "continuePreparation": "CONTINUAR A LA PREPARACIÓN",
+  "tableLayoutHeading": "DISTRIBUCIÓN DE LA MESA",
+  "oneColumn": "Una columna",
+  "twoColumns": "Dos columnas",
+  "threeColumns": "Tres columnas",
+  "gameFinished": "PARTIDA TERMINADA",
+  "@archivedGames": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@profileFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@teamTotal": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "@total": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "gameLoadProfilesError": "No se pudieron cargar los perfiles: {error}",
+  "@gameLoadProfilesError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "loadProfilesError": "No se pudieron cargar los perfiles",
+  "@loadProfilesError": {}
 }
