@@ -144,9 +144,9 @@ class GamePreparationPanel extends StatelessWidget {
                     const SizedBox(height: 12),
                     Row(
                       children: [
-                        const Expanded(
+                        Expanded(
                           child: Text(
-                            'Punti vita iniziali',
+                            strings.startingLifeLabel,
                             style: TextStyle(color: Color(0xFFB5D0E0)),
                           ),
                         ),
@@ -218,7 +218,7 @@ class GamePreparationPanel extends StatelessWidget {
                     const SizedBox(height: 14),
                     _PreparationValue(
                       label: strings.commanderLabel,
-                      value: 'Attivo',
+                      value: strings.active,
                     ),
                   ],
                   if (configuration.teamMode) ...[
@@ -471,6 +471,7 @@ class _PlayerPreparationRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context)!;
     final identity = Row(
       children: [
         Container(
@@ -500,7 +501,7 @@ class _PlayerPreparationRow extends StatelessWidget {
         ),
         if (onManageProfile != null)
           IconButton(
-            tooltip: hasProfile ? 'Modifica profilo' : 'Associa profilo',
+            tooltip: hasProfile ? strings.editProfile : strings.linkProfile,
             visualDensity: VisualDensity.compact,
             onPressed: onManageProfile,
             icon: Icon(
@@ -532,9 +533,9 @@ class _PlayerPreparationRow extends StatelessWidget {
             value: teamIndex,
             underline: const SizedBox.shrink(),
             isDense: true,
-            items: const [
-              DropdownMenuItem(value: 0, child: Text('Squadra 1')),
-              DropdownMenuItem(value: 1, child: Text('Squadra 2')),
+            items: [
+              DropdownMenuItem(value: 0, child: Text(strings.teamNumber(1))),
+              DropdownMenuItem(value: 1, child: Text(strings.teamNumber(2))),
             ],
             onChanged: (value) {
               if (value != null) onTeamChanged!(value);

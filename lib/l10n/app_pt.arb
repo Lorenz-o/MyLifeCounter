@@ -83,5 +83,51 @@
         "type": "int"
       }
     }
+  },
+  "newPlayerProfile": "Novo perfil",
+  "editPlayerProfile": "Editar perfil",
+  "playerName": "Nome do jogador",
+  "cancel": "Cancelar",
+  "save": "Guardar",
+  "deleteProfileQuestion": "Eliminar o perfil?",
+  "deleteProfileConfirmation": "Queres eliminar o perfil «{name}»?",
+  "delete": "Eliminar",
+  "saveProfileError": "Não foi possível guardar o perfil: {error}",
+  "deleteProfileError": "Não foi possível eliminar o perfil: {error}",
+  "loadProfilesError": "Não foi possível carregar os perfis.",
+  "retry": "Tentar novamente",
+  "noSavedProfiles": "Ainda não existem perfis guardados.",
+  "createProfileToStart": "Cria um perfil para começar.",
+  "createdOn": "Criado em",
+  "rename": "Renomear",
+  "@deleteProfileConfirmation": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@saveProfileError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "@deleteProfileError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "active": "Ativo",
+  "teamNumber": "Equipa {number}",
+  "@teamNumber": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
   }
 }
