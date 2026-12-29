@@ -164,6 +164,7 @@ class _GameScreenState extends State<GameScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context)!;
     final controller = _controller;
 
     if (_initializationError != null) {
@@ -181,7 +182,7 @@ class _GameScreenState extends State<GameScreen> {
                   size: 42,
                 ),
                 const SizedBox(height: 16),
-                const Text(
+                Text(
                   strings.dbInitError,
                   textAlign: TextAlign.center,
                   style: TextStyle(
@@ -289,7 +290,7 @@ class _GameScreenState extends State<GameScreen> {
                                 (id) => id.startsWith('commander-slot:'),
                               ))) {
                         ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
+                          SnackBar(
                             content: Text(
                               strings.selectCommanderImages,
                             ),
@@ -531,7 +532,7 @@ class _GameScreenState extends State<GameScreen> {
                         ? selectedProfileId
                         : null,
                     isExpanded: true,
-                    decoration: const InputDecoration(
+                    decoration: InputDecoration(
                       labelText: strings.profileLabel,
                     ),
                     items: [
@@ -644,19 +645,19 @@ class _GameScreenState extends State<GameScreen> {
                   TextField(
                     controller: life,
                     keyboardType: TextInputType.number,
-                    decoration: const InputDecoration(labelText: strings.startingLife),
+                    decoration: InputDecoration(labelText: strings.startingLife),
                   ),
                   Row(children: [
                     Expanded(child: TextField(
                       controller: minimum,
                       keyboardType: TextInputType.number,
-                      decoration: const InputDecoration(labelText: strings.minPlayers),
+                      decoration: InputDecoration(labelText: strings.minPlayers),
                     )),
                     const SizedBox(width: 12),
                     Expanded(child: TextField(
                       controller: maximum,
                       keyboardType: TextInputType.number,
-                      decoration: const InputDecoration(labelText: strings.maxPlayers),
+                      decoration: InputDecoration(labelText: strings.maxPlayers),
                     )),
                   ]),
                   SwitchListTile(
@@ -686,7 +687,7 @@ class _GameScreenState extends State<GameScreen> {
                     controller: rules,
                     minLines: 2,
                     maxLines: 5,
-                    decoration: const InputDecoration(
+                    decoration: InputDecoration(
                       labelText: strings.customRules,
                     ),
                   ),
@@ -884,6 +885,7 @@ class _GameHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context)!;
     return LayoutBuilder(
       builder: (context, constraints) {
         final compact = constraints.maxWidth < 520;
@@ -1069,12 +1071,13 @@ class GamePlayerGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context)!;
     return LayoutBuilder(
       builder: (context, constraints) {
         final playerCount = game.players.length;
 
         if (playerCount == 0) {
-          return const Center(
+          return Center(
             child: Text(
               strings.noPlayer,
               style: TextStyle(color: Colors.white70),
@@ -1302,7 +1305,7 @@ class GamePlayerPanel extends StatelessWidget {
               ],
               const Spacer(),
               if (eliminated)
-                const Text(
+                Text(
                   strings.eliminated,
                   style: TextStyle(
                     color: Color(0xFFE78383),
@@ -1420,6 +1423,7 @@ class _PlayerMenu extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context)!;
     final opponents = game.opponentsOf(player.id).where(
           (candidate) =>
       !candidate.isOutOfGame &&
@@ -1449,14 +1453,14 @@ class _PlayerMenu extends StatelessWidget {
             ),
             const SizedBox(height: 18),
             if (player.isOutOfGame)
-              const Text(
+              Text(
                 strings.playerOut,
                 style: TextStyle(color: Colors.white54),
               ),
             if (!player.isOutOfGame &&
                 (game.configuration.commanderEnabled ||
                     game.usesSharedTeamPoison)) ...[
-              const Text(
+              Text(
                 strings.poisonCounters,
                 style: TextStyle(
                   color: Color(0xFFB5D0E0),
@@ -1482,7 +1486,7 @@ class _PlayerMenu extends StatelessWidget {
               const SizedBox(height: 20),
             ],
             if (game.usesCommanderDamage) ...[
-              const Text(
+              Text(
                 strings.commanderDamage,
                 style: TextStyle(
                   color: Color(0xFFB5D0E0),
@@ -1514,7 +1518,7 @@ class _PlayerMenu extends StatelessWidget {
                     },
                   ),
               if (opponents.isEmpty)
-                const Text(
+                Text(
                   strings.noOpponentCommander,
                   style: TextStyle(color: Colors.white54),
                 ),
@@ -1578,6 +1582,7 @@ class _CounterStepper extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context)!;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 3),
       child: Row(
@@ -1699,6 +1704,7 @@ class _NewGameSheetState extends State<_NewGameSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context)!;
     return SafeArea(
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
@@ -1708,7 +1714,7 @@ class _NewGameSheetState extends State<_NewGameSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
+            Text(
               strings.newGameHeading,
               style: TextStyle(
                 color: Color(0xFF63D8F5),
@@ -1795,6 +1801,7 @@ class _TableLayoutSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context)!;
     return SafeArea(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
@@ -1802,7 +1809,7 @@ class _TableLayoutSheet extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
+            Text(
               strings.tableLayoutHeading,
               style: TextStyle(
                 color: Color(0xFF63D8F5),
@@ -1852,6 +1859,7 @@ class _GameFinished extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context)!;
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(24),
@@ -1864,7 +1872,7 @@ class _GameFinished extends StatelessWidget {
               size: 52,
             ),
             const SizedBox(height: 16),
-            const Text(
+            Text(
               strings.gameFinished,
               style: TextStyle(
                 color: Color(0xFF63D8F5),

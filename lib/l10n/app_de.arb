@@ -238,5 +238,7 @@
         "type": "String"
       }
     }
-  }
+  },
+  "loadProfilesError": "Profile konnten nicht geladen werden",
+  "@loadProfilesError": {}
 }

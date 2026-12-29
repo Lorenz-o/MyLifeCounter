@@ -78,12 +78,13 @@ class _HistoryStatisticsScreenState extends State<HistoryStatisticsScreen>
 
   @override
   Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context)!;
     return Scaffold(
       backgroundColor: const Color(0xFF080F18),
       appBar: AppBar(
         backgroundColor: const Color(0xFF101D2B),
         foregroundColor: Colors.white,
-        title: const Text(
+        title: Text(
           strings.historyAndStatistics,
           style: TextStyle(fontWeight: FontWeight.bold),
         ),
@@ -92,7 +93,7 @@ class _HistoryStatisticsScreenState extends State<HistoryStatisticsScreen>
           indicatorColor: const Color(0xFF63D8F5),
           labelColor: const Color(0xFF63D8F5),
           unselectedLabelColor: Colors.white60,
-          tabs: const [
+          tabs: [
             Tab(icon: Icon(Icons.history), text: strings.historyTab),
             Tab(icon: Icon(Icons.query_stats), text: strings.statisticsTab),
           ],
@@ -129,7 +130,7 @@ class _HistoryStatisticsScreenState extends State<HistoryStatisticsScreen>
       child: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          const Text(
+          Text(
             strings.yourGames,
             style: TextStyle(
               color: Color(0xFF63D8F5),
@@ -153,7 +154,7 @@ class _HistoryStatisticsScreenState extends State<HistoryStatisticsScreen>
                 child: DropdownButtonFormField<GameFormat?>(
                   initialValue: _formatFilter,
                   isExpanded: true,
-                  decoration: const InputDecoration(
+                  decoration: InputDecoration(
                     labelText: strings.formatLabel,
                     contentPadding: EdgeInsets.symmetric(
                       horizontal: 12,
@@ -180,14 +181,14 @@ class _HistoryStatisticsScreenState extends State<HistoryStatisticsScreen>
                 child: DropdownButtonFormField<GameStatus?>(
                   initialValue: _statusFilter,
                   isExpanded: true,
-                  decoration: const InputDecoration(
+                  decoration: InputDecoration(
                     labelText: strings.statusLabel,
                     contentPadding: EdgeInsets.symmetric(
                       horizontal: 12,
                       vertical: 10,
                     ),
                   ),
-                  items: const [
+                  items: [
                     DropdownMenuItem<GameStatus?>(
                       value: null,
                       child: Text(strings.allStatuses),
@@ -212,7 +213,7 @@ class _HistoryStatisticsScreenState extends State<HistoryStatisticsScreen>
           ),
           const SizedBox(height: 16),
           if (games.isEmpty)
-            const _EmptyState(
+            _EmptyState(
               icon: Icons.sports_esports_outlined,
               title: strings.noGamesFound,
               message: strings.changeFilters,
@@ -293,7 +294,7 @@ class _HistoryStatisticsScreenState extends State<HistoryStatisticsScreen>
       child: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          const Text(
+          Text(
             strings.overview,
             style: TextStyle(
               color: Color(0xFF63D8F5),
@@ -306,7 +307,7 @@ class _HistoryStatisticsScreenState extends State<HistoryStatisticsScreen>
           DropdownButtonFormField<GameFormat?>(
             initialValue: _statisticsFormatFilter,
             isExpanded: true,
-            decoration: const InputDecoration(
+            decoration: InputDecoration(
               labelText: strings.filterStats,
               contentPadding: EdgeInsets.symmetric(
                 horizontal: 12,
@@ -367,10 +368,10 @@ class _HistoryStatisticsScreenState extends State<HistoryStatisticsScreen>
             },
           ),
           const SizedBox(height: 24),
-          const _SectionTitle(title: strings.playerRanking),
+          _SectionTitle(title: strings.playerRanking),
           const SizedBox(height: 8),
           if (players.isEmpty)
-            const _EmptyState(
+            _EmptyState(
               icon: Icons.emoji_events_outlined,
               title: strings.statsUnavailable,
               message: strings.associateProfiles,
@@ -393,14 +394,14 @@ class _HistoryStatisticsScreenState extends State<HistoryStatisticsScreen>
             ),
           if (teams.isNotEmpty) ...[
             const SizedBox(height: 24),
-            const _SectionTitle(title: strings.teams2hg),
+            _SectionTitle(title: strings.teams2hg),
             const SizedBox(height: 8),
             ...teams.map(
               (team) => _TeamRankingTile(team: team),
             ),
           ],
           const SizedBox(height: 20),
-          const Text(
+          Text(
             strings.statsNote,
             style: TextStyle(color: Colors.white38, fontSize: 11),
           ),
@@ -478,7 +479,7 @@ class _HistoryStatisticsScreenState extends State<HistoryStatisticsScreen>
                 ),
                 const SizedBox(height: 16),
                 if (game.isCompleted) ...[
-                  const Text(
+                  Text(
                     strings.result,
                     style: TextStyle(
                       color: Color(0xFF63D8F5),
@@ -518,7 +519,7 @@ class _HistoryStatisticsScreenState extends State<HistoryStatisticsScreen>
                       );
                     }),
                 ] else ...[
-                  const Text(
+                  Text(
                     strings.participants,
                     style: TextStyle(
                       color: Color(0xFF63D8F5),
@@ -539,7 +540,7 @@ class _HistoryStatisticsScreenState extends State<HistoryStatisticsScreen>
 
                 if (game.exitEvents.isNotEmpty) ...[
                   const SizedBox(height: 16),
-                  const Text(
+                  Text(
                     strings.exits,
                     style: TextStyle(
                       color: Color(0xFF63D8F5),
@@ -574,7 +575,7 @@ class _HistoryStatisticsScreenState extends State<HistoryStatisticsScreen>
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         const SizedBox(height: 16),
-                        const Text(
+                        Text(
                           strings.actionHistory,
                           style: TextStyle(
                             color: Color(0xFF63D8F5),
@@ -600,7 +601,7 @@ class _HistoryStatisticsScreenState extends State<HistoryStatisticsScreen>
                 ),
                 if (game.teams.isNotEmpty) ...[
                   const SizedBox(height: 12),
-                  const Text(
+                  Text(
                     strings.teams,
                     style: TextStyle(
                       color: Color(0xFF63D8F5),
@@ -950,6 +951,7 @@ class _ErrorState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context)!;
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(24),
@@ -958,7 +960,7 @@ class _ErrorState extends StatelessWidget {
           children: [
             const Icon(Icons.error_outline, color: Color(0xFFE78383), size: 40),
             const SizedBox(height: 12),
-            const Text(
+            Text(
               strings.loadHistoryError,
               style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
             ),
