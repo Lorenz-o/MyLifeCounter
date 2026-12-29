@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:my_life_counter/features/game/domain/game_format.dart';
 import 'package:my_life_counter/features/game/presentation/controllers/game_session_controller.dart';
 import 'package:my_life_counter/features/game/presentation/screens/game_preparation_panel.dart';
+import 'package:my_life_counter/generated/l10n/app_localizations.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -30,6 +31,9 @@ void main() {
       tester.view.physicalSize = size;
       await tester.pumpWidget(
         MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          locale: const Locale('it'),
           home: Scaffold(
             backgroundColor: const Color(0xFF080F18),
             body: GamePreparationPanel(
