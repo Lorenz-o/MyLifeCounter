@@ -368,5 +368,68 @@
         "type": "int"
       }
     }
-  }
+  },
+  "commanderCount": "{count} Commander",
+  "actionLifeDescription": "{player}: {amount} Leben",
+  "actionPoisonDescription": "{player}: {amount} Gift",
+  "actionCommanderDamageDescription": "{player}: {amount} Commander-Schaden",
+  "actionWithdrawalDescription": "{player} ist ausgeschieden",
+  "playerEliminated": "Ausgeschieden",
+  "playerWithdrawn": "Zurückgetreten",
+  "teamEliminated": "Team ausgeschieden",
+  "eliminationByLife": "Lebenspunkte",
+  "eliminationByPoison": "Giftmarken",
+  "eliminationByCommanderDamage": "Commander-Schaden",
+  "eliminationByTeamLoss": "Teamniederlage",
+  "@commanderCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@actionLifeDescription": {
+    "placeholders": {
+      "player": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "@actionPoisonDescription": {
+    "placeholders": {
+      "player": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "@actionCommanderDamageDescription": {
+    "placeholders": {
+      "player": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "@actionWithdrawalDescription": {
+    "placeholders": {
+      "player": {
+        "type": "String"
+      }
+    }
+  },
+  "unexpectedError": "Ein Fehler ist aufgetreten. Bitte versuche es erneut.",
+  "commanderNotEnabledError": "Commander ist für dieses Spielformat nicht aktiviert.",
+  "duplicateCommanderError": "Dieselbe Commander-Karte kann nicht beiden Plätzen zugewiesen werden.",
+  "profileAlreadyAssignedError": "Dieses Profil ist bereits einem anderen Spieler zugewiesen.",
+  "profileEditUnavailableError": "Spielerprofile können nur während der Vorbereitung oder eines laufenden Spiels bearbeitet werden.",
+  "playerNotActiveError": "Dieser Spieler ist nicht mehr aktiv.",
+  "playerAlreadyWithdrawnError": "Dieser Spieler ist bereits ausgeschieden."
 }

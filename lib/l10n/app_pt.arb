@@ -368,5 +368,68 @@
         "type": "int"
       }
     }
-  }
+  },
+  "commanderCount": "{count} Commander",
+  "actionLifeDescription": "{player}: {amount} pontos de vida",
+  "actionPoisonDescription": "{player}: {amount} veneno",
+  "actionCommanderDamageDescription": "{player}: {amount} de dano de Commander",
+  "actionWithdrawalDescription": "{player} retirou-se",
+  "playerEliminated": "Eliminado",
+  "playerWithdrawn": "Retirou-se",
+  "teamEliminated": "Equipa eliminada",
+  "eliminationByLife": "Pontos de vida",
+  "eliminationByPoison": "Marcadores de veneno",
+  "eliminationByCommanderDamage": "Dano de Commander",
+  "eliminationByTeamLoss": "Derrota da equipa",
+  "@commanderCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@actionLifeDescription": {
+    "placeholders": {
+      "player": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "@actionPoisonDescription": {
+    "placeholders": {
+      "player": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "@actionCommanderDamageDescription": {
+    "placeholders": {
+      "player": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "@actionWithdrawalDescription": {
+    "placeholders": {
+      "player": {
+        "type": "String"
+      }
+    }
+  },
+  "unexpectedError": "Ocorreu um erro. Tenta novamente.",
+  "commanderNotEnabledError": "Commander não está ativado para este formato de jogo.",
+  "duplicateCommanderError": "A mesma carta Commander não pode ser atribuída aos dois espaços.",
+  "profileAlreadyAssignedError": "Este perfil já está associado a outro jogador.",
+  "profileEditUnavailableError": "Os perfis só podem ser editados durante a preparação ou uma partida em curso.",
+  "playerNotActiveError": "Este jogador já não está ativo.",
+  "playerAlreadyWithdrawnError": "Este jogador já se retirou."
 }

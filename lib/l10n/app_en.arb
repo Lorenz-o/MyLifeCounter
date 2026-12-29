@@ -368,5 +368,68 @@
         "type": "int"
       }
     }
-  }
+  },
+  "commanderCount": "{count} Commander",
+  "actionLifeDescription": "{player}: {amount} life",
+  "actionPoisonDescription": "{player}: {amount} poison",
+  "actionCommanderDamageDescription": "{player}: {amount} Commander damage",
+  "actionWithdrawalDescription": "{player} withdrew",
+  "playerEliminated": "Eliminated",
+  "playerWithdrawn": "Withdrew",
+  "teamEliminated": "Team eliminated",
+  "eliminationByLife": "Life total",
+  "eliminationByPoison": "Poison counters",
+  "eliminationByCommanderDamage": "Commander damage",
+  "eliminationByTeamLoss": "Team loss",
+  "@commanderCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@actionLifeDescription": {
+    "placeholders": {
+      "player": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "@actionPoisonDescription": {
+    "placeholders": {
+      "player": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "@actionCommanderDamageDescription": {
+    "placeholders": {
+      "player": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "@actionWithdrawalDescription": {
+    "placeholders": {
+      "player": {
+        "type": "String"
+      }
+    }
+  },
+  "unexpectedError": "Something went wrong. Please try again.",
+  "commanderNotEnabledError": "Commander is not enabled for this game format.",
+  "duplicateCommanderError": "The same Commander card cannot be assigned to both slots.",
+  "profileAlreadyAssignedError": "This profile is already assigned to another player.",
+  "profileEditUnavailableError": "Player profiles can only be edited during preparation or an ongoing game.",
+  "playerNotActiveError": "This player is no longer active.",
+  "playerAlreadyWithdrawnError": "This player has already withdrawn."
 }
