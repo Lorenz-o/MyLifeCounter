@@ -144,7 +144,7 @@ class GamePreparationPanel extends StatelessWidget {
                     const SizedBox(height: 12),
                     Row(
                       children: [
-                        const Expanded(
+                        Expanded(
                           child: Text(
                             strings.startingLifeLabel,
                             style: TextStyle(color: Color(0xFFB5D0E0)),
@@ -532,7 +532,7 @@ class _PlayerPreparationRow extends StatelessWidget {
             value: teamIndex,
             underline: const SizedBox.shrink(),
             isDense: true,
-            items: const [
+            items: [
               DropdownMenuItem(value: 0, child: Text(strings.teamNumber(1))),
               DropdownMenuItem(value: 1, child: Text(strings.teamNumber(2))),
             ],
