@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:my_life_counter/generated/l10n/app_localizations.dart';
 import 'package:my_life_counter/core/database/app_database.dart';
 import 'package:my_life_counter/features/game/data/game_session_repository.dart';
 import 'package:my_life_counter/features/game/domain/game.dart';
@@ -74,6 +75,9 @@ void main() {
   testWidgets('shows an empty state when no games are archived', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
+        locale: const Locale('it'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: HistoryStatisticsScreen(repository: repository),
       ),
     );
@@ -100,6 +104,9 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
+        locale: const Locale('it'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: HistoryStatisticsScreen(repository: repository),
       ),
     );
