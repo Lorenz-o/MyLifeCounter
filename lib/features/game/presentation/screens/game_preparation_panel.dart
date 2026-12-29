@@ -206,7 +206,7 @@ class GamePreparationPanel extends StatelessWidget {
                       ],
                     ),
                     const SizedBox(height: 8),
-                    const Text(
+                    Text(
                       strings.preparationEditHint,
                       style: TextStyle(
                         color: Color(0xFF9CB3C5),
@@ -216,8 +216,8 @@ class GamePreparationPanel extends StatelessWidget {
                   ],
                   if (configuration.commanderEnabled) ...[
                     const SizedBox(height: 14),
-                    const _PreparationValue(
-                      label: 'Commander',
+                    _PreparationValue(
+                      label: strings.commanderLabel,
                       value: 'Attivo',
                     ),
                   ],
@@ -321,8 +321,8 @@ class GamePreparationPanel extends StatelessWidget {
                     child: FilledButton.icon(
                       onPressed: onStart,
                       icon: const Icon(Icons.play_arrow_rounded),
-                      label: const Padding(
-                        padding: EdgeInsets.symmetric(vertical: 12),
+                      label: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 12),
                         child: Text(
                           strings.startGame.toUpperCase(),
                           style: TextStyle(
@@ -342,7 +342,7 @@ class GamePreparationPanel extends StatelessWidget {
                     width: double.infinity,
                     child: TextButton(
                       onPressed: onCancel,
-                      child: const Text(
+                      child: Text(
                         strings.cancelPreparation.toUpperCase(),
                         style: TextStyle(
                           color: Color(0xFF9CB3C5),

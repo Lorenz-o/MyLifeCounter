@@ -94,14 +94,14 @@ class _CardCatalogBrowserState extends State<CardCatalogBrowser> {
           Expanded(child: TextField(
             controller: _set,
             textCapitalization: TextCapitalization.characters,
-            decoration: const InputDecoration(hintText: strings.setCodeHint),
+            decoration: InputDecoration(hintText: strings.setCodeHint),
             onSubmitted: (_) => _load(reset: true),
           )),
           const SizedBox(width: 8),
           DropdownButton<String?>(
             value: _language,
             hint: Text(strings.language),
-            items: const [
+            items: [
               DropdownMenuItem(value: null, child: Text(strings.allLanguages)),
               DropdownMenuItem(value: 'en', child: Text('EN')),
               DropdownMenuItem(value: 'it', child: Text('IT')),
