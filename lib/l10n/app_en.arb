@@ -94,7 +94,6 @@
   "delete": "Delete",
   "saveProfileError": "Unable to save profile: {error}",
   "deleteProfileError": "Unable to delete profile: {error}",
-  "loadProfilesError": "Unable to load profiles.",
   "retry": "Retry",
   "noSavedProfiles": "No profiles saved yet.",
   "createProfileToStart": "Create a profile to get started.",
@@ -127,6 +126,116 @@
     "placeholders": {
       "number": {
         "type": "int"
+      }
+    }
+  },
+  "historyTab": "History",
+  "statisticsTab": "Statistics",
+  "refresh": "Refresh",
+  "yourGames": "YOUR GAMES",
+  "archivedGames": "{count} archived games",
+  "allFormats": "All formats",
+  "statusLabel": "Status",
+  "allStatuses": "All statuses",
+  "completed": "Completed",
+  "abandoned": "Abandoned",
+  "cancelled": "Cancelled",
+  "noGamesFound": "No games found",
+  "changeFilters": "Try changing the filters or finish a new game.",
+  "overview": "OVERVIEW",
+  "filterStats": "Filter statistics by format",
+  "gamesPlayed": "Games played",
+  "rankedProfiles": "Ranked profiles",
+  "playerRanking": "PLAYER RANKING",
+  "statsUnavailable": "Statistics not available yet",
+  "associateProfiles": "Link player profiles and finish a few games.",
+  "teams2hg": "2HG TEAMS",
+  "statsNote": "Personal statistics include only games where the player was linked to a profile. 2HG games count as team results.",
+  "noStats": "No statistics available.",
+  "close": "Close",
+  "result": "RESULT",
+  "participants": "Participants",
+  "exits": "ELIMINATIONS AND WITHDRAWS",
+  "actionHistory": "ACTION HISTORY",
+  "teams": "TEAMS",
+  "loadHistoryError": "Unable to load history",
+  "resumePreparation": "Continue setup",
+  "resumeGame": "Resume game",
+  "dbInitError": "Unable to initialize the database",
+  "saveGameError": "Unable to save the game. Data may be out of date.",
+  "selectCommanderImages": "Select an image for every Commander before starting.",
+  "profileFor": "Profile for {name}",
+  "profileLabel": "Profile",
+  "guest": "Guest / No profile",
+  "confirm": "Confirm",
+  "startingLife": "Starting life",
+  "minPlayers": "Minimum players",
+  "maxPlayers": "Maximum players",
+  "commanderPoisonRules": "Commander and poison rules",
+  "customRules": "Custom rules (one per line)",
+  "saveConfig": "Save configuration",
+  "cancelGameQuestion": "Cancel the game?",
+  "cancelGameHelp": "The game will be recorded as abandoned. You can then choose a format for a new game.",
+  "continuePlaying": "Continue playing",
+  "cancelGame": "Cancel game",
+  "cancelGameTooltip": "Cancel game",
+  "noPlayer": "No player",
+  "rotatePlayer": "Rotate player",
+  "restoreOrientation": "Restore orientation",
+  "playerMenu": "Player menu",
+  "eliminated": "ELIMINATED",
+  "playerOut": "Player is out of the game.",
+  "poisonCounters": "POISON COUNTERS",
+  "teamTotal": "Team total: {value}",
+  "total": "Total: {value}",
+  "teamPoison": "Team poison",
+  "poison": "Poison",
+  "commanderDamage": "COMMANDER DAMAGE RECEIVED",
+  "noOpponentCommander": "No opposing Commander configured.",
+  "withdrawPlayer": "Withdraw player",
+  "withdrawConfirm": "Confirm withdrawal?",
+  "decrease": "Decrease",
+  "increase": "Increase",
+  "newGameHeading": "NEW GAME",
+  "continuePreparation": "CONTINUE TO SETUP",
+  "tableLayoutHeading": "TABLE LAYOUT",
+  "oneColumn": "One column",
+  "twoColumns": "Two columns",
+  "threeColumns": "Three columns",
+  "gameFinished": "GAME OVER",
+  "@archivedGames": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@profileFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@teamTotal": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "@total": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "gameLoadProfilesError": "Unable to load profiles: {error}",
+  "@gameLoadProfilesError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
       }
     }
   }

@@ -5,6 +5,7 @@ import '../../../cards/domain/card_catalog_entry.dart';
 import 'dart:async';
 import '../../../players/domain/player.dart';
 import 'package:material_ui/material_ui.dart';
+import '../../../../generated/l10n/app_localizations.dart';
 
 import '../../../../core/database/app_database.dart';
 import '../../../players/data/player_repository.dart';
@@ -29,6 +30,7 @@ class GameScreen extends StatefulWidget {
 
 
 class _GameScreenState extends State<GameScreen> {
+  AppLocalizations get strings => AppLocalizations.of(context)!;
   GameSessionController? _controller;
   Object? _initializationError;
   PlayerRepository? _playerRepository;
@@ -123,14 +125,14 @@ class _GameScreenState extends State<GameScreen> {
               onPressed: () {
                 Navigator.pop(dialogContext, false);
               },
-              child: const Text('Nuova partita'),
+              child: Text(strings.newGame),
             ),
             FilledButton(
               onPressed: () {
                 Navigator.pop(dialogContext, true);
               },
               child: Text(
-                isPreparing ? 'Continua preparazione' : 'Riprendi partita',
+                isPreparing ? strings.resumePreparation : strings.resumeGame,
               ),
             ),
           ],
@@ -180,7 +182,7 @@ class _GameScreenState extends State<GameScreen> {
                 ),
                 const SizedBox(height: 16),
                 const Text(
-                  'Impossibile inizializzare il database',
+                  strings.dbInitError,
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     color: Colors.white,
@@ -289,7 +291,7 @@ class _GameScreenState extends State<GameScreen> {
                         ScaffoldMessenger.of(context).showSnackBar(
                           const SnackBar(
                             content: Text(
-                              'Seleziona l’immagine di tutti i Commander prima di iniziare.',
+                              strings.selectCommanderImages,
                             ),
                           ),
                         );
@@ -496,7 +498,7 @@ class _GameScreenState extends State<GameScreen> {
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Impossibile caricare i profili: $error'),
+          content: Text(strings.gameLoadProfilesError(error.toString())),
         ),
       );
       return;
@@ -512,7 +514,7 @@ class _GameScreenState extends State<GameScreen> {
         return StatefulBuilder(
           builder: (context, setDialogState) {
             return AlertDialog(
-              title: Text('Profilo di ${player.displayName}'),
+              title: Text(strings.profileFor(player.displayName)),
               content: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -530,7 +532,7 @@ class _GameScreenState extends State<GameScreen> {
                         : null,
                     isExpanded: true,
                     decoration: const InputDecoration(
-                      labelText: 'Profilo',
+                      labelText: strings.profileLabel,
                     ),
                     items: [
                       const DropdownMenuItem<String?>(
@@ -565,7 +567,7 @@ class _GameScreenState extends State<GameScreen> {
                   onPressed: () {
                     Navigator.pop(dialogContext);
                   },
-                  child: const Text('Annulla'),
+                  child: Text(strings.cancel),
                 ),
                 FilledButton(
                   onPressed: () {
@@ -574,7 +576,7 @@ class _GameScreenState extends State<GameScreen> {
                       selectedProfileId ?? '',
                     );
                   },
-                  child: const Text('Conferma'),
+                  child: Text(strings.confirm),
                 ),
               ],
             );
@@ -642,24 +644,24 @@ class _GameScreenState extends State<GameScreen> {
                   TextField(
                     controller: life,
                     keyboardType: TextInputType.number,
-                    decoration: const InputDecoration(labelText: 'Punti vita iniziali'),
+                    decoration: const InputDecoration(labelText: strings.startingLife),
                   ),
                   Row(children: [
                     Expanded(child: TextField(
                       controller: minimum,
                       keyboardType: TextInputType.number,
-                      decoration: const InputDecoration(labelText: 'Min giocatori'),
+                      decoration: const InputDecoration(labelText: strings.minPlayers),
                     )),
                     const SizedBox(width: 12),
                     Expanded(child: TextField(
                       controller: maximum,
                       keyboardType: TextInputType.number,
-                      decoration: const InputDecoration(labelText: 'Max giocatori'),
+                      decoration: const InputDecoration(labelText: strings.maxPlayers),
                     )),
                   ]),
                   SwitchListTile(
                     contentPadding: EdgeInsets.zero,
-                    title: const Text('Modalità squadre'),
+                    title: Text(strings.teamMode),
                     value: teamMode,
                     onChanged: (value) => setDialogState(() {
                       teamMode = value;
@@ -668,7 +670,7 @@ class _GameScreenState extends State<GameScreen> {
                   ),
                   SwitchListTile(
                     contentPadding: EdgeInsets.zero,
-                    title: const Text('Punti vita condivisi'),
+                    title: Text(strings.sharedLife),
                     value: sharedLife,
                     onChanged: teamMode
                         ? (value) => setDialogState(() => sharedLife = value)
@@ -676,7 +678,7 @@ class _GameScreenState extends State<GameScreen> {
                   ),
                   SwitchListTile(
                     contentPadding: EdgeInsets.zero,
-                    title: const Text('Regole Commander e veleno'),
+                    title: Text(strings.commanderPoisonRules),
                     value: commander,
                     onChanged: (value) => setDialogState(() => commander = value),
                   ),
@@ -685,7 +687,7 @@ class _GameScreenState extends State<GameScreen> {
                     minLines: 2,
                     maxLines: 5,
                     decoration: const InputDecoration(
-                      labelText: 'Regole personalizzate (una per riga)',
+                      labelText: strings.customRules,
                     ),
                   ),
                 ],
@@ -694,7 +696,7 @@ class _GameScreenState extends State<GameScreen> {
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(dialogContext),
-                child: const Text('Annulla'),
+                child: Text(strings.cancel),
               ),
               FilledButton(
                 onPressed: () {
@@ -735,7 +737,7 @@ class _GameScreenState extends State<GameScreen> {
                     );
                   }
                 },
-                child: const Text('Salva configurazione'),
+                child: Text(strings.saveConfig),
               ),
             ],
           ),
@@ -756,7 +758,7 @@ class _GameScreenState extends State<GameScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Annullare la partita?'),
+        title: Text(strings.cancelGameQuestion),
         content: const Text(
           'La partita verrà registrata come abbandonata. '
           'Potrai poi scegliere il formato per una nuova partita.',
@@ -764,11 +766,11 @@ class _GameScreenState extends State<GameScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Continua a giocare'),
+            child: Text(strings.continuePlaying),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('Annulla partita'),
+            child: Text(strings.cancelGame),
           ),
         ],
       ),
@@ -933,7 +935,7 @@ class _GameHeader extends StatelessWidget {
                 visualDensity: compact
                     ? VisualDensity.compact
                     : VisualDensity.standard,
-                tooltip: 'Annulla partita',
+                tooltip: strings.cancelGameTooltip,
                 onPressed: onCancelGame,
                 icon: const Icon(
                   Icons.stop_circle_outlined,
@@ -1074,7 +1076,7 @@ class GamePlayerGrid extends StatelessWidget {
         if (playerCount == 0) {
           return const Center(
             child: Text(
-              'Nessun giocatore',
+              strings.noPlayer,
               style: TextStyle(color: Colors.white70),
             ),
           );
@@ -1229,7 +1231,7 @@ class GamePlayerPanel extends StatelessWidget {
               ),
               IconButton(
                 visualDensity: VisualDensity.compact,
-                tooltip: 'Menu giocatore',
+                tooltip: strings.playerMenu,
                 onPressed: onOpenMenu,
                 icon: const Icon(
                   Icons.more_vert,
@@ -1301,7 +1303,7 @@ class GamePlayerPanel extends StatelessWidget {
               const Spacer(),
               if (eliminated)
                 const Text(
-                  'ELIMINATO',
+                  strings.eliminated,
                   style: TextStyle(
                     color: Color(0xFFE78383),
                     fontSize: 10,
@@ -1448,14 +1450,14 @@ class _PlayerMenu extends StatelessWidget {
             const SizedBox(height: 18),
             if (player.isOutOfGame)
               const Text(
-                'Giocatore fuori dalla partita.',
+                strings.playerOut,
                 style: TextStyle(color: Colors.white54),
               ),
             if (!player.isOutOfGame &&
                 (game.configuration.commanderEnabled ||
                     game.usesSharedTeamPoison)) ...[
               const Text(
-                'CONTATORI VELENO',
+                strings.poisonCounters,
                 style: TextStyle(
                   color: Color(0xFFB5D0E0),
                   fontWeight: FontWeight.bold,
@@ -1481,7 +1483,7 @@ class _PlayerMenu extends StatelessWidget {
             ],
             if (game.usesCommanderDamage) ...[
               const Text(
-                'DANNI COMMANDER RICEVUTI',
+                strings.commanderDamage,
                 style: TextStyle(
                   color: Color(0xFFB5D0E0),
                   fontWeight: FontWeight.bold,
@@ -1513,41 +1515,41 @@ class _PlayerMenu extends StatelessWidget {
                   ),
               if (opponents.isEmpty)
                 const Text(
-                  'Nessun comandante avversario configurato.',
+                  strings.noOpponentCommander,
                   style: TextStyle(color: Colors.white54),
                 ),
               const SizedBox(height: 18),
             ],
             const Divider(color: Color(0xFF31536B)),
             _MenuAction(
-              label: 'Associa profilo',
+              label: strings.linkProfile,
               icon: Icons.person_outline,
               onPressed: onManageProfile,
             ),
             if (!player.isOutOfGame)
               _MenuAction(
-              label: 'Ritira giocatore',
+              label: strings.withdrawPlayer,
               icon: Icons.exit_to_app,
               color: const Color(0xFFE78383),
               onPressed: () {
                 showDialog<void>(
                   context: context,
                   builder: (dialogContext) => AlertDialog(
-                    title: const Text('Confermi il ritiro?'),
+                    title: Text(strings.withdrawConfirm),
                     content: Text(
                       '${player.displayName} uscirà dalla partita.',
                     ),
                     actions: [
                       TextButton(
                         onPressed: () => Navigator.pop(dialogContext),
-                        child: const Text('Annulla'),
+                        child: Text(strings.cancel),
                       ),
                       TextButton(
                         onPressed: () {
                           Navigator.pop(dialogContext);
                           onWithdraw();
                         },
-                        child: const Text('Conferma'),
+                        child: Text(strings.confirm),
                       ),
                     ],
                   ),
@@ -1589,7 +1591,7 @@ class _CounterStepper extends StatelessWidget {
             ),
           ),
           IconButton(
-            tooltip: 'Diminuisci',
+            tooltip: strings.decrease,
             visualDensity: VisualDensity.compact,
             onPressed: value > 0 ? onDecrease : null,
             icon: const Icon(Icons.remove_circle_outline),
@@ -1607,7 +1609,7 @@ class _CounterStepper extends StatelessWidget {
             ),
           ),
           IconButton(
-            tooltip: 'Aumenta',
+            tooltip: strings.increase,
             visualDensity: VisualDensity.compact,
             onPressed: onIncrease,
             icon: const Icon(Icons.add_circle_outline),
@@ -1707,7 +1709,7 @@ class _NewGameSheetState extends State<_NewGameSheet> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const Text(
-              'NUOVA PARTITA',
+              strings.newGameHeading,
               style: TextStyle(
                 color: Color(0xFF63D8F5),
                 fontSize: 20,
@@ -1771,7 +1773,7 @@ class _NewGameSheetState extends State<_NewGameSheet> {
               width: double.infinity,
               child: FilledButton(
                 onPressed: () => widget.onStart(_format, _playerCount),
-                child: const Text('CONTINUA ALLA PREPARAZIONE'),
+                child: Text(strings.continuePreparation),
               ),
             ),
           ],
@@ -1801,7 +1803,7 @@ class _TableLayoutSheet extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const Text(
-              'DISPOSIZIONE DEL TAVOLO',
+              strings.tableLayoutHeading,
               style: TextStyle(
                 color: Color(0xFF63D8F5),
                 fontSize: 18,
@@ -1820,17 +1822,17 @@ class _TableLayoutSheet extends StatelessWidget {
                 children: [
                   RadioListTile<TableLayoutPreset>(
                     value: TableLayoutPreset.oneColumn,
-                    title: Text('Una colonna'),
+                    title: Text(strings.oneColumn),
                     activeColor: Color(0xFF63D8F5),
                   ),
                   RadioListTile<TableLayoutPreset>(
                     value: TableLayoutPreset.twoColumns,
-                    title: Text('Due colonne'),
+                    title: Text(strings.twoColumns),
                     activeColor: Color(0xFF63D8F5),
                   ),
                   RadioListTile<TableLayoutPreset>(
                     value: TableLayoutPreset.threeColumns,
-                    title: Text('Tre colonne'),
+                    title: Text(strings.threeColumns),
                     activeColor: Color(0xFF63D8F5),
                   ),
                 ],
@@ -1863,7 +1865,7 @@ class _GameFinished extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             const Text(
-              'PARTITA TERMINATA',
+              strings.gameFinished,
               style: TextStyle(
                 color: Color(0xFF63D8F5),
                 fontSize: 20,

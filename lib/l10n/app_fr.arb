@@ -94,7 +94,6 @@
   "delete": "Supprimer",
   "saveProfileError": "Impossible d’enregistrer le profil : {error}",
   "deleteProfileError": "Impossible de supprimer le profil : {error}",
-  "loadProfilesError": "Impossible de charger les profils.",
   "retry": "Réessayer",
   "noSavedProfiles": "Aucun profil enregistré pour le moment.",
   "createProfileToStart": "Créez un profil pour commencer.",
@@ -127,6 +126,116 @@
     "placeholders": {
       "number": {
         "type": "int"
+      }
+    }
+  },
+  "historyTab": "Historique",
+  "statisticsTab": "Statistiques",
+  "refresh": "Actualiser",
+  "yourGames": "VOS PARTIES",
+  "archivedGames": "{count} parties archivées",
+  "allFormats": "Tous les formats",
+  "statusLabel": "Statut",
+  "allStatuses": "Tous les statuts",
+  "completed": "Terminées",
+  "abandoned": "Abandonnées",
+  "cancelled": "Annulées",
+  "noGamesFound": "Aucune partie trouvée",
+  "changeFilters": "Essayez de modifier les filtres ou terminez une nouvelle partie.",
+  "overview": "APERÇU",
+  "filterStats": "Filtrer les statistiques par format",
+  "gamesPlayed": "Parties jouées",
+  "rankedProfiles": "Profils classés",
+  "playerRanking": "CLASSEMENT DES JOUEURS",
+  "statsUnavailable": "Statistiques pas encore disponibles",
+  "associateProfiles": "Associez les profils aux joueurs et terminez quelques parties.",
+  "teams2hg": "ÉQUIPES 2HG",
+  "statsNote": "Les statistiques personnelles incluent uniquement les parties où le joueur était associé à un profil. Les parties 2HG comptent comme résultats d’équipe.",
+  "noStats": "Aucune statistique disponible.",
+  "close": "Fermer",
+  "result": "RÉSULTAT",
+  "participants": "Participants",
+  "exits": "ÉLIMINATIONS ET ABANDONS",
+  "actionHistory": "HISTORIQUE DES ACTIONS",
+  "teams": "ÉQUIPES",
+  "loadHistoryError": "Impossible de charger l’historique",
+  "resumePreparation": "Continuer la préparation",
+  "resumeGame": "Reprendre la partie",
+  "dbInitError": "Impossible d’initialiser la base de données",
+  "saveGameError": "Impossible d’enregistrer la partie. Les données ne sont peut-être pas à jour.",
+  "selectCommanderImages": "Sélectionnez l’image de chaque Commander avant de commencer.",
+  "profileFor": "Profil de {name}",
+  "profileLabel": "Profil",
+  "guest": "Invité / Aucun profil",
+  "confirm": "Confirmer",
+  "startingLife": "Points de vie initiaux",
+  "minPlayers": "Nombre minimum de joueurs",
+  "maxPlayers": "Nombre maximum de joueurs",
+  "commanderPoisonRules": "Règles Commander et poison",
+  "customRules": "Règles personnalisées (une par ligne)",
+  "saveConfig": "Enregistrer la configuration",
+  "cancelGameQuestion": "Annuler la partie ?",
+  "cancelGameHelp": "La partie sera enregistrée comme abandonnée. Vous pourrez ensuite choisir le format d’une nouvelle partie.",
+  "continuePlaying": "Continuer à jouer",
+  "cancelGame": "Annuler la partie",
+  "cancelGameTooltip": "Annuler la partie",
+  "noPlayer": "Aucun joueur",
+  "rotatePlayer": "Faire pivoter le joueur",
+  "restoreOrientation": "Rétablir l’orientation",
+  "playerMenu": "Menu du joueur",
+  "eliminated": "ÉLIMINÉ",
+  "playerOut": "Le joueur est hors de la partie.",
+  "poisonCounters": "COMPTEURS DE POISON",
+  "teamTotal": "Total de l’équipe : {value}",
+  "total": "Total : {value}",
+  "teamPoison": "Poison de l’équipe",
+  "poison": "Poison",
+  "commanderDamage": "DÉGÂTS DE COMMANDER REÇUS",
+  "noOpponentCommander": "Aucun Commander adverse configuré.",
+  "withdrawPlayer": "Retirer le joueur",
+  "withdrawConfirm": "Confirmer le retrait ?",
+  "decrease": "Diminuer",
+  "increase": "Augmenter",
+  "newGameHeading": "NOUVELLE PARTIE",
+  "continuePreparation": "CONTINUER LA PRÉPARATION",
+  "tableLayoutHeading": "DISPOSITION DE LA TABLE",
+  "oneColumn": "Une colonne",
+  "twoColumns": "Deux colonnes",
+  "threeColumns": "Trois colonnes",
+  "gameFinished": "PARTIE TERMINÉE",
+  "@archivedGames": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@profileFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@teamTotal": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "@total": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "gameLoadProfilesError": "Impossible de charger les profils : {error}",
+  "@gameLoadProfilesError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
       }
     }
   }

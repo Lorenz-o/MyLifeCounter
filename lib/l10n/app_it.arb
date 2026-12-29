@@ -58,7 +58,7 @@
   "teamsLabel": "Squadre",
   "enabled": "Attive",
   "disabled": "Disattive",
-  "sharedLife": "Vita condivisa",
+  "sharedLife": "Punti vita condivisi",
   "commanderLabel": "Commander",
   "additionalRules": "Regole aggiuntive",
   "playerCount": "Numero giocatori",
@@ -94,7 +94,6 @@
   "delete": "Elimina",
   "saveProfileError": "Impossibile salvare il profilo: {error}",
   "deleteProfileError": "Impossibile eliminare il profilo: {error}",
-  "loadProfilesError": "Impossibile caricare i profili.",
   "retry": "Riprova",
   "noSavedProfiles": "Non ci sono ancora profili salvati.",
   "createProfileToStart": "Crea un profilo per iniziare.",
@@ -127,6 +126,116 @@
     "placeholders": {
       "number": {
         "type": "int"
+      }
+    }
+  },
+  "historyTab": "Storico",
+  "statisticsTab": "Statistiche",
+  "refresh": "Aggiorna",
+  "yourGames": "LE TUE PARTITE",
+  "archivedGames": "{count} partite archiviate",
+  "allFormats": "Tutti i formati",
+  "statusLabel": "Stato",
+  "allStatuses": "Tutti gli stati",
+  "completed": "Completate",
+  "abandoned": "Abbandonate",
+  "cancelled": "Annullate",
+  "noGamesFound": "Nessuna partita trovata",
+  "changeFilters": "Prova a cambiare i filtri o completa una nuova partita.",
+  "overview": "PANORAMICA",
+  "filterStats": "Filtra statistiche per formato",
+  "gamesPlayed": "Partite giocate",
+  "rankedProfiles": "Profili in classifica",
+  "playerRanking": "CLASSIFICA GIOCATORI",
+  "statsUnavailable": "Statistiche non ancora disponibili",
+  "associateProfiles": "Associa i profili ai giocatori e completa alcune partite.",
+  "teams2hg": "SQUADRE 2HG",
+  "statsNote": "Le statistiche personali includono solo le partite in cui il giocatore era associato a un profilo. Le partite 2HG sono conteggiate come risultati di squadra.",
+  "noStats": "Nessuna statistica disponibile.",
+  "close": "Chiudi",
+  "result": "RISULTATO",
+  "participants": "Partecipanti",
+  "exits": "ELIMINAZIONI E RITIRI",
+  "actionHistory": "CRONOLOGIA AZIONI",
+  "teams": "SQUADRE",
+  "loadHistoryError": "Impossibile caricare lo storico",
+  "resumePreparation": "Continua preparazione",
+  "resumeGame": "Riprendi partita",
+  "dbInitError": "Impossibile inizializzare il database",
+  "saveGameError": "Impossibile salvare la partita. I dati potrebbero non essere aggiornati.",
+  "selectCommanderImages": "Seleziona l’immagine di tutti i Commander prima di iniziare.",
+  "profileFor": "Profilo di {name}",
+  "profileLabel": "Profilo",
+  "guest": "Ospite / Nessun profilo",
+  "confirm": "Conferma",
+  "startingLife": "Punti vita iniziali",
+  "minPlayers": "Min giocatori",
+  "maxPlayers": "Max giocatori",
+  "commanderPoisonRules": "Regole Commander e veleno",
+  "customRules": "Regole personalizzate (una per riga)",
+  "saveConfig": "Salva configurazione",
+  "cancelGameQuestion": "Annullare la partita?",
+  "cancelGameHelp": "La partita verrà registrata come abbandonata. Potrai poi scegliere il formato per una nuova partita.",
+  "continuePlaying": "Continua a giocare",
+  "cancelGame": "Annulla partita",
+  "cancelGameTooltip": "Annulla partita",
+  "noPlayer": "Nessun giocatore",
+  "rotatePlayer": "Ruota giocatore",
+  "restoreOrientation": "Ripristina orientamento",
+  "playerMenu": "Menu giocatore",
+  "eliminated": "ELIMINATO",
+  "playerOut": "Giocatore fuori dalla partita.",
+  "poisonCounters": "CONTATORI VELENO",
+  "teamTotal": "Totale squadra: {value}",
+  "total": "Totale: {value}",
+  "teamPoison": "Veleno squadra",
+  "poison": "Veleno",
+  "commanderDamage": "DANNI COMMANDER RICEVUTI",
+  "noOpponentCommander": "Nessun comandante avversario configurato.",
+  "withdrawPlayer": "Ritira giocatore",
+  "withdrawConfirm": "Confermi il ritiro?",
+  "decrease": "Diminuisci",
+  "increase": "Aumenta",
+  "newGameHeading": "NUOVA PARTITA",
+  "continuePreparation": "CONTINUA ALLA PREPARAZIONE",
+  "tableLayoutHeading": "DISPOSIZIONE DEL TAVOLO",
+  "oneColumn": "Una colonna",
+  "twoColumns": "Due colonne",
+  "threeColumns": "Tre colonne",
+  "gameFinished": "PARTITA TERMINATA",
+  "@archivedGames": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@profileFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@teamTotal": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "@total": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "gameLoadProfilesError": "Impossibile caricare i profili: {error}",
+  "@gameLoadProfilesError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
       }
     }
   }

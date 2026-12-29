@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../../../../generated/l10n/app_localizations.dart';
 
 import '../../../game/data/game_session_repository.dart';
 import '../../../game/domain/game.dart';
@@ -73,6 +74,8 @@ class _HistoryStatisticsScreenState extends State<HistoryStatisticsScreen>
         return true;
       }).toList();
 
+  AppLocalizations get strings => AppLocalizations.of(context)!;
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -81,7 +84,7 @@ class _HistoryStatisticsScreenState extends State<HistoryStatisticsScreen>
         backgroundColor: const Color(0xFF101D2B),
         foregroundColor: Colors.white,
         title: const Text(
-          'Storico e statistiche',
+          strings.historyAndStatistics,
           style: TextStyle(fontWeight: FontWeight.bold),
         ),
         bottom: TabBar(
@@ -90,13 +93,13 @@ class _HistoryStatisticsScreenState extends State<HistoryStatisticsScreen>
           labelColor: const Color(0xFF63D8F5),
           unselectedLabelColor: Colors.white60,
           tabs: const [
-            Tab(icon: Icon(Icons.history), text: 'Storico'),
-            Tab(icon: Icon(Icons.query_stats), text: 'Statistiche'),
+            Tab(icon: Icon(Icons.history), text: strings.historyTab),
+            Tab(icon: Icon(Icons.query_stats), text: strings.statisticsTab),
           ],
         ),
         actions: [
           IconButton(
-            tooltip: 'Aggiorna',
+            tooltip: strings.refresh,
             onPressed: _loadHistory,
             icon: const Icon(Icons.refresh),
           ),
@@ -127,7 +130,7 @@ class _HistoryStatisticsScreenState extends State<HistoryStatisticsScreen>
         padding: const EdgeInsets.all(16),
         children: [
           const Text(
-            'LE TUE PARTITE',
+            strings.yourGames,
             style: TextStyle(
               color: Color(0xFF63D8F5),
               fontSize: 12,
@@ -137,7 +140,7 @@ class _HistoryStatisticsScreenState extends State<HistoryStatisticsScreen>
           ),
           const SizedBox(height: 4),
           Text(
-            '${_games.length} partite archiviate',
+            strings.archivedGames(_games.length),
             style: const TextStyle(color: Colors.white60, fontSize: 12),
           ),
           const SizedBox(height: 14),
@@ -151,7 +154,7 @@ class _HistoryStatisticsScreenState extends State<HistoryStatisticsScreen>
                   initialValue: _formatFilter,
                   isExpanded: true,
                   decoration: const InputDecoration(
-                    labelText: 'Formato',
+                    labelText: strings.formatLabel,
                     contentPadding: EdgeInsets.symmetric(
                       horizontal: 12,
                       vertical: 10,
@@ -160,7 +163,7 @@ class _HistoryStatisticsScreenState extends State<HistoryStatisticsScreen>
                   items: [
                     const DropdownMenuItem<GameFormat?>(
                       value: null,
-                      child: Text('Tutti i formati'),
+                      child: Text(strings.allFormats),
                     ),
                     ...GameFormat.values.map(
                       (format) => DropdownMenuItem<GameFormat?>(
@@ -178,7 +181,7 @@ class _HistoryStatisticsScreenState extends State<HistoryStatisticsScreen>
                   initialValue: _statusFilter,
                   isExpanded: true,
                   decoration: const InputDecoration(
-                    labelText: 'Stato',
+                    labelText: strings.statusLabel,
                     contentPadding: EdgeInsets.symmetric(
                       horizontal: 12,
                       vertical: 10,
@@ -187,19 +190,19 @@ class _HistoryStatisticsScreenState extends State<HistoryStatisticsScreen>
                   items: const [
                     DropdownMenuItem<GameStatus?>(
                       value: null,
-                      child: Text('Tutti gli stati'),
+                      child: Text(strings.allStatuses),
                     ),
                     DropdownMenuItem<GameStatus?>(
                       value: GameStatus.completed,
-                      child: Text('Completate'),
+                      child: Text(strings.completed),
                     ),
                     DropdownMenuItem<GameStatus?>(
                       value: GameStatus.abandoned,
-                      child: Text('Abbandonate'),
+                      child: Text(strings.abandoned),
                     ),
                     DropdownMenuItem<GameStatus?>(
                       value: GameStatus.cancelled,
-                      child: Text('Annullate'),
+                      child: Text(strings.cancelled),
                     ),
                   ],
                   onChanged: (value) => setState(() => _statusFilter = value),
@@ -211,8 +214,8 @@ class _HistoryStatisticsScreenState extends State<HistoryStatisticsScreen>
           if (games.isEmpty)
             const _EmptyState(
               icon: Icons.sports_esports_outlined,
-              title: 'Nessuna partita trovata',
-              message: 'Prova a cambiare i filtri o completa una nuova partita.',
+              title: strings.noGamesFound,
+              message: strings.changeFilters,
             )
           else
             ...games.map(
@@ -291,7 +294,7 @@ class _HistoryStatisticsScreenState extends State<HistoryStatisticsScreen>
         padding: const EdgeInsets.all(16),
         children: [
           const Text(
-            'PANORAMICA',
+            strings.overview,
             style: TextStyle(
               color: Color(0xFF63D8F5),
               fontSize: 12,
@@ -304,7 +307,7 @@ class _HistoryStatisticsScreenState extends State<HistoryStatisticsScreen>
             initialValue: _statisticsFormatFilter,
             isExpanded: true,
             decoration: const InputDecoration(
-              labelText: 'Filtra statistiche per formato',
+              labelText: strings.filterStats,
               contentPadding: EdgeInsets.symmetric(
                 horizontal: 12,
                 vertical: 10,
@@ -313,7 +316,7 @@ class _HistoryStatisticsScreenState extends State<HistoryStatisticsScreen>
             items: [
               const DropdownMenuItem<GameFormat?>(
                 value: null,
-                child: Text('Tutti i formati'),
+                child: Text(strings.allFormats),
               ),
               ...GameFormat.values.map(
                 (format) => DropdownMenuItem<GameFormat?>(
@@ -337,25 +340,25 @@ class _HistoryStatisticsScreenState extends State<HistoryStatisticsScreen>
                 children: [
                   _MetricCard(
                     width: width,
-                    label: 'Partite giocate',
+                    label: strings.gamesPlayed,
                     value: '${scopedCompleted.length}',
                     icon: Icons.sports_esports_outlined,
                   ),
                   _MetricCard(
                     width: width,
-                    label: 'Profili in classifica',
+                    label: strings.rankedProfiles,
                     value: '${players.length}',
                     icon: Icons.people_outline,
                   ),
                   _MetricCard(
                     width: width,
-                    label: 'Abbandonate',
+                    label: strings.abandoned,
                     value: '$abandoned',
                     icon: Icons.exit_to_app,
                   ),
                   _MetricCard(
                     width: width,
-                    label: 'Annullate',
+                    label: strings.cancelled,
                     value: '$cancelled',
                     icon: Icons.cancel_outlined,
                   ),
@@ -364,13 +367,13 @@ class _HistoryStatisticsScreenState extends State<HistoryStatisticsScreen>
             },
           ),
           const SizedBox(height: 24),
-          const _SectionTitle(title: 'CLASSIFICA GIOCATORI'),
+          const _SectionTitle(title: strings.playerRanking),
           const SizedBox(height: 8),
           if (players.isEmpty)
             const _EmptyState(
               icon: Icons.emoji_events_outlined,
-              title: 'Statistiche non ancora disponibili',
-              message: 'Associa i profili ai giocatori e completa alcune partite.',
+              title: strings.statsUnavailable,
+              message: strings.associateProfiles,
             )
           else
             ...players.asMap().entries.map(
@@ -390,7 +393,7 @@ class _HistoryStatisticsScreenState extends State<HistoryStatisticsScreen>
             ),
           if (teams.isNotEmpty) ...[
             const SizedBox(height: 24),
-            const _SectionTitle(title: 'SQUADRE 2HG'),
+            const _SectionTitle(title: strings.teams2hg),
             const SizedBox(height: 8),
             ...teams.map(
               (team) => _TeamRankingTile(team: team),
@@ -398,7 +401,7 @@ class _HistoryStatisticsScreenState extends State<HistoryStatisticsScreen>
           ],
           const SizedBox(height: 20),
           const Text(
-            'Le statistiche personali includono solo le partite in cui il giocatore era associato a un profilo. Le partite 2HG sono conteggiate come risultati di squadra.',
+            strings.statsNote,
             style: TextStyle(color: Colors.white38, fontSize: 11),
           ),
         ],
@@ -423,7 +426,7 @@ class _HistoryStatisticsScreenState extends State<HistoryStatisticsScreen>
           width: 420,
           child: SingleChildScrollView(
             child: formatStats.isEmpty
-                ? const Text('Nessuna statistica disponibile.')
+                ? Text(strings.noStats)
                 : Column(
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -446,7 +449,7 @@ class _HistoryStatisticsScreenState extends State<HistoryStatisticsScreen>
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('Chiudi'),
+            child: Text(strings.close),
           ),
         ],
       ),
@@ -476,7 +479,7 @@ class _HistoryStatisticsScreenState extends State<HistoryStatisticsScreen>
                 const SizedBox(height: 16),
                 if (game.isCompleted) ...[
                   const Text(
-                    'RISULTATO',
+                    strings.result,
                     style: TextStyle(
                       color: Color(0xFF63D8F5),
                       fontWeight: FontWeight.bold,
@@ -516,7 +519,7 @@ class _HistoryStatisticsScreenState extends State<HistoryStatisticsScreen>
                     }),
                 ] else ...[
                   const Text(
-                    'Partecipanti',
+                    strings.participants,
                     style: TextStyle(
                       color: Color(0xFF63D8F5),
                       fontWeight: FontWeight.bold,
@@ -537,7 +540,7 @@ class _HistoryStatisticsScreenState extends State<HistoryStatisticsScreen>
                 if (game.exitEvents.isNotEmpty) ...[
                   const SizedBox(height: 16),
                   const Text(
-                    'ELIMINAZIONI E RITIRI',
+                    strings.exits,
                     style: TextStyle(
                       color: Color(0xFF63D8F5),
                       fontWeight: FontWeight.bold,
@@ -572,7 +575,7 @@ class _HistoryStatisticsScreenState extends State<HistoryStatisticsScreen>
                       children: [
                         const SizedBox(height: 16),
                         const Text(
-                          'CRONOLOGIA AZIONI',
+                          strings.actionHistory,
                           style: TextStyle(
                             color: Color(0xFF63D8F5),
                             fontWeight: FontWeight.bold,
@@ -598,7 +601,7 @@ class _HistoryStatisticsScreenState extends State<HistoryStatisticsScreen>
                 if (game.teams.isNotEmpty) ...[
                   const SizedBox(height: 12),
                   const Text(
-                    'SQUADRE',
+                    strings.teams,
                     style: TextStyle(
                       color: Color(0xFF63D8F5),
                       fontWeight: FontWeight.bold,
@@ -622,7 +625,7 @@ class _HistoryStatisticsScreenState extends State<HistoryStatisticsScreen>
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('Chiudi'),
+            child: Text(strings.close),
           ),
         ],
       ),
@@ -956,7 +959,7 @@ class _ErrorState extends StatelessWidget {
             const Icon(Icons.error_outline, color: Color(0xFFE78383), size: 40),
             const SizedBox(height: 12),
             const Text(
-              'Impossibile caricare lo storico',
+              strings.loadHistoryError,
               style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 6),
@@ -966,7 +969,7 @@ class _ErrorState extends StatelessWidget {
               style: const TextStyle(color: Colors.white54, fontSize: 12),
             ),
             const SizedBox(height: 16),
-            FilledButton(onPressed: onRetry, child: const Text('Riprova')),
+            FilledButton(onPressed: onRetry, child: Text(strings.retry)),
           ],
         ),
       ),

@@ -63,7 +63,7 @@
   "additionalRules": "Regras adicionais",
   "playerCount": "Número de jogadores",
   "preparationEditHint": "Podes alterar o número de jogadores dentro dos limites definidos e personalizar as opções antes de começar.",
-  "teamMode": "Modo de equipa",
+  "teamMode": "Modo de equipas",
   "chooseCommanderImage": "Escolher imagem do Commander {count}",
   "changeCommanderImage": "Alterar imagem do Commander {count}",
   "startGame": "Iniciar jogo",
@@ -94,7 +94,6 @@
   "delete": "Eliminar",
   "saveProfileError": "Não foi possível guardar o perfil: {error}",
   "deleteProfileError": "Não foi possível eliminar o perfil: {error}",
-  "loadProfilesError": "Não foi possível carregar os perfis.",
   "retry": "Tentar novamente",
   "noSavedProfiles": "Ainda não existem perfis guardados.",
   "createProfileToStart": "Cria um perfil para começar.",
@@ -127,6 +126,116 @@
     "placeholders": {
       "number": {
         "type": "int"
+      }
+    }
+  },
+  "historyTab": "Histórico",
+  "statisticsTab": "Estatísticas",
+  "refresh": "Atualizar",
+  "yourGames": "OS TEUS JOGOS",
+  "archivedGames": "{count} jogos arquivados",
+  "allFormats": "Todos os formatos",
+  "statusLabel": "Estado",
+  "allStatuses": "Todos os estados",
+  "completed": "Concluídas",
+  "abandoned": "Abandonadas",
+  "cancelled": "Canceladas",
+  "noGamesFound": "Nenhum jogo encontrado",
+  "changeFilters": "Experimenta alterar os filtros ou termina um novo jogo.",
+  "overview": "VISÃO GERAL",
+  "filterStats": "Filtrar estatísticas por formato",
+  "gamesPlayed": "Jogos disputados",
+  "rankedProfiles": "Perfis no ranking",
+  "playerRanking": "CLASSIFICAÇÃO DE JOGADORES",
+  "statsUnavailable": "Estatísticas ainda não disponíveis",
+  "associateProfiles": "Associa perfis aos jogadores e termina algumas partidas.",
+  "teams2hg": "EQUIPAS 2HG",
+  "statsNote": "As estatísticas pessoais incluem apenas jogos em que o jogador estava associado a um perfil. Os jogos 2HG contam como resultados de equipa.",
+  "noStats": "Sem estatísticas disponíveis.",
+  "close": "Fechar",
+  "result": "RESULTADO",
+  "participants": "Participantes",
+  "exits": "ELIMINAÇÕES E DESISTÊNCIAS",
+  "actionHistory": "HISTÓRICO DE AÇÕES",
+  "teams": "EQUIPAS",
+  "loadHistoryError": "Não foi possível carregar o histórico",
+  "resumePreparation": "Continuar preparação",
+  "resumeGame": "Retomar jogo",
+  "dbInitError": "Não foi possível inicializar a base de dados",
+  "saveGameError": "Não foi possível guardar o jogo. Os dados podem não estar atualizados.",
+  "selectCommanderImages": "Seleciona a imagem de todos os Commander antes de começar.",
+  "profileFor": "Perfil de {name}",
+  "profileLabel": "Perfil",
+  "guest": "Convidado / Sem perfil",
+  "confirm": "Confirmar",
+  "startingLife": "Pontos de vida iniciais",
+  "minPlayers": "Mínimo de jogadores",
+  "maxPlayers": "Máximo de jogadores",
+  "commanderPoisonRules": "Regras de Commander e veneno",
+  "customRules": "Regras personalizadas (uma por linha)",
+  "saveConfig": "Guardar configuração",
+  "cancelGameQuestion": "Cancelar o jogo?",
+  "cancelGameHelp": "O jogo será registado como abandonado. Depois poderás escolher o formato de um novo jogo.",
+  "continuePlaying": "Continuar a jogar",
+  "cancelGame": "Cancelar jogo",
+  "cancelGameTooltip": "Cancelar jogo",
+  "noPlayer": "Nenhum jogador",
+  "rotatePlayer": "Rodar jogador",
+  "restoreOrientation": "Restaurar orientação",
+  "playerMenu": "Menu do jogador",
+  "eliminated": "ELIMINADO",
+  "playerOut": "O jogador está fora do jogo.",
+  "poisonCounters": "CONTADORES DE VENENO",
+  "teamTotal": "Total da equipa: {value}",
+  "total": "Total: {value}",
+  "teamPoison": "Veneno da equipa",
+  "poison": "Veneno",
+  "commanderDamage": "DANO DE COMMANDER RECEBIDO",
+  "noOpponentCommander": "Nenhum Commander adversário configurado.",
+  "withdrawPlayer": "Retirar jogador",
+  "withdrawConfirm": "Confirmar desistência?",
+  "decrease": "Diminuir",
+  "increase": "Aumentar",
+  "newGameHeading": "NOVO JOGO",
+  "continuePreparation": "CONTINUAR PARA A PREPARAÇÃO",
+  "tableLayoutHeading": "DISPOSIÇÃO DA MESA",
+  "oneColumn": "Uma coluna",
+  "twoColumns": "Duas colunas",
+  "threeColumns": "Três colunas",
+  "gameFinished": "JOGO TERMINADO",
+  "@archivedGames": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@profileFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@teamTotal": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "@total": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "gameLoadProfilesError": "Não foi possível carregar os perfis: {error}",
+  "@gameLoadProfilesError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
       }
     }
   }
