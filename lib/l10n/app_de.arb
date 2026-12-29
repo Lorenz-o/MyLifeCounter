@@ -37,5 +37,51 @@
         "type": "int"
       }
     }
+  },
+  "cardImages": "Kartenbilder",
+  "searchCard": "Karte suchen…",
+  "setCodeHint": "Set-Code (z. B. mkm)",
+  "language": "Sprache",
+  "allLanguages": "Alle",
+  "applyFilters": "Filter anwenden",
+  "noImagesFound": "Keine Kartenbilder gefunden",
+  "loadMoreImages": "Weitere Bilder laden",
+  "gamePreparation": "Spielvorbereitung",
+  "preparationDescription": "Überprüfe Format und Spieler. Das Spiel beginnt erst nach deiner Bestätigung.",
+  "formatLabel": "Format",
+  "playersLabel": "Spieler",
+  "startingLifeLabel": "Startlebenspunkte",
+  "customizeCasual": "Casual anpassen",
+  "customizeCustom": "Custom anpassen",
+  "advancedConfiguration": "Erweiterte Einstellungen",
+  "playerRange": "Spieleranzahl",
+  "teamsLabel": "Teams",
+  "enabled": "Aktiviert",
+  "disabled": "Deaktiviert",
+  "sharedLife": "Geteilte Lebenspunkte",
+  "commanderLabel": "Commander",
+  "additionalRules": "Zusätzliche Regeln",
+  "playerCount": "Anzahl der Spieler",
+  "preparationEditHint": "Du kannst die Spieleranzahl innerhalb der festgelegten Grenzen ändern und die Einstellungen vor dem Start anpassen.",
+  "teamMode": "Teammodus",
+  "chooseCommanderImage": "Commander-Bild {count} auswählen",
+  "changeCommanderImage": "Commander-Bild {count} ändern",
+  "startGame": "Spiel starten",
+  "cancelPreparation": "Vorbereitung abbrechen",
+  "editProfile": "Profil bearbeiten",
+  "linkProfile": "Profil verknüpfen",
+  "@chooseCommanderImage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@changeCommanderImage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

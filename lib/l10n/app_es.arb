@@ -37,5 +37,51 @@
         "type": "int"
       }
     }
+  },
+  "cardImages": "Imágenes de cartas",
+  "searchCard": "Buscar una carta…",
+  "setCodeHint": "Código de edición (p. ej., mkm)",
+  "language": "Idioma",
+  "allLanguages": "Todos",
+  "applyFilters": "Aplicar filtros",
+  "noImagesFound": "No se encontraron imágenes",
+  "loadMoreImages": "Cargar más imágenes",
+  "gamePreparation": "Preparación de partida",
+  "preparationDescription": "Revisa el formato y los jugadores. La partida comenzará cuando confirmes.",
+  "formatLabel": "Formato",
+  "playersLabel": "Jugadores",
+  "startingLifeLabel": "Puntos de vida iniciales",
+  "customizeCasual": "Personalizar Casual",
+  "customizeCustom": "Personalizar Custom",
+  "advancedConfiguration": "Configuración avanzada",
+  "playerRange": "Límite de jugadores",
+  "teamsLabel": "Equipos",
+  "enabled": "Activados",
+  "disabled": "Desactivados",
+  "sharedLife": "Vida compartida",
+  "commanderLabel": "Commander",
+  "additionalRules": "Reglas adicionales",
+  "playerCount": "Número de jugadores",
+  "preparationEditHint": "Puedes cambiar el número de jugadores dentro de los límites configurados y personalizar los ajustes antes de empezar.",
+  "teamMode": "Modo por equipos",
+  "chooseCommanderImage": "Elegir imagen de Commander {count}",
+  "changeCommanderImage": "Cambiar imagen de Commander {count}",
+  "startGame": "Iniciar partida",
+  "cancelPreparation": "Cancelar preparación",
+  "editProfile": "Editar perfil",
+  "linkProfile": "Vincular perfil",
+  "@chooseCommanderImage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@changeCommanderImage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

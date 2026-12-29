@@ -5,6 +5,7 @@ import '../data/card_catalog_repository.dart';
 import '../data/card_image_cache.dart';
 import '../domain/card_catalog_entry.dart';
 import '../domain/card_printing.dart';
+import '../../../generated/l10n/app_localizations.dart';
 
 /// Image-first browser for locally imported Magic printings.
 class CardCatalogBrowser extends StatefulWidget {
@@ -67,15 +68,17 @@ class _CardCatalogBrowserState extends State<CardCatalogBrowser> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Immagini carte')),
+  Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context)!;
+    return Scaffold(
+    appBar: AppBar(title: Text(strings.cardImages)),
     body: Column(children: [
       Padding(
         padding: const EdgeInsets.fromLTRB(12, 12, 12, 4),
         child: TextField(
           controller: _query,
           decoration: InputDecoration(
-            hintText: 'Cerca una carta…',
+            hintText: strings.searchCard,
             prefixIcon: const Icon(Icons.search),
             suffixIcon: IconButton(
               onPressed: () { _query.clear(); _load(reset: true); },
@@ -91,15 +94,15 @@ class _CardCatalogBrowserState extends State<CardCatalogBrowser> {
           Expanded(child: TextField(
             controller: _set,
             textCapitalization: TextCapitalization.characters,
-            decoration: const InputDecoration(hintText: 'Set (es. mkm)'),
+            decoration: InputDecoration(hintText: strings.setCodeHint),
             onSubmitted: (_) => _load(reset: true),
           )),
           const SizedBox(width: 8),
           DropdownButton<String?>(
             value: _language,
-            hint: const Text('Lingua'),
-            items: const [
-              DropdownMenuItem(value: null, child: Text('Tutte')),
+            hint: Text(strings.language),
+            items: [
+              DropdownMenuItem(value: null, child: Text(strings.allLanguages)),
               DropdownMenuItem(value: 'en', child: Text('EN')),
               DropdownMenuItem(value: 'it', child: Text('IT')),
               DropdownMenuItem(value: 'ja', child: Text('JA')),
@@ -111,7 +114,7 @@ class _CardCatalogBrowserState extends State<CardCatalogBrowser> {
             onChanged: (value) { setState(() => _language = value); _load(reset: true); },
           ),
           IconButton(
-            tooltip: 'Applica filtri',
+            tooltip: strings.applyFilters,
             onPressed: () => _load(reset: true),
             icon: const Icon(Icons.filter_alt),
           ),
@@ -124,7 +127,7 @@ class _CardCatalogBrowserState extends State<CardCatalogBrowser> {
       Expanded(child: _entries.isEmpty && _loading
         ? const Center(child: CircularProgressIndicator())
         : _entries.isEmpty
-          ? const Center(child: Text('Nessuna immagine trovata'))
+          ? Center(child: Text(strings.noImagesFound))
           : GridView.builder(
             padding: const EdgeInsets.all(8),
             gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
@@ -147,11 +150,12 @@ class _CardCatalogBrowserState extends State<CardCatalogBrowser> {
         child: TextButton.icon(
           onPressed: () => _load(),
           icon: const Icon(Icons.expand_more),
-          label: const Text('Carica altre immagini'),
+          label: Text(strings.loadMoreImages),
         ),
       ),
     ]),
   );
+  }
 }
 
 class _CardImageTile extends StatelessWidget {
