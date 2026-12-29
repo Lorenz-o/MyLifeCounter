@@ -274,7 +274,7 @@ class GameSessionController extends ChangeNotifier {
               ? (i < 2 ? 'team-1' : 'team-2')
               : null,
           commanderIds: next.configuration.commanderEnabled
-              ? ['commander-$id']
+              ? ['commander-slot:$id:0']
               : const [],
         ),
       );
@@ -410,7 +410,7 @@ class GameSessionController extends ChangeNotifier {
         id: playerId,
         displayName: 'Giocatore $playerNumber',
         commanderIds: updated.configuration.commanderEnabled
-            ? ['commander-$playerId']
+            ? ['commander-slot:$playerId:0']
             : const [],
       ),
     );
@@ -754,6 +754,22 @@ class GameSessionController extends ChangeNotifier {
     _game = game.setPlayerCommanderCount(
       playerId: playerId,
       count: count,
+    );
+    _schedulePersistence();
+    notifyListeners();
+  }
+
+  /// Assegna l'identità Oracle della carta scelta a uno slot Commander.
+  void setPlayerCommanderId({
+    required String playerId,
+    required int slot,
+    required String oracleId,
+  }) {
+    _ensureActive();
+    _game = game.setPlayerCommanderId(
+      playerId: playerId,
+      slot: slot,
+      oracleId: oracleId,
     );
     _schedulePersistence();
     notifyListeners();
