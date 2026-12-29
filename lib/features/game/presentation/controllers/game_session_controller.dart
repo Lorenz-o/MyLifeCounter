@@ -764,6 +764,22 @@ class GameSessionController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Assegna l'identità Oracle della carta scelta a uno slot Commander.
+  void setPlayerCommanderId({
+    required String playerId,
+    required int slot,
+    required String oracleId,
+  }) {
+    _ensureActive();
+    _game = game.setPlayerCommanderId(
+      playerId: playerId,
+      slot: slot,
+      oracleId: oracleId,
+    );
+    _schedulePersistence();
+    notifyListeners();
+  }
+
   void updatePlayerProfile({
     required String gamePlayerId,
     required String? profileId,
