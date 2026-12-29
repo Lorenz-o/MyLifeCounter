@@ -203,6 +203,11 @@ class GameSessionController extends ChangeNotifier {
     if (!game.isPreparing) {
       throw StateError('La partita non è in preparazione.');
     }
+    if (game.configuration.commanderEnabled &&
+        game.players.any((player) => player.commanderIds.isEmpty ||
+            player.commanderIds.any((id) => id.startsWith('commander-slot:')))) {
+      throw StateError('Seleziona l’immagine di tutti i Commander prima di iniziare.');
+    }
 
     _game = game.start(startedAt: DateTime.now());
 
