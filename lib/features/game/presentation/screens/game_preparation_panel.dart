@@ -285,42 +285,6 @@ class GamePreparationPanel extends StatelessWidget {
                               teamIndex,
                             ),
                     ),
-                  if (configuration.commanderEnabled)
-                    for (var playerIndex = 0;
-                        playerIndex < game.players.length;
-                        playerIndex++)
-                      Padding(
-                        padding: const EdgeInsets.only(left: 42, bottom: 8),
-                        child: Wrap(
-                          spacing: 8,
-                          children: [
-                            for (var slot = 0;
-                                slot < game.players[playerIndex].commanderIds.length;
-                                slot++)
-                              OutlinedButton.icon(
-                                onPressed: onSelectCommander == null
-                                    ? null
-                                    : () => onSelectCommander!(
-                                        game.players[playerIndex].id,
-                                        slot,
-                                      ),
-                                icon: Icon(
-                                  game.players[playerIndex].commanderIds[slot]
-                                          .startsWith('commander-slot:')
-                                      ? Icons.add_photo_alternate_outlined
-                                      : Icons.check_circle_outline,
-                                  size: 16,
-                                ),
-                                label: Text(
-                                  game.players[playerIndex].commanderIds[slot]
-                                          .startsWith('commander-slot:')
-                                      ? strings.chooseCommanderImage(slot + 1)
-                                      : strings.changeCommanderImage(slot + 1),
-                                ),
-                              ),
-                          ],
-                        ),
-                      ),
                   const SizedBox(height: 26),
                   SizedBox(
                     width: double.infinity,
@@ -510,14 +474,21 @@ class _PlayerPreparationRow extends StatelessWidget {
           ),
         ),
         if (onManageProfile != null)
-          IconButton(
-            tooltip: hasProfile ? strings.editProfile : strings.linkProfile,
-            visualDensity: VisualDensity.compact,
+          TextButton.icon(
             onPressed: onManageProfile,
             icon: Icon(
               hasProfile ? Icons.person : Icons.person_add_alt_1,
-              color: const Color(0xFF63D8F5),
-              size: 19,
+              size: 17,
+            ),
+            label: Text(
+              hasProfile ? strings.editProfile : strings.linkProfile,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+            style: TextButton.styleFrom(
+              foregroundColor: const Color(0xFF63D8F5),
+              visualDensity: VisualDensity.compact,
+              padding: const EdgeInsets.symmetric(horizontal: 8),
             ),
           ),
       ],
