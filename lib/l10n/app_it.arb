@@ -475,5 +475,6 @@
         "type": "int"
       }
     }
-  }
+  },
+  "duplicateProfileNameError": "Esiste già un profilo con questo nome."
 }

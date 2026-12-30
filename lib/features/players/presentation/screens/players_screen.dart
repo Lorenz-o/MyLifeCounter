@@ -97,7 +97,13 @@ class _PlayersScreenState extends State<PlayersScreen> {
       setState(_reload);
     } catch (error) {
       if (!mounted) return;
-      _showError(strings.saveProfileError(strings.unexpectedError));
+      _showError(
+        strings.saveProfileError(
+          error.toString().contains('Esiste già un profilo con questo nome')
+              ? strings.duplicateProfileNameError
+              : strings.unexpectedError,
+        ),
+      );
     }
   }
 
