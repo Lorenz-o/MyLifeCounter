@@ -1943,52 +1943,52 @@ String _localizedGameError(Object error, AppLocalizations strings) {
   if (message.contains('Player has already withdrawn')) {
     return strings.playerAlreadyWithdrawnError;
   }
-  if (message.contains('La partita non è in preparazione')) {
+  if (message.contains('The game is not in preparation')) {
     return strings.gameNotPreparingError;
   }
-  if (message.contains('Non c’è una partita in corso da annullare')) {
+  if (message.contains('There is no game in progress to abandon')) {
     return strings.gameNotInProgressError;
   }
-  if (message.contains('È possibile annullare solo una preparazione')) {
+  if (message.contains('Only a game preparation can be cancelled')) {
     return strings.cancelPreparationOnlyError;
   }
-  if (message.contains('La modalità squadre richiede due squadre')) {
+  if (message.contains('Team mode requires exactly two teams')) {
     return strings.teamsRequireTwoError;
   }
-  if (message.contains('Non puoi svuotare una squadra')) {
+  if (message.contains('A team cannot be left empty')) {
     return strings.cannotRemoveLastTeamPlayerError;
   }
-  if (message.contains('Assegnazione squadre disponibile solo')) {
+  if (message.contains('Team assignment is available only')) {
     return strings.teamAssignmentUnavailableError;
   }
-  if (message.contains('Giocatore non assegnato a una squadra') ||
-      message.contains('Il giocatore da rimuovere non è assegnato a una squadra')) {
+  if (message.contains('This player is not assigned to a team') ||
+      message.contains('The player to remove is not assigned to a team')) {
     return strings.playerNotInTeamError;
   }
-  if (message.contains('Ogni squadra deve avere almeno un giocatore')) {
+  if (message.contains('Each team must have at least one player')) {
     return strings.eachTeamNeedsPlayerError;
   }
-  if (message.contains('La partita può essere configurata solo prima')) {
+  if (message.contains('The game can only be configured before it starts')) {
     return strings.gameCanOnlyConfigureBeforeStartError;
   }
-  if (message.contains('Questa personalizzazione è disponibile solo')) {
+  if (message.contains('This customization is available only')) {
     return strings.customizationOnlyCasualCustomError;
   }
-  if (message.contains('La sessione recuperata non è ripristinabile')) {
+  if (message.contains('The recovered session cannot be restored')) {
     return strings.recoveredSessionNotRestorableError;
   }
-  if (message.contains('La configurazione avanzata è disponibile solo')) {
+  if (message.contains('Advanced configuration is available only')) {
     return strings.advancedConfigurationOnlyError;
   }
-  if (message.contains('È già stato raggiunto il massimo di')) {
+  if (message.contains('The maximum number of players has been reached')) {
     final match = RegExp(r'È già stato raggiunto il massimo di (\d+) giocatori').firstMatch(message);
     return strings.maxPlayersReachedError(int.tryParse(match?.group(1) ?? '') ?? 0);
   }
-  if (message.contains('La partita deve avere almeno')) {
+  if (message.contains('The game must have at least')) {
     final match = RegExp(r'La partita deve avere almeno (\d+) giocatori').firstMatch(message);
     return strings.minPlayersRequiredError(int.tryParse(match?.group(1) ?? '') ?? 0);
   }
-  if (message.contains('Il numero di giocatori deve essere compreso tra')) {
+  if (message.contains('The number of players must be between')) {
     final match = RegExp(r'tra (\d+) e (\d+)').firstMatch(message);
     return strings.playerCountRangeError(
       int.tryParse(match?.group(1) ?? '') ?? 0,
