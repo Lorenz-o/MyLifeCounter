@@ -77,7 +77,7 @@ class _LanguageSettingsDialogState extends State<LanguageSettingsDialog> {
         });
       }
     } catch (error) {
-      if (mounted) setState(() => _importError = AppLocalizations.of(context)!.catalogImportFailed);
+      if (mounted) setState(() => _importError = AppLocalizations.of(context)!.unexpectedError);
     } finally {
       if (mounted) setState(() => _isImporting = false);
     }
