@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../domain/game.dart';
 import '../../domain/game_format.dart';
 import '../../../../generated/l10n/app_localizations.dart';
+import '../../../../l10n/default_name_localizer.dart';
 
 class GamePreparationPanel extends StatelessWidget {
   final Game game;
@@ -251,7 +252,7 @@ class GamePreparationPanel extends StatelessWidget {
                   index++)
                     _PlayerPreparationRow(
                       number: index + 1,
-                      name: game.players[index].displayName,
+                      name: localizedPlayerName(game.players[index].displayName, strings),
                       teamName: _teamNameForPlayer(
                         game,
                         game.players[index].id,
@@ -359,7 +360,7 @@ class GamePreparationPanel extends StatelessWidget {
     );
   }
 
-  String? _teamNameForPlayer(Game game, String playerId) {
+  String? _teamNameForPlayer(\n    Game game,\n    String playerId,\n    AppLocalizations strings,\n  ) {
     final player = game.players.firstWhere(
           (candidate) => candidate.id == playerId,
     );
@@ -368,7 +369,7 @@ class GamePreparationPanel extends StatelessWidget {
     if (teamId == null) return null;
 
     for (final team in game.teams) {
-      if (team.id == teamId) return team.name;
+      if (team.id == teamId) return localizedTeamName(team.name, strings);
     }
 
     return null;
