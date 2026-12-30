@@ -59,9 +59,12 @@
   "enabled": "Activées",
   "disabled": "Désactivées",
   "sharedLife": "Points de vie partagés",
-  "commanderNumber": "Commandant {number}",
+  "commanderNumber": "{player} — Commandant {number}",
   "@commanderNumber": {
     "placeholders": {
+      "player": {
+        "type": "String"
+      },
       "number": {
         "type": "int"
       }
