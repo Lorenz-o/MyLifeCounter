@@ -59,9 +59,12 @@
   "enabled": "Ativas",
   "disabled": "Desativadas",
   "sharedLife": "Vida partilhada",
-  "commanderNumber": "Comandante {number}",
+  "commanderNumber": "{player} — Comandante {number}",
   "@commanderNumber": {
     "placeholders": {
+      "player": {
+        "type": "String"
+      },
       "number": {
         "type": "int"
       }
