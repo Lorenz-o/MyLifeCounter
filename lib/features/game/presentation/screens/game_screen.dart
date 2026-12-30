@@ -1933,7 +1933,7 @@ String _localizedGameError(Object error, AppLocalizations strings) {
   if (message.contains('already assigned to another player')) {
     return strings.profileAlreadyAssignedError;
   }
-  if (message.contains('I profili possono essere modificati')) {
+  if (message.contains('Player profiles can only be edited')) {
     return strings.profileEditUnavailableError;
   }
   if (message.contains('Player is no longer active') ||
