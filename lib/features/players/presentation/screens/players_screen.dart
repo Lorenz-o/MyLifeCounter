@@ -89,7 +89,7 @@ class _PlayersScreenState extends State<PlayersScreen> {
             ],
           ),
         );
-      },,
+      },
     );
 
     nameController.dispose();
