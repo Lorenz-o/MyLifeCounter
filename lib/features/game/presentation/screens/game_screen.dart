@@ -496,7 +496,7 @@ class _GameScreenState extends State<GameScreen> {
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(strings.gameLoadProfilesError(error.toString())),
+          content: Text(strings.gameLoadProfilesError(strings.unexpectedError)),
         ),
       );
       return;
