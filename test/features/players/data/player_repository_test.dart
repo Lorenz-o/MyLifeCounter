@@ -87,6 +87,19 @@ void main() {
     expect(result, isNull);
   });
 
+  test('rejects duplicate profile names without relying on localized text', () async {
+    await playerRepository.save(
+      createPlayer(id: 'profile-1', name: 'Lorenzo'),
+    );
+
+    await expectLater(
+      playerRepository.save(
+        createPlayer(id: 'profile-2', name: '  lorenzo  '),
+      ),
+      throwsA(isA<DuplicatePlayerNameException>()),
+    );
+  });
+
   test('updates an existing profile without creating a duplicate', () async {
     final createdAt = DateTime(2026, 12, 1);
 
