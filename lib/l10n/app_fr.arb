@@ -10,12 +10,12 @@
   "appLanguage": "Langue de l’application",
   "systemDefault": "Langue de l’appareil",
   "cardCatalog": "Catalogue de cartes",
-  "catalogImportDescription": "Téléchargez toutes les impressions et langues de Scryfall pour une recherche hors ligne.",
-  "catalogImporting": "Importation : {count} impressions...",
-  "catalogImportCompleted": "Importation terminée : {count} impressions traitées.",
+  "catalogImportDescription": "Téléchargez toutes les éditions et langues de Scryfall pour une recherche hors ligne.",
+  "catalogImporting": "Importation : {count} éditions...",
+  "catalogImportCompleted": "Importation terminée : {count} éditions traitées.",
   "catalogImportFailed": "Échec de l’importation",
   "importCatalogButton": "Importer / mettre à jour le catalogue",
-  "catalogLocalCount": "Catalogue local : {count} impressions.",
+  "catalogLocalCount": "Catalogue local : {count} éditions.",
   "catalogImageNote": "Données des cartes fournies par Scryfall. Les images restent liées à leurs URL d’origine.",
   "@catalogImporting": {
     "placeholders": {
