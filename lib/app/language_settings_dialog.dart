@@ -76,7 +76,7 @@ class _LanguageSettingsDialogState extends State<LanguageSettingsDialog> {
           _importCompleted = true;
         });
       }
-    } catch (error) {
+    } catch (_) {
       if (mounted) setState(() => _importError = AppLocalizations.of(context)!.unexpectedError);
     } finally {
       if (mounted) setState(() => _isImporting = false);
