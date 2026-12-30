@@ -561,7 +561,7 @@ class _HistoryStatisticsScreenState extends State<HistoryStatisticsScreen>
                     return Padding(
                       padding: const EdgeInsets.symmetric(vertical: 4),
                       child: Text(
-                        '${player.displayName} · ${_exitTypeName(event.type, strings)}$reason · ${_dateTime(event.occurredAt)}',
+                        '${localizedPlayerName(player.displayName, strings)} · ${_exitTypeName(event.type, strings)}$reason · ${_dateTime(event.occurredAt)}',
                         style: const TextStyle(color: Colors.white70),
                       ),
                     );
@@ -1045,21 +1045,21 @@ String _actionDescription(GameAction action, AppLocalizations strings) {
   switch (action.type) {
     case GameActionType.life:
       return strings.actionLifeDescription(
-        localizedPlayerName(action.playerName, strings),
+        localizedPlayerName(localizedPlayerName(action.playerName, strings), strings),
         action.amount > 0 ? '+${action.amount}' : '${action.amount}',
       );
     case GameActionType.poison:
       return strings.actionPoisonDescription(
-        action.playerName,
+        localizedPlayerName(action.playerName, strings),
         action.amount > 0 ? '+${action.amount}' : '${action.amount}',
       );
     case GameActionType.commanderDamage:
       return strings.actionCommanderDamageDescription(
-        action.playerName,
+        localizedPlayerName(action.playerName, strings),
         action.amount > 0 ? '+${action.amount}' : '${action.amount}',
       );
     case GameActionType.withdrawal:
-      return strings.actionWithdrawalDescription(action.playerName);
+      return strings.actionWithdrawalDescription(localizedPlayerName(action.playerName, strings));
   }
 }
 
