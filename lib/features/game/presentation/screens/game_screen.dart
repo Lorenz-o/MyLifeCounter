@@ -496,7 +496,7 @@ class _GameScreenState extends State<GameScreen> {
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(strings.gameLoadProfilesError(error.toString())),
+          content: Text(strings.gameLoadProfilesError(strings.unexpectedError)),
         ),
       );
       return;
@@ -1942,6 +1942,40 @@ String _localizedGameError(Object error, AppLocalizations strings) {
   }
   if (message.contains('Player has already withdrawn')) {
     return strings.playerAlreadyWithdrawnError;
+  }
+  if (message.contains('La partita non è in preparazione')) {
+    return strings.gameNotPreparingError;
+  }
+  if (message.contains('Non c’è una partita in corso da annullare')) {
+    return strings.gameNotInProgressError;
+  }
+  if (message.contains('È possibile annullare solo una preparazione')) {
+    return strings.cancelPreparationOnlyError;
+  }
+  if (message.contains('La modalità squadre richiede due squadre')) {
+    return strings.teamsRequireTwoError;
+  }
+  if (message.contains('Non puoi svuotare una squadra')) {
+    return strings.cannotRemoveLastTeamPlayerError;
+  }
+  if (message.contains('Assegnazione squadre disponibile solo')) {
+    return strings.teamAssignmentUnavailableError;
+  }
+  if (message.contains('Giocatore non assegnato a una squadra') ||
+      message.contains('Il giocatore da rimuovere non è assegnato a una squadra')) {
+    return strings.playerNotInTeamError;
+  }
+  if (message.contains('Ogni squadra deve avere almeno un giocatore')) {
+    return strings.eachTeamNeedsPlayerError;
+  }
+  if (message.contains('La partita può essere configurata solo prima')) {
+    return strings.gameCanOnlyConfigureBeforeStartError;
+  }
+  if (message.contains('Questa personalizzazione è disponibile solo')) {
+    return strings.customizationOnlyCasualCustomError;
+  }
+  if (message.contains('La sessione recuperata non è ripristinabile')) {
+    return strings.recoveredSessionNotRestorableError;
   }
   return strings.unexpectedError;
 }

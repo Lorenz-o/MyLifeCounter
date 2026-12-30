@@ -431,5 +431,16 @@
   "profileAlreadyAssignedError": "This profile is already assigned to another player.",
   "profileEditUnavailableError": "Player profiles can only be edited during preparation or an ongoing game.",
   "playerNotActiveError": "This player is no longer active.",
-  "playerAlreadyWithdrawnError": "This player has already withdrawn."
+  "playerAlreadyWithdrawnError": "This player has already withdrawn.",
+  "gameNotPreparingError": "The game is not in preparation.",
+  "gameNotInProgressError": "There is no game in progress to abandon.",
+  "cancelPreparationOnlyError": "Only a game preparation can be cancelled.",
+  "teamsRequireTwoError": "Team mode requires exactly two teams.",
+  "cannotRemoveLastTeamPlayerError": "A team cannot be left empty. Reassign players before removing this one.",
+  "teamAssignmentUnavailableError": "Team assignment is available only in Casual or Custom games with two active teams.",
+  "playerNotInTeamError": "This player is not assigned to a team.",
+  "eachTeamNeedsPlayerError": "Each team must have at least one player.",
+  "gameCanOnlyConfigureBeforeStartError": "The game can only be configured before it starts.",
+  "customizationOnlyCasualCustomError": "This customization is available only for Casual and Custom games.",
+  "recoveredSessionNotRestorableError": "The recovered session cannot be restored."
 }
