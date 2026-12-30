@@ -1495,7 +1495,7 @@ class _PlayerMenu extends StatelessWidget {
                   _CounterStepper(
                     label: opponent.commanderIds.length == 1
                         ? localizedPlayerName(opponent.displayName, strings)
-                        : '${localizedPlayerName(opponent.displayName, strings)} — Commander ${index + 1}',
+                        : strings.commanderNumber(index + 1),
                     value: game.format == GameFormat.twoHeadedGiantCommander &&
                             player.teamId != null
                         ? game.commanderDamageForTeam(player.teamId!)[
