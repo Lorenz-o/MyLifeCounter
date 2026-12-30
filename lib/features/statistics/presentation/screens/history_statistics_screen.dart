@@ -534,7 +534,7 @@ class _HistoryStatisticsScreenState extends State<HistoryStatisticsScreen>
                     (player) => Padding(
                       padding: const EdgeInsets.symmetric(vertical: 4),
                       child: Text(
-                        player.displayName,
+                        localizedPlayerName(player.displayName, strings),
                         style: const TextStyle(color: Colors.white),
                       ),
                     ),
@@ -1045,7 +1045,7 @@ String _actionDescription(GameAction action, AppLocalizations strings) {
   switch (action.type) {
     case GameActionType.life:
       return strings.actionLifeDescription(
-        localizedPlayerName(localizedPlayerName(action.playerName, strings), strings),
+        localizedPlayerName(action.playerName, strings),
         action.amount > 0 ? '+${action.amount}' : '${action.amount}',
       );
     case GameActionType.poison:
