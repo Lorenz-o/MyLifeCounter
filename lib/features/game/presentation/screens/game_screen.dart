@@ -1242,7 +1242,7 @@ class GamePlayerPanel extends StatelessWidget {
               child: FittedBox(
                 fit: BoxFit.scaleDown,
                 child: Text(
-                  eliminated ? 'OUT' : '$life',
+                  eliminated ? strings.eliminated : '$life',
                   style: TextStyle(
                     color: eliminated
                         ? const Color(0xFFE78383)
