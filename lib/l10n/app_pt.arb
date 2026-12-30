@@ -477,5 +477,13 @@
     }
   },
   "duplicateProfileNameError": "Já existe um perfil com este nome.",
-  "playerNameRequired": "Introduz o nome do jogador."
+  "playerNameRequired": "Introduz o nome do jogador.",
+  "playerNumber": "Jogador {number}",
+  "@playerNumber": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  }
 }
