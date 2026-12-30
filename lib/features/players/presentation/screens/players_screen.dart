@@ -99,7 +99,7 @@ class _PlayersScreenState extends State<PlayersScreen> {
       if (!mounted) return;
       _showError(
         strings.saveProfileError(
-          error.toString().contains('Esiste già un profilo con questo nome')
+          error is DuplicatePlayerNameException
               ? strings.duplicateProfileNameError
               : strings.unexpectedError,
         ),
@@ -239,9 +239,7 @@ class _PlayersScreenState extends State<PlayersScreen> {
                     style: const TextStyle(color: Colors.white),
                   ),
                   subtitle: Text(
-                    '${strings.createdOn} ${player.createdAt.day.toString().padLeft(2, '0')}/'
-                        '${player.createdAt.month.toString().padLeft(2, '0')}/'
-                        '${player.createdAt.year}',
+                    MaterialLocalizations.of(context).formatMediumDate(player.createdAt),
                     style: const TextStyle(color: Color(0xFF8199AD)),
                   ),
                   trailing: PopupMenuButton<String>(
