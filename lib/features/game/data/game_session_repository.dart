@@ -103,6 +103,16 @@ class GameSessionRepository {
     );
   }
 
+  /// Elimina le sessioni non concluse all'avvio dell'app.
+  /// Una partita interrotta dalla chiusura dell'app non viene ripresa.
+  Future<void> clearActiveSessions() async {
+    await _db.delete(
+      'game_sessions',
+      where: 'status IN (?, ?)',
+      whereArgs: ['preparing', 'inProgress'],
+    );
+  }
+
   /// Carica la sessione più recente che può essere ripresa.
   /// Sono recuperabili sia le partite in preparazione sia quelle avviate.
   Future<StoredGameSession?> loadActiveSession() async {
