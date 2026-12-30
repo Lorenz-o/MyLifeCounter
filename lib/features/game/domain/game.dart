@@ -560,10 +560,10 @@ class Game {
 
       return player.copyWith(
         playerId: profileId,
+        // Quando si scollega un profilo si ripristina il nome del posto.
+        // Il nome del profilo non deve rimanere associato a un giocatore ospite.
         displayName: profileId == null
-            ? (player.displayName.startsWith('Giocatore ')
-                ? player.displayName
-                : player.displayName)
+            ? 'Giocatore ${playerIndex + 1}'
             : (profileName?.trim().isNotEmpty == true
                 ? profileName!.trim()
                 : player.displayName),

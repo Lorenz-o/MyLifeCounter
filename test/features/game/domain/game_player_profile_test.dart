@@ -71,6 +71,7 @@ void main() {
       );
 
       expect(updated.players[0].playerId, isNull);
+      expect(updated.players[0].displayName, 'Giocatore 1');
     });
 
     test('rifiuta un identificativo profilo vuoto', () {

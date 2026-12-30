@@ -280,24 +280,9 @@ class _GameScreenState extends State<GameScreen> {
                   child: game.isPreparing
                       ? GamePreparationPanel(
                     game: game,
-                    onStart: () {
-                      if (game.configuration.commanderEnabled &&
-                          game.players.any((player) =>
-                              player.commanderIds.isEmpty ||
-                              player.commanderIds.any(
-                                (id) => id.startsWith('commander-slot:'),
-                              ))) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text(
-                              strings.selectCommanderImages,
-                            ),
-                          ),
-                        );
-                        return;
-                      }
-                      controller.startPreparedGame();
-                    },
+                    // La selezione dell'immagine del Commander è facoltativa.
+                    // Gli slot predefiniti restano validi per il tracciamento dei danni.
+                    onStart: controller.startPreparedGame,
                     onStartingLifeChanged: (game.format == GameFormat.casual || game.format == GameFormat.custom)
                         ? controller.updateCasualStartingLife
                         : null,
