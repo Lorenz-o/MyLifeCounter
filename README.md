@@ -1,17 +1,39 @@
-# my_life_counter
+# My Life Counter
 
-A new Flutter project.
+A Flutter life counter and game companion for **Magic: The Gathering**.
 
-## Getting Started
+## Features
 
-This project is a starting point for a Flutter application.
+- Track life totals during a game.
+- Track Commander damage and poison counters.
+- Play Commander, Two-Headed Giant, Two-Headed Giant Commander, and custom games.
+- Manage player profiles and assign players to teams.
+- Resume a recoverable game session after restarting the app.
+- Review completed games and player/format statistics.
+- Browse and import card catalogue data.
+- Use the app in English, Italian, German, Spanish, French, or Portuguese.
 
-A few resources to get you started if this is your first Flutter project:
+## Requirements
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+- Flutter with Dart SDK **3.14.3 or later**, as specified in `pubspec.yaml`.
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Run locally
+
+```bash
+flutter pub get
+flutter gen-l10n
+flutter run
+```
+
+## Validate
+
+Run the same checks used by GitHub Actions:
+
+```bash
+flutter analyze
+flutter test --reporter expanded
+```
+
+## Localization
+
+Translations are maintained in `lib/l10n/app_*.arb`. After changing an ARB file, regenerate the localization classes with `flutter gen-l10n`.
