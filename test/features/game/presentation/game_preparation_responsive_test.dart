@@ -26,6 +26,8 @@ void main() {
       sharedTeamLife: false,
     );
 
+    final strings = await AppLocalizations.delegate.load(const Locale('it'));
+
     Future<void> pumpAt(Size size) async {
       tester.view.devicePixelRatio = 1;
       tester.view.physicalSize = size;
@@ -47,6 +49,10 @@ void main() {
       );
       await tester.pump();
       expect(tester.takeException(), isNull);
+      expect(find.byTooltip(strings.decrease), findsOneWidget);
+      expect(find.byTooltip(strings.increase), findsOneWidget);
+      expect(find.byTooltip(strings.removePlayer), findsOneWidget);
+      expect(find.byTooltip(strings.addPlayer), findsOneWidget);
     }
 
     await pumpAt(const Size(320, 480));
