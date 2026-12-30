@@ -59,6 +59,14 @@
   "enabled": "Ativas",
   "disabled": "Desativadas",
   "sharedLife": "Vida partilhada",
+  "commanderNumber": "Comandante {number}",
+  "@commanderNumber": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
   "commanderLabel": "Commander",
   "additionalRules": "Regras adicionais",
   "playerCount": "Número de jogadores",
