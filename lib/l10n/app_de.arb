@@ -442,5 +442,39 @@
   "eachTeamNeedsPlayerError": "Jedes Team muss mindestens einen Spieler haben.",
   "gameCanOnlyConfigureBeforeStartError": "Das Spiel kann nur vor dem Start konfiguriert werden.",
   "customizationOnlyCasualCustomError": "Diese Anpassung ist nur für Casual- und Custom-Spiele verfügbar.",
-  "recoveredSessionNotRestorableError": "Die wiederhergestellte Sitzung kann nicht fortgesetzt werden."
+  "recoveredSessionNotRestorableError": "Die wiederhergestellte Sitzung kann nicht fortgesetzt werden.",
+  "advancedConfigurationOnlyError": "Die erweiterte Konfiguration ist nur für Casual- und Custom-Spiele verfügbar.",
+  "maxPlayersReachedError": "Die maximale Spielerzahl ({max}) wurde erreicht.",
+  "minPlayersRequiredError": "Das Spiel muss mindestens {min} Spieler haben.",
+  "playerCountRangeError": "Die Spielerzahl muss zwischen {min} und {max} liegen.",
+  "formatConfigurationLockedError": "Die Konfiguration dieses Formats ist gesperrt.",
+  "currentPlayersExceedMaximumError": "Die aktuelle Spielerzahl überschreitet das neue Maximum.",
+  "twoHeadedGiantConfigurationError": "Two-Headed Giant erfordert vier Spieler in zwei Teams zu je zwei Spielern mit geteilten Lebenspunkten.",
+  "allPlayersNeedTeamError": "Vor dem Start muss jeder Spieler einem Team zugewiesen sein.",
+  "commanderDamageUnavailableError": "Commander-Schaden ist in diesem Spielformat nicht verfügbar.",
+  "@maxPlayersReachedError": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "@minPlayersRequiredError": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      }
+    }
+  },
+  "@playerCountRangeError": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "duplicateProfileNameError": "Ein Profil mit diesem Namen existiert bereits."
 }

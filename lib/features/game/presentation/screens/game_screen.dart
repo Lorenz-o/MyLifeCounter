@@ -1977,5 +1977,38 @@ String _localizedGameError(Object error, AppLocalizations strings) {
   if (message.contains('La sessione recuperata non è ripristinabile')) {
     return strings.recoveredSessionNotRestorableError;
   }
+  if (message.contains('La configurazione avanzata è disponibile solo')) {
+    return strings.advancedConfigurationOnlyError;
+  }
+  if (message.contains('È già stato raggiunto il massimo di')) {
+    final match = RegExp(r'È già stato raggiunto il massimo di (\d+) giocatori').firstMatch(message);
+    return strings.maxPlayersReachedError(int.tryParse(match?.group(1) ?? '') ?? 0);
+  }
+  if (message.contains('La partita deve avere almeno')) {
+    final match = RegExp(r'La partita deve avere almeno (\d+) giocatori').firstMatch(message);
+    return strings.minPlayersRequiredError(int.tryParse(match?.group(1) ?? '') ?? 0);
+  }
+  if (message.contains('Il numero di giocatori deve essere compreso tra')) {
+    final match = RegExp(r'tra (\d+) e (\d+)').firstMatch(message);
+    return strings.playerCountRangeError(
+      int.tryParse(match?.group(1) ?? '') ?? 0,
+      int.tryParse(match?.group(2) ?? '') ?? 0,
+    );
+  }
+  if (message.contains('La configurazione del formato')) {
+    return strings.formatConfigurationLockedError;
+  }
+  if (message.contains('Current player count exceeds the new maximum')) {
+    return strings.currentPlayersExceedMaximumError;
+  }
+  if (message.contains('Two-Headed Giant requires four players')) {
+    return strings.twoHeadedGiantConfigurationError;
+  }
+  if (message.contains('Every player must be assigned to a team before starting')) {
+    return strings.allPlayersNeedTeamError;
+  }
+  if (message.contains('I danni Commander non sono previsti in questo formato')) {
+    return strings.commanderDamageUnavailableError;
+  }
   return strings.unexpectedError;
 }
