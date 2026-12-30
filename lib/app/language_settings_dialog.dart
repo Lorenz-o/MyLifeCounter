@@ -34,20 +34,21 @@ class _LanguageSettingsDialogState extends State<LanguageSettingsDialog> {
   Future<void> _exportData() async {
     final database = widget.database;
     if (database == null || _transferring) return;
+    final strings = AppLocalizations.of(context)!;
     setState(() => _transferring = true);
     try {
       final bytes = await DatabaseTransferService(
         appDatabase: database,
       ).exportJson();
       await FilePicker.platform.saveFile(
-        dialogTitle: AppLocalizations.of(context)!.exportData,
+        dialogTitle: strings.exportData,
         fileName: 'my_life_counter_backup.json',
         type: FileType.custom,
         allowedExtensions: ['json'],
         bytes: bytes,
       );
     } catch (_) {
-      if (mounted) _showMessage(AppLocalizations.of(context)!.dataTransferFailed);
+      if (mounted) _showMessage(strings.dataTransferFailed);
     } finally {
       if (mounted) setState(() => _transferring = false);
     }
