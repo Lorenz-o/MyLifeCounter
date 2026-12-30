@@ -1,8 +1,6 @@
 import '../../../../generated/l10n/app_localizations.dart';
 import '../../../../l10n/default_name_localizer.dart';
 import 'game_preparation_panel.dart';
-import '../../../cards/presentation/card_catalog_browser.dart';
-import '../../../cards/domain/card_catalog_entry.dart';
 import 'dart:async';
 import '../../../players/domain/player.dart';
 import 'package:material_ui/material_ui.dart';
@@ -280,8 +278,6 @@ class _GameScreenState extends State<GameScreen> {
                   child: game.isPreparing
                       ? GamePreparationPanel(
                     game: game,
-                    // La selezione dell'immagine del Commander è facoltativa.
-                    // Gli slot predefiniti restano validi per il tracciamento dei danni.
                     onStart: controller.startPreparedGame,
                     onStartingLifeChanged: (game.format == GameFormat.casual || game.format == GameFormat.custom)
                         ? controller.updateCasualStartingLife
@@ -297,7 +293,6 @@ class _GameScreenState extends State<GameScreen> {
                                 game.format == GameFormat.custom)
                             ? () => _showCustomConfigurationDialog()
                             : null,
-                    onSelectCommander: (playerId, slot) => _selectCommanderImage(playerId, slot),
                     onCommanderCountChanged: (playerId, count) {
                       controller.setPlayerCommanderCount(
                         playerId: playerId,
@@ -353,30 +348,6 @@ class _GameScreenState extends State<GameScreen> {
         );
       },
     );
-  }
-
-  Future<void> _selectCommanderImage(String playerId, int slot) async {
-    final database = _playerRepository?.appDatabase;
-    final controller = _controller;
-    if (database == null || controller == null) return;
-    final selected = await Navigator.of(context).push<CardCatalogEntry>(
-      MaterialPageRoute(
-        builder: (_) => CardCatalogBrowser(
-          database: database,
-          onSelected: (entry) => Navigator.of(context).pop(entry),
-        ),
-      ),
-    );
-    if (!mounted || selected == null) return;
-    try {
-      controller.setPlayerCommanderId(
-        playerId: playerId,
-        slot: slot,
-        oracleId: selected.card.oracleId,
-      );
-    } catch (error) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(_localizedGameError(error, strings))));
-    }
   }
 
   void _showPlayerMenu(GamePlayer player) {
