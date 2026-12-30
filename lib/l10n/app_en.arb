@@ -477,5 +477,13 @@
     }
   },
   "duplicateProfileNameError": "A profile with this name already exists.",
-  "playerNameRequired": "Enter a player name."
+  "playerNameRequired": "Enter a player name.",
+  "playerNumber": "Player {number}",
+  "@playerNumber": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  }
 }
