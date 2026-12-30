@@ -476,5 +476,6 @@
       }
     }
   },
-  "duplicateProfileNameError": "Un profil portant ce nom existe déjà."
+  "duplicateProfileNameError": "Un profil portant ce nom existe déjà.",
+  "playerNameRequired": "Saisissez le nom du joueur."
 }
