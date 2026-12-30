@@ -504,5 +504,15 @@
   "languageGerman": "Allemand",
   "languagePortuguese": "Portugais",
   "addPlayer": "Ajouter un joueur",
-  "removePlayer": "Retirer un joueur"
+  "removePlayer": "Retirer un joueur",
+  "dataTransfer": "Transfert des données",
+  "dataTransferDescription": "Exportez les joueurs et l’historique dans un fichier JSON ou importez une exportation précédente.",
+  "exportData": "Exporter les données",
+  "importData": "Importer les données",
+  "replaceDataQuestion": "Remplacer les données actuelles ?",
+  "replaceDataConfirmation": "L’importation remplacera tous les profils de joueurs et toutes les sessions actuels. Cette action est irréversible.",
+  "dataImportCompleted": "Données importées avec succès.",
+  "invalidBackupFile": "Ce fichier n’est pas une exportation MyLifeCounter valide.",
+  "unsupportedBackupFile": "Cette version d’exportation n’est pas prise en charge.",
+  "dataTransferFailed": "Impossible de terminer le transfert des données."
 }
