@@ -152,6 +152,7 @@ class GamePreparationPanel extends StatelessWidget {
                           ),
                         ),
                         IconButton(
+                          tooltip: strings.decrease,
                           onPressed: configuration.startingLife > 1
                               ? () => onStartingLifeChanged?.call(
                             configuration.startingLife - 1,
@@ -168,6 +169,7 @@ class GamePreparationPanel extends StatelessWidget {
                           ),
                         ),
                         IconButton(
+                          tooltip: strings.increase,
                           onPressed: () => onStartingLifeChanged?.call(
                             configuration.startingLife + 1,
                           ),
@@ -185,6 +187,7 @@ class GamePreparationPanel extends StatelessWidget {
                           ),
                         ),
                         IconButton(
+                          tooltip: strings.removePlayer,
                           onPressed: game.players.length > configuration.minPlayers
                               ? onRemovePlayer
                               : null,
@@ -199,6 +202,7 @@ class GamePreparationPanel extends StatelessWidget {
                           ),
                         ),
                         IconButton(
+                          tooltip: strings.addPlayer,
                           onPressed: game.players.length < configuration.maxPlayers
                               ? onAddPlayer
                               : null,
