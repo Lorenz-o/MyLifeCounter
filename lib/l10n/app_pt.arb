@@ -431,5 +431,16 @@
   "profileAlreadyAssignedError": "Este perfil já está associado a outro jogador.",
   "profileEditUnavailableError": "Os perfis só podem ser editados durante a preparação ou uma partida em curso.",
   "playerNotActiveError": "Este jogador já não está ativo.",
-  "playerAlreadyWithdrawnError": "Este jogador já se retirou."
+  "playerAlreadyWithdrawnError": "Este jogador já se retirou.",
+  "gameNotPreparingError": "O jogo não está em preparação.",
+  "gameNotInProgressError": "Não existe nenhum jogo em curso para abandonar.",
+  "cancelPreparationOnlyError": "Só é possível cancelar uma preparação de jogo.",
+  "teamsRequireTwoError": "O modo de equipas requer duas equipas.",
+  "cannotRemoveLastTeamPlayerError": "Uma equipa não pode ficar vazia. Reatribui os jogadores antes de remover este.",
+  "teamAssignmentUnavailableError": "A atribuição de equipas só está disponível em jogos Casual ou Custom com duas equipas ativas.",
+  "playerNotInTeamError": "Este jogador não está atribuído a nenhuma equipa.",
+  "eachTeamNeedsPlayerError": "Cada equipa tem de ter pelo menos um jogador.",
+  "gameCanOnlyConfigureBeforeStartError": "O jogo só pode ser configurado antes de começar.",
+  "customizationOnlyCasualCustomError": "Esta personalização só está disponível para jogos Casual e Custom.",
+  "recoveredSessionNotRestorableError": "Não é possível restaurar a sessão recuperada."
 }

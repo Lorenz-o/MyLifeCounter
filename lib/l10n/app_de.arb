@@ -431,5 +431,16 @@
   "profileAlreadyAssignedError": "Dieses Profil ist bereits einem anderen Spieler zugewiesen.",
   "profileEditUnavailableError": "Spielerprofile können nur während der Vorbereitung oder eines laufenden Spiels bearbeitet werden.",
   "playerNotActiveError": "Dieser Spieler ist nicht mehr aktiv.",
-  "playerAlreadyWithdrawnError": "Dieser Spieler ist bereits ausgeschieden."
+  "playerAlreadyWithdrawnError": "Dieser Spieler ist bereits ausgeschieden.",
+  "gameNotPreparingError": "Das Spiel befindet sich nicht in der Vorbereitungsphase.",
+  "gameNotInProgressError": "Es gibt kein laufendes Spiel, das abgebrochen werden kann.",
+  "cancelPreparationOnlyError": "Nur eine Spielvorbereitung kann abgebrochen werden.",
+  "teamsRequireTwoError": "Der Teammodus erfordert zwei Teams.",
+  "cannotRemoveLastTeamPlayerError": "Ein Team darf nicht leer bleiben. Weise die Spieler neu zu, bevor du diesen entfernst.",
+  "teamAssignmentUnavailableError": "Die Teamzuweisung ist nur in Casual- oder Custom-Spielen mit zwei aktiven Teams verfügbar.",
+  "playerNotInTeamError": "Dieser Spieler ist keinem Team zugewiesen.",
+  "eachTeamNeedsPlayerError": "Jedes Team muss mindestens einen Spieler haben.",
+  "gameCanOnlyConfigureBeforeStartError": "Das Spiel kann nur vor dem Start konfiguriert werden.",
+  "customizationOnlyCasualCustomError": "Diese Anpassung ist nur für Casual- und Custom-Spiele verfügbar.",
+  "recoveredSessionNotRestorableError": "Die wiederhergestellte Sitzung kann nicht fortgesetzt werden."
 }
