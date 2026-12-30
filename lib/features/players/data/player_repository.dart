@@ -3,6 +3,10 @@ import 'package:sqflite/sqflite.dart';
 import '../../../core/database/app_database.dart';
 import '../domain/player.dart';
 
+class DuplicatePlayerNameException implements Exception {
+  const DuplicatePlayerNameException();
+}
+
 class PlayerRepository {
   final AppDatabase appDatabase;
 
@@ -20,7 +24,7 @@ class PlayerRepository {
       limit: 1,
     );
     if (duplicates.isNotEmpty) {
-      throw StateError('Esiste già un profilo con questo nome.');
+      throw const DuplicatePlayerNameException();
     }
 
     await _db.insert(

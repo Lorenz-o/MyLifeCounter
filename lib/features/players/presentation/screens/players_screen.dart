@@ -40,39 +40,54 @@ class _PlayersScreenState extends State<PlayersScreen> {
     final name = await showDialog<String>(
       context: context,
       builder: (dialogContext) {
-        return AlertDialog(
-          title: Text(
-            player == null ? strings.newPlayerProfile : strings.editPlayerProfile,
-          ),
-          content: TextField(
-            controller: nameController,
-            autofocus: true,
-            maxLength: 30,
-            textCapitalization: TextCapitalization.words,
-            decoration: InputDecoration(
-              labelText: strings.playerName,
+        var showNameError = false;
+        return StatefulBuilder(
+          builder: (dialogContext, setDialogState) => AlertDialog(
+            title: Text(
+              player == null
+                  ? strings.newPlayerProfile
+                  : strings.editPlayerProfile,
             ),
-            onSubmitted: (value) {
-              if (value.trim().isNotEmpty) {
-                Navigator.pop(dialogContext, value.trim());
-              }
-            },
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(dialogContext),
-              child: Text(strings.cancel),
-            ),
-            FilledButton(
-              onPressed: () {
-                final value = nameController.text.trim();
-                if (value.isNotEmpty) {
-                  Navigator.pop(dialogContext, value);
+            content: TextField(
+              controller: nameController,
+              autofocus: true,
+              maxLength: 30,
+              textCapitalization: TextCapitalization.words,
+              decoration: InputDecoration(
+                labelText: strings.playerName,
+                errorText: showNameError ? strings.playerNameRequired : null,
+              ),
+              onChanged: (value) {
+                if (showNameError && value.trim().isNotEmpty) {
+                  setDialogState(() => showNameError = false);
                 }
               },
-              child: Text(strings.save),
+              onSubmitted: (value) {
+                if (value.trim().isNotEmpty) {
+                  Navigator.pop(dialogContext, value.trim());
+                } else {
+                  setDialogState(() => showNameError = true);
+                }
+              },
             ),
-          ],
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(dialogContext),
+                child: Text(strings.cancel),
+              ),
+              FilledButton(
+                onPressed: () {
+                  final value = nameController.text.trim();
+                  if (value.isNotEmpty) {
+                    Navigator.pop(dialogContext, value);
+                  } else {
+                    setDialogState(() => showNameError = true);
+                  }
+                },
+                child: Text(strings.save),
+              ),
+            ],
+          ),
         );
       },
     );
@@ -99,7 +114,7 @@ class _PlayersScreenState extends State<PlayersScreen> {
       if (!mounted) return;
       _showError(
         strings.saveProfileError(
-          error.toString().contains('Esiste già un profilo con questo nome')
+          error is DuplicatePlayerNameException
               ? strings.duplicateProfileNameError
               : strings.unexpectedError,
         ),
@@ -239,9 +254,7 @@ class _PlayersScreenState extends State<PlayersScreen> {
                     style: const TextStyle(color: Colors.white),
                   ),
                   subtitle: Text(
-                    '${strings.createdOn} ${player.createdAt.day.toString().padLeft(2, '0')}/'
-                        '${player.createdAt.month.toString().padLeft(2, '0')}/'
-                        '${player.createdAt.year}',
+                    '${strings.createdOn} ${MaterialLocalizations.of(context).formatMediumDate(player.createdAt)}',
                     style: const TextStyle(color: Color(0xFF8199AD)),
                   ),
                   trailing: PopupMenuButton<String>(

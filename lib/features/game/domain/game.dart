@@ -362,7 +362,7 @@ class Game {
 
     if (!configurableFormats.contains(format)) {
       throw StateError(
-        'La configurazione del formato $format è bloccata.',
+        'The configuration for format $format is locked.',
       );
     }
     if (players.length > newConfiguration.maxPlayers) {
@@ -516,7 +516,7 @@ class Game {
     if (ids.asMap().entries.any(
       (entry) => entry.key != slot && entry.value == oracleId,
     )) {
-      throw ArgumentError('La stessa carta Commander non può occupare due slot.');
+      throw ArgumentError('The same Commander card cannot occupy both slots.');
     }
     ids[slot] = oracleId;
     final updatedPlayers = [...players];
@@ -530,7 +530,7 @@ class Game {
     String? profileName,
   }) {
     if (!isPreparing && !isInProgress) {
-      throw StateError('I profili possono essere modificati solo durante la preparazione o una partita in corso.');
+      throw StateError('Player profiles can only be edited during preparation or an ongoing game.');
     }
 
     final playerIndex = players.indexWhere(
