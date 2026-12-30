@@ -1,4 +1,5 @@
 import '../../../../generated/l10n/app_localizations.dart';
+import '../../../../l10n/default_name_localizer.dart';
 import 'game_preparation_panel.dart';
 import '../../../cards/presentation/card_catalog_browser.dart';
 import '../../../cards/domain/card_catalog_entry.dart';
@@ -512,7 +513,7 @@ class _GameScreenState extends State<GameScreen> {
         return StatefulBuilder(
           builder: (context, setDialogState) {
             return AlertDialog(
-              title: Text(strings.profileFor(player.displayName)),
+              title: Text(strings.profileFor(localizedPlayerName(player.displayName, strings))),
               content: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -1493,7 +1494,7 @@ class _PlayerMenu extends StatelessWidget {
                     index++)
                   _CounterStepper(
                     label: opponent.commanderIds.length == 1
-                        ? opponent.displayName
+                        ? localizedPlayerName(opponent.displayName, strings)
                         : '${opponent.displayName} — Commander ${index + 1}',
                     value: game.format == GameFormat.twoHeadedGiantCommander &&
                             player.teamId != null
@@ -1877,7 +1878,7 @@ class _GameFinished extends StatelessWidget {
             for (final entry in game.placements.entries)
               Text(
                 '${entry.value}° — '
-                    '${game.players.firstWhere((p) => p.id == entry.key).displayName}',
+                    '${game.players.firstWhere((p) => p.id == entry.key).displayName, strings)}',
                 style: const TextStyle(color: Colors.white),
               ),
           ],
