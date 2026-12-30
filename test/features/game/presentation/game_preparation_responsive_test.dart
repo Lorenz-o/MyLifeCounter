@@ -53,6 +53,8 @@ void main() {
       expect(find.byTooltip(strings.increase), findsOneWidget);
       expect(find.byTooltip(strings.removePlayer), findsOneWidget);
       expect(find.byTooltip(strings.addPlayer), findsOneWidget);
+      expect(find.text(strings.chooseCommanderImage(1)), findsNothing);
+      expect(find.text(strings.changeCommanderImage(1)), findsNothing);
     }
 
     await pumpAt(const Size(320, 480));
