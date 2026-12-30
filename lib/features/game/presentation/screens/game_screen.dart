@@ -297,7 +297,6 @@ class _GameScreenState extends State<GameScreen> {
                                 game.format == GameFormat.custom)
                             ? () => _showCustomConfigurationDialog()
                             : null,
-                    onSelectCommander: (playerId, slot) => _selectCommanderImage(playerId, slot),
                     onCommanderCountChanged: (playerId, count) {
                       controller.setPlayerCommanderCount(
                         playerId: playerId,
@@ -453,6 +452,10 @@ class _GameScreenState extends State<GameScreen> {
               onManageProfile: () {
                 Navigator.pop(sheetContext);
                 _showProfileAssociationDialog(currentPlayer);
+              },
+              onSelectCommander: (slot) {
+                Navigator.pop(sheetContext);
+                _selectCommanderImage(currentPlayer.id, slot);
               },
               onWithdraw: () {
                 Navigator.pop(sheetContext);
@@ -1389,6 +1392,7 @@ class _PlayerMenu extends StatelessWidget {
   final void Function(String commanderId, int amount)
   onAddCommanderDamage;
   final VoidCallback onManageProfile;
+  final ValueChanged<int> onSelectCommander;
   final VoidCallback onWithdraw;
 
   const _PlayerMenu({
@@ -1397,6 +1401,7 @@ class _PlayerMenu extends StatelessWidget {
     required this.onAddPoison,
     required this.onAddCommanderDamage,
     required this.onManageProfile,
+    required this.onSelectCommander,
     required this.onWithdraw,
   });
 
@@ -1502,6 +1507,18 @@ class _PlayerMenu extends StatelessWidget {
                   style: TextStyle(color: Colors.white54),
                 ),
               const SizedBox(height: 18),
+            ],
+            if (game.configuration.commanderEnabled) ...[
+              const Divider(color: Color(0xFF31536B)),
+              for (var slot = 0; slot < player.commanderIds.length; slot++)
+                _MenuAction(
+                  label: player.commanderIds[slot].startsWith('commander-slot:')
+                      ? strings.chooseCommanderImage(slot + 1)
+                      : strings.changeCommanderImage(slot + 1),
+                  icon: Icons.image_outlined,
+                  onPressed: () => onSelectCommander(slot),
+                  color: const Color(0xFF63D8F5),
+                ),
             ],
             const Divider(color: Color(0xFF31536B)),
             _MenuAction(
