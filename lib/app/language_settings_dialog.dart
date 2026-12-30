@@ -1,14 +1,17 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../core/database/app_database.dart';
 import '../generated/l10n/app_localizations.dart';
 import 'locale_controller.dart';
 
 class LanguageSettingsDialog extends StatefulWidget {
   final AppLocaleController localeController;
+  final AppDatabase? database;
 
   const LanguageSettingsDialog({
     super.key,
     required this.localeController,
+    required this.database,
   });
 
   @override
