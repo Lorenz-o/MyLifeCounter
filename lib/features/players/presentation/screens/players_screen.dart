@@ -254,7 +254,7 @@ class _PlayersScreenState extends State<PlayersScreen> {
                     style: const TextStyle(color: Colors.white),
                   ),
                   subtitle: Text(
-                    MaterialLocalizations.of(context).formatMediumDate(player.createdAt),
+                    '${strings.createdOn} ${MaterialLocalizations.of(context).formatMediumDate(player.createdAt)}',
                     style: const TextStyle(color: Color(0xFF8199AD)),
                   ),
                   trailing: PopupMenuButton<String>(
