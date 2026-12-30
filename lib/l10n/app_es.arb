@@ -485,5 +485,11 @@
         "type": "int"
       }
     }
-  }
+  },
+  "languageEnglish": "Inglés",
+  "languageItalian": "Italiano",
+  "languageSpanish": "Español",
+  "languageFrench": "Francés",
+  "languageGerman": "Alemán",
+  "languagePortuguese": "Portugués"
 }

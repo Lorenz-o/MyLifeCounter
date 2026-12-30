@@ -103,12 +103,12 @@ class _LanguageSettingsDialogState extends State<LanguageSettingsDialog> {
                   value: 'system',
                   child: Text(strings.systemDefault),
                 ),
-                const DropdownMenuItem(value: 'en', child: Text('English')),
-                const DropdownMenuItem(value: 'it', child: Text('Italiano')),
-                const DropdownMenuItem(value: 'es', child: Text('Español')),
-                const DropdownMenuItem(value: 'fr', child: Text('Français')),
-                const DropdownMenuItem(value: 'de', child: Text('Deutsch')),
-                const DropdownMenuItem(value: 'pt', child: Text('Português')),
+                DropdownMenuItem(value: 'en', child: Text(strings.languageEnglish)),
+                DropdownMenuItem(value: 'it', child: Text(strings.languageItalian)),
+                DropdownMenuItem(value: 'es', child: Text(strings.languageSpanish)),
+                DropdownMenuItem(value: 'fr', child: Text(strings.languageFrench)),
+                DropdownMenuItem(value: 'de', child: Text(strings.languageGerman)),
+                DropdownMenuItem(value: 'pt', child: Text(strings.languagePortuguese)),
               ],
               onChanged: (value) {
                 if (value != null) {
