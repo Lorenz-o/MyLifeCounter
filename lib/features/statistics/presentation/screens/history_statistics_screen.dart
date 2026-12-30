@@ -791,7 +791,7 @@ class _RankingTile extends StatelessWidget {
                 ),
                 Expanded(
                   child: Text(
-                    name,
+                    localizedPlayerName(name, strings),
                     style: const TextStyle(
                       color: Colors.white,
                       fontWeight: FontWeight.w600,
