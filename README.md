@@ -10,7 +10,6 @@ A Flutter life counter and game companion for **Magic: The Gathering**.
 - Manage player profiles and assign players to teams.
 - Resume a recoverable game session after restarting the app.
 - Review completed games and player/format statistics.
-- Browse and import card catalogue data.
 - Use the app in English, Italian, German, Spanish, French, or Portuguese.
 
 ## Requirements
