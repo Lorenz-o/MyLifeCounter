@@ -477,7 +477,7 @@ class _HistoryStatisticsScreenState extends State<HistoryStatisticsScreen>
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  '${_statusName(game.status, strings)} · ${_dateTime(game.finishedAt ?? game.createdAt)}',
+                  '${_statusName(game.status, strings)} · ${_dateTime(context, game.finishedAt ?? game.createdAt)}',
                   style: const TextStyle(color: Colors.white60, fontSize: 12),
                 ),
                 const SizedBox(height: 16),
@@ -561,7 +561,7 @@ class _HistoryStatisticsScreenState extends State<HistoryStatisticsScreen>
                     return Padding(
                       padding: const EdgeInsets.symmetric(vertical: 4),
                       child: Text(
-                        '${localizedPlayerName(player.displayName, strings)} · ${_exitTypeName(event.type, strings)}$reason · ${_dateTime(event.occurredAt)}',
+                        '${localizedPlayerName(player.displayName, strings)} · ${_exitTypeName(event.type, strings)}$reason · ${_dateTime(context, event.occurredAt)}',
                         style: const TextStyle(color: Colors.white70),
                       ),
                     );
@@ -589,7 +589,7 @@ class _HistoryStatisticsScreenState extends State<HistoryStatisticsScreen>
                         ...actions.map((action) => Padding(
                           padding: const EdgeInsets.symmetric(vertical: 4),
                           child: Text(
-                            '${_actionDescription(action, strings)} · ${_dateTime(action.occurredAt)}'
+                            '${_actionDescription(action, strings)} · ${_dateTime(context, action.occurredAt)}'
                             '${action.isUndone ? ' · ${strings.cancelled}' : ''}',
                             style: TextStyle(
                               color: action.isUndone
@@ -672,7 +672,7 @@ class _HistoryGameTile extends StatelessWidget {
           ),
         ),
         subtitle: Text(
-          '${_dateTime(date)} · ${strings.playerCountLabel(game.players.length)}'
+          '${_dateTime(context, date)} · ${strings.playerCountLabel(game.players.length)}'
           '${winners.isEmpty ? '' : '\\n${strings.winnerLabel}: ${winners.join(', ')}'}',
           style: const TextStyle(color: Colors.white60, fontSize: 12),
         ),
@@ -1035,10 +1035,11 @@ String _statusName(GameStatus status, AppLocalizations strings) {
   }
 }
 
-String _dateTime(DateTime value) {
-  String two(int number) => number.toString().padLeft(2, '0');
-  return '${two(value.day)}/${two(value.month)}/${value.year} '
-      '${two(value.hour)}:${two(value.minute)}';
+String _dateTime(BuildContext context, DateTime value) {
+  final localizations = MaterialLocalizations.of(context);
+  final date = localizations.formatMediumDate(value);
+  final time = localizations.formatTimeOfDay(TimeOfDay.fromDateTime(value));
+  return '$date $time';
 }
 
 String _actionDescription(GameAction action, AppLocalizations strings) {
