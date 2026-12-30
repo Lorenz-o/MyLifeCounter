@@ -1927,7 +1927,7 @@ String _localizedGameError(Object error, AppLocalizations strings) {
   if (message.contains('Il formato non prevede i Commander')) {
     return strings.commanderNotEnabledError;
   }
-  if (message.contains('La stessa carta Commander')) {
+  if (message.contains('The same Commander card cannot occupy both slots')) {
     return strings.duplicateCommanderError;
   }
   if (message.contains('already assigned to another player')) {
@@ -1995,7 +1995,7 @@ String _localizedGameError(Object error, AppLocalizations strings) {
       int.tryParse(match?.group(2) ?? '') ?? 0,
     );
   }
-  if (message.contains('La configurazione del formato')) {
+  if (message.contains('The configuration for format')) {
     return strings.formatConfigurationLockedError;
   }
   if (message.contains('Current player count exceeds the new maximum')) {
