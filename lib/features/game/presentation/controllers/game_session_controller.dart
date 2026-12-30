@@ -72,7 +72,7 @@ class GameSessionController extends ChangeNotifier {
         cancelledAt: DateTime.now(),
       );
     } else {
-      throw StateError('La sessione recuperata non è ripristinabile.');
+      throw StateError('The recovered session cannot be restored.');
     }
 
     _recoveredSession = null;
@@ -201,7 +201,7 @@ class GameSessionController extends ChangeNotifier {
     _ensureActive();
 
     if (!game.isPreparing) {
-      throw StateError('La partita non è in preparazione.');
+      throw StateError('The game is not in preparation.');
     }
 
     _game = game.start(startedAt: DateTime.now());
@@ -214,7 +214,7 @@ class GameSessionController extends ChangeNotifier {
   void abandonCurrentGame() {
     _ensureActive();
     if (!game.isInProgress) {
-      throw StateError('Non c’è una partita in corso da annullare.');
+      throw StateError('There is no game in progress to abandon.');
     }
     _game = game.abandon(abandonedAt: DateTime.now());
     _schedulePersistence();
@@ -226,7 +226,7 @@ class GameSessionController extends ChangeNotifier {
     _ensureActive();
 
     if (!game.isPreparing) {
-      throw StateError('È possibile annullare solo una preparazione.');
+      throw StateError('Only a game preparation can be cancelled.');
     }
 
     _game = game.cancel(cancelledAt: DateTime.now());
@@ -242,7 +242,7 @@ class GameSessionController extends ChangeNotifier {
     if (playerCount < configuration.minPlayers ||
         playerCount > configuration.maxPlayers) {
       throw ArgumentError(
-        'Il numero di giocatori deve essere compreso tra '
+        'The number of players must be between '
             '${configuration.minPlayers} e ${configuration.maxPlayers}.',
       );
     }
@@ -327,14 +327,14 @@ class GameSessionController extends ChangeNotifier {
 
     if (!game.isPreparing) {
       throw StateError(
-        'La configurazione può essere modificata solo prima dell’avvio.',
+        'The game can only be configured before it starts.',
       );
     }
 
     if (game.format != GameFormat.custom &&
         game.format != GameFormat.casual) {
       throw StateError(
-        'La configurazione avanzata è disponibile solo per Casual e Custom.',
+        'Advanced configuration is available only for Casual and Custom games.',
       );
     }
 
@@ -395,7 +395,7 @@ class GameSessionController extends ChangeNotifier {
     final currentCount = game.players.length;
     if (currentCount >= game.configuration.maxPlayers) {
       throw StateError(
-        'È già stato raggiunto il massimo di ${game.configuration.maxPlayers} giocatori.',
+        'The maximum number of players has been reached (${game.configuration.maxPlayers}).',
       );
     }
     final playerNumber = currentCount + 1;
@@ -416,7 +416,7 @@ class GameSessionController extends ChangeNotifier {
     );
     if (updated.configuration.teamMode) {
       if (existingTeams.length != 2) {
-        throw StateError('La modalità squadre richiede due squadre.');
+        throw StateError('Team mode requires exactly two teams.');
       }
       final memberships = existingTeams.map((team) => team.playerIds.toList()).toList();
       final targetIndex = memberships[0].length <= memberships[1].length ? 0 : 1;
@@ -445,7 +445,7 @@ class GameSessionController extends ChangeNotifier {
     _ensureEditablePreparation();
     if (game.players.length <= game.configuration.minPlayers) {
       throw StateError(
-        'La partita deve avere almeno ${game.configuration.minPlayers} giocatori.',
+        'The game must have at least ${game.configuration.minPlayers} players.',
       );
     }
     final lastPlayer = game.players.last;
@@ -454,11 +454,11 @@ class GameSessionController extends ChangeNotifier {
       final sourceTeam = existingTeams.firstWhere(
         (team) => team.containsPlayer(lastPlayer.id),
         orElse: () => throw StateError(
-          'Il giocatore da rimuovere non è assegnato a una squadra.',
+          'The player to remove is not assigned to a team.',
         ),
       );
       if (sourceTeam.playerCount <= 1) {
-        throw StateError('Non puoi svuotare una squadra: riassegna prima i giocatori.');
+        throw StateError('A team cannot be left empty. Reassign players before removing this one.');
       }
     }
     var updated = game;
@@ -504,17 +504,17 @@ class GameSessionController extends ChangeNotifier {
         teamIndex < 0 ||
         teamIndex > 1) {
       throw StateError(
-        'Assegnazione squadre disponibile solo in Casual o Custom con due squadre attive.',
+        'Team assignment is available only in Casual or Custom games with two active teams.',
       );
     }
     final source = game.teams.firstWhere(
       (team) => team.containsPlayer(playerId),
-      orElse: () => throw ArgumentError('Giocatore non assegnato a una squadra.'),
+      orElse: () => throw ArgumentError('This player is not assigned to a team.'),
     );
     final target = game.teams[teamIndex];
     if (source.id == target.id) return;
     if (source.playerCount <= 1) {
-      throw StateError('Ogni squadra deve avere almeno un giocatore.');
+      throw StateError('Each team must have at least one player.');
     }
 
     final memberships = game.teams.map((team) => team.playerIds.toList()).toList();
@@ -549,7 +549,7 @@ class GameSessionController extends ChangeNotifier {
 
     if (game.format != GameFormat.casual && game.format != GameFormat.custom) {
       throw StateError(
-        'Questa personalizzazione è disponibile solo per Casual e Custom.',
+        'This customization is available only for Casual and Custom games.',
       );
     }
   }
