@@ -1981,15 +1981,15 @@ String _localizedGameError(Object error, AppLocalizations strings) {
     return strings.advancedConfigurationOnlyError;
   }
   if (message.contains('The maximum number of players has been reached')) {
-    final match = RegExp(r'È già stato raggiunto il massimo di (\d+) giocatori').firstMatch(message);
+    final match = RegExp(r'The maximum number of players has been reached \((\d+)\)').firstMatch(message);
     return strings.maxPlayersReachedError(int.tryParse(match?.group(1) ?? '') ?? 0);
   }
   if (message.contains('The game must have at least')) {
-    final match = RegExp(r'La partita deve avere almeno (\d+) giocatori').firstMatch(message);
+    final match = RegExp(r'The game must have at least (\d+) players').firstMatch(message);
     return strings.minPlayersRequiredError(int.tryParse(match?.group(1) ?? '') ?? 0);
   }
   if (message.contains('The number of players must be between')) {
-    final match = RegExp(r'tra (\d+) e (\d+)').firstMatch(message);
+    final match = RegExp(r'between (\d+) and (\d+)').firstMatch(message);
     return strings.playerCountRangeError(
       int.tryParse(match?.group(1) ?? '') ?? 0,
       int.tryParse(match?.group(2) ?? '') ?? 0,
