@@ -61,7 +61,9 @@ class _CardCatalogBrowserState extends State<CardCatalogBrowser> {
         _hasMore = results.length == _pageSize;
       });
     } catch (error) {
-      if (mounted) setState(() => _error = error.toString());
+      if (mounted) {
+        setState(() => _error = AppLocalizations.of(context)!.unexpectedError);
+      }
     } finally {
       if (mounted) setState(() => _loading = false);
     }
