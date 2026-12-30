@@ -1,4 +1,5 @@
 import '../../../../generated/l10n/app_localizations.dart';
+import '../../../../l10n/default_name_localizer.dart';
 import 'game_preparation_panel.dart';
 import '../../../cards/presentation/card_catalog_browser.dart';
 import '../../../cards/domain/card_catalog_entry.dart';
@@ -512,7 +513,7 @@ class _GameScreenState extends State<GameScreen> {
         return StatefulBuilder(
           builder: (context, setDialogState) {
             return AlertDialog(
-              title: Text(strings.profileFor(player.displayName)),
+              title: Text(strings.profileFor(localizedPlayerName(player.displayName, strings))),
               content: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -1202,7 +1203,7 @@ class GamePlayerPanel extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  player.displayName.toUpperCase(),
+                  localizedPlayerName(player.displayName, strings).toUpperCase(),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
@@ -1437,7 +1438,7 @@ class _PlayerMenu extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              player.displayName,
+              localizedPlayerName(player.displayName, strings),
               style: const TextStyle(
                 color: Color(0xFF63D8F5),
                 fontSize: 20,
@@ -1493,8 +1494,8 @@ class _PlayerMenu extends StatelessWidget {
                     index++)
                   _CounterStepper(
                     label: opponent.commanderIds.length == 1
-                        ? opponent.displayName
-                        : '${opponent.displayName} — Commander ${index + 1}',
+                        ? localizedPlayerName(opponent.displayName, strings)
+                        : '${localizedPlayerName(opponent.displayName, strings)} — Commander ${index + 1}',
                     value: game.format == GameFormat.twoHeadedGiantCommander &&
                             player.teamId != null
                         ? game.commanderDamageForTeam(player.teamId!)[
@@ -1534,7 +1535,7 @@ class _PlayerMenu extends StatelessWidget {
                   builder: (dialogContext) => AlertDialog(
                     title: Text(strings.withdrawConfirm),
                     content: Text(
-                      strings.withdrawPlayerMessage(player.displayName),
+                      strings.withdrawPlayerMessage(localizedPlayerName(player.displayName, strings)),
                     ),
                     actions: [
                       TextButton(
@@ -1877,7 +1878,7 @@ class _GameFinished extends StatelessWidget {
             for (final entry in game.placements.entries)
               Text(
                 '${entry.value}° — '
-                    '${game.players.firstWhere((p) => p.id == entry.key).displayName}',
+                    '${localizedPlayerName(game.players.firstWhere((p) => p.id == entry.key).displayName, strings)}',
                 style: const TextStyle(color: Colors.white),
               ),
           ],
