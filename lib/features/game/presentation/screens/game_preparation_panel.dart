@@ -256,6 +256,7 @@ class GamePreparationPanel extends StatelessWidget {
                       teamName: _teamNameForPlayer(
                         game,
                         game.players[index].id,
+                        strings,
                       ),
                       onManageProfile: onManageProfile == null
                           ? null
@@ -360,7 +361,11 @@ class GamePreparationPanel extends StatelessWidget {
     );
   }
 
-  String? _teamNameForPlayer(\n    Game game,\n    String playerId,\n    AppLocalizations strings,\n  ) {
+  String? _teamNameForPlayer(
+    Game game,
+    String playerId,
+    AppLocalizations strings,
+  ) {
     final player = game.players.firstWhere(
           (candidate) => candidate.id == playerId,
     );
