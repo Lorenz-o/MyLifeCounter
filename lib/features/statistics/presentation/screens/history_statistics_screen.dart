@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import '../../../../generated/l10n/app_localizations.dart';
+import '../../../../l10n/default_name_localizer.dart';
 
 import '../../../game/data/game_session_repository.dart';
 import '../../../game/domain/game.dart';
@@ -425,7 +426,7 @@ class _HistoryStatisticsScreenState extends State<HistoryStatisticsScreen>
     await showDialog<void>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: Text(playerName),
+        title: Text(localizedPlayerName(playerName, strings)),
         content: SizedBox(
           width: 420,
           child: SingleChildScrollView(
@@ -508,7 +509,7 @@ class _HistoryStatisticsScreenState extends State<HistoryStatisticsScreen>
                             ),
                             Expanded(
                               child: Text(
-                                player.displayName,
+                                localizedPlayerName(player.displayName, strings),
                                 style: const TextStyle(color: Colors.white),
                               ),
                             ),
@@ -614,7 +615,7 @@ class _HistoryStatisticsScreenState extends State<HistoryStatisticsScreen>
                     (team) => Padding(
                       padding: const EdgeInsets.symmetric(vertical: 4),
                       child: Text(
-                        '${team.name}: ${team.playerIds.map((id) => game.players.firstWhere((p) => p.id == id).displayName).join(', ')}'
+                        '${${localizedTeamName(team.name, strings)}: ${team.playerIds.map((id) => game.players.firstWhere((p) => p.id == id).displayName).join(', ')}'
                         '${game.isCompleted && game.teamPlacements.containsKey(team.id) ? ' · ${strings.teamPlacement(game.teamPlacements[team.id]!)}' : ''}',
                         style: const TextStyle(color: Colors.white70),
                       ),
@@ -649,7 +650,7 @@ class _HistoryGameTile extends StatelessWidget {
     final winners = game.isCompleted
         ? game.players
             .where((player) => game.placements[player.id] == 1)
-            .map((player) => player.displayName)
+            .map((player) => localizedPlayerName(player.displayName, strings))
             .toList()
         : <String>[];
     return Card(
@@ -848,7 +849,7 @@ class _TeamRankingTile extends StatelessWidget {
       child: ListTile(
         leading: const Icon(Icons.groups_outlined, color: Color(0xFF63D8F5)),
         title: Text(
-          team.names.join(' + '),
+          team.names.map((name) => localizedPlayerName(name, strings)).join(' + '),
           style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
         ),
         subtitle: Text(
@@ -1044,7 +1045,7 @@ String _actionDescription(GameAction action, AppLocalizations strings) {
   switch (action.type) {
     case GameActionType.life:
       return strings.actionLifeDescription(
-        action.playerName,
+        localizedPlayerName(action.playerName, strings),
         action.amount > 0 ? '+${action.amount}' : '${action.amount}',
       );
     case GameActionType.poison:
