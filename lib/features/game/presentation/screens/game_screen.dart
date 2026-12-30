@@ -1748,6 +1748,7 @@ class _NewGameSheetState extends State<_NewGameSheet> {
                     ),
                   ),
                   IconButton(
+                    tooltip: strings.removePlayer,
                     onPressed: _playerCount > _minimumPlayers
                         ? () => setState(() => _playerCount--)
                         : null,
@@ -1761,6 +1762,7 @@ class _NewGameSheetState extends State<_NewGameSheet> {
                     ),
                   ),
                   IconButton(
+                    tooltip: strings.addPlayer,
                     onPressed: _playerCount < _maximumPlayers
                         ? () => setState(() => _playerCount++)
                         : null,

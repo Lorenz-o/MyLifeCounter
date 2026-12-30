@@ -502,5 +502,7 @@
   "languageSpanish": "Español",
   "languageFrench": "Francés",
   "languageGerman": "Alemán",
-  "languagePortuguese": "Portugués"
+  "languagePortuguese": "Portugués",
+  "addPlayer": "Añadir jugador",
+  "removePlayer": "Eliminar jugador"
 }
