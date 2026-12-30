@@ -543,7 +543,7 @@ class GameSessionController extends ChangeNotifier {
 
     if (!game.isPreparing) {
       throw StateError(
-        'La partita può essere configurata solo prima dell’avvio.',
+        'The game can only be configured before it starts.',
       );
     }
 
