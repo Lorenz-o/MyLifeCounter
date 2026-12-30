@@ -1,11 +1,11 @@
 {
-    "name": "my_life_counter",
-    "short_name": "my_life_counter",
+    "name": "My Life Counter",
+    "short_name": "My Life Counter",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
     "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "description": "Track life totals, Commander damage, poison counters, games and player statistics for Magic: The Gathering.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
