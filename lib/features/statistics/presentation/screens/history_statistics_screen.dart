@@ -615,7 +615,7 @@ class _HistoryStatisticsScreenState extends State<HistoryStatisticsScreen>
                     (team) => Padding(
                       padding: const EdgeInsets.symmetric(vertical: 4),
                       child: Text(
-                        '${${localizedTeamName(team.name, strings)}: ${team.playerIds.map((id) => game.players.firstWhere((p) => p.id == id).displayName).join(', ')}'
+                        '${localizedTeamName(team.name, strings)}: ${team.playerIds.map((id) => localizedPlayerName(game.players.firstWhere((p) => p.id == id).displayName, strings)).join(', ')}'
                         '${game.isCompleted && game.teamPlacements.containsKey(team.id) ? ' · ${strings.teamPlacement(game.teamPlacements[team.id]!)}' : ''}',
                         style: const TextStyle(color: Colors.white70),
                       ),
