@@ -272,6 +272,41 @@ void main() {
       );
     },
   );
+  test(
+    'clears unfinished sessions while preserving completed history',
+    () async {
+      final completed = createGame(
+        id: 'completed-game',
+        createdAt: DateTime(2026, 12, 1),
+        targetStatus: GameStatus.completed,
+      );
+      final active = createGame(
+        id: 'active-game',
+        createdAt: DateTime(2026, 12, 2),
+        targetStatus: GameStatus.inProgress,
+      );
+      var preparing = Game.create(
+        id: 'preparing-game',
+        format: GameFormat.commander,
+        createdAt: DateTime(2026, 12, 3),
+      );
+      preparing = preparing.addPlayer(
+        preparing.createPlayer(id: 'seat-1', displayName: 'Giocatore 1'),
+      );
+
+      await saveGame(completed);
+      await saveGame(active);
+      await saveGame(preparing);
+
+      await repository.clearActiveSessions();
+
+      expect(await repository.loadSession('active-game'), isNull);
+      expect(await repository.loadSession('preparing-game'), isNull);
+      expect((await repository.loadHistory()).map((game) => game.id),
+          ['completed-game']);
+    },
+  );
+
 }
 
 

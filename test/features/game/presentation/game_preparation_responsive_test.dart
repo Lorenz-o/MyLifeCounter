@@ -43,6 +43,7 @@ void main() {
               onStart: () {},
               onCancel: () {},
               onTeamChanged: (_, _) {},
+              onManageProfile: (_) {},
             ),
           ),
         ),
