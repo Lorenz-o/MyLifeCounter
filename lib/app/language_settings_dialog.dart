@@ -1,8 +1,8 @@
+import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/database/app_database.dart';
-import '../features/cards/data/card_catalog_import_service.dart';
-import '../features/cards/data/card_catalog_repository.dart';
+import '../core/database/database_transfer_service.dart';
 import '../generated/l10n/app_localizations.dart';
 import 'locale_controller.dart';
 
@@ -22,65 +22,91 @@ class LanguageSettingsDialog extends StatefulWidget {
 
 class _LanguageSettingsDialogState extends State<LanguageSettingsDialog> {
   late String _selectedLanguage;
-  bool _isImporting = false;
-  int _importedPrintings = 0;
-  int _existingPrintings = 0;
-  String? _importError;
-  bool _importCompleted = false;
-
-  CardCatalogRepository? get _repository => widget.database == null
-      ? null
-      : CardCatalogRepository(appDatabase: widget.database!);
+  bool _transferring = false;
 
   @override
   void initState() {
     super.initState();
     _selectedLanguage =
         widget.localeController.locale?.languageCode ?? 'system';
-    _loadCatalogCount();
   }
 
-  Future<void> _loadCatalogCount() async {
-    final repository = _repository;
-    if (repository == null) return;
-    final count = await repository.countPrintings();
-    if (mounted) setState(() => _existingPrintings = count);
-  }
-
-  Future<void> _importCatalog() async {
-    final repository = _repository;
-    if (repository == null || _isImporting) return;
-    setState(() {
-      _isImporting = true;
-      _importedPrintings = 0;
-      _importError = null;
-      _importCompleted = false;
-    });
+  Future<void> _exportData() async {
+    final database = widget.database;
+    if (database == null || _transferring) return;
+    final strings = AppLocalizations.of(context)!;
+    setState(() => _transferring = true);
     try {
-      final result = await CardCatalogImportService(
-        repository: repository,
-      ).importAllCards(
-        onProgress: (progress) {
-          if (mounted) {
-            setState(() {
-              _importedPrintings = progress.importedPrintings;
-            });
-          }
-        },
+      final bytes = await DatabaseTransferService(
+        appDatabase: database,
+      ).exportJson();
+      await FilePicker.platform.saveFile(
+        dialogTitle: strings.exportData,
+        fileName: 'my_life_counter_backup.json',
+        type: FileType.custom,
+        allowedExtensions: ['json'],
+        bytes: bytes,
       );
-      final currentCount = await repository.countPrintings();
+    } catch (_) {
+      if (mounted) _showMessage(strings.dataTransferFailed);
+    } finally {
+      if (mounted) setState(() => _transferring = false);
+    }
+  }
+
+  Future<void> _importData() async {
+    final database = widget.database;
+    if (database == null || _transferring) return;
+    final strings = AppLocalizations.of(context)!;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(strings.replaceDataQuestion),
+        content: Text(strings.replaceDataConfirmation),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: Text(strings.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: Text(strings.importData),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+
+    setState(() => _transferring = true);
+    try {
+      final result = await FilePicker.platform.pickFiles(
+        type: FileType.custom,
+        allowedExtensions: ['json'],
+        withData: true,
+      );
+      if (result == null || result.files.isEmpty) return;
+      final bytes = result.files.single.bytes;
+      if (bytes == null) throw const FormatException('invalidBackupFile');
+      await DatabaseTransferService(appDatabase: database).importJson(bytes);
+      if (mounted) _showMessage(strings.dataImportCompleted);
+    } on FormatException catch (error) {
       if (mounted) {
-        setState(() {
-          _importedPrintings = result.importedPrintings;
-          _existingPrintings = currentCount;
-          _importCompleted = true;
-        });
+        final message = error.message == 'unsupportedBackupFile'
+            ? strings.unsupportedBackupFile
+            : strings.invalidBackupFile;
+        _showMessage(message);
       }
     } catch (_) {
-      if (mounted) setState(() => _importError = AppLocalizations.of(context)!.unexpectedError);
+      if (mounted) _showMessage(strings.dataTransferFailed);
     } finally {
-      if (mounted) setState(() => _isImporting = false);
+      if (mounted) setState(() => _transferring = false);
     }
+  }
+
+  void _showMessage(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message)),
+    );
   }
 
   @override
@@ -99,10 +125,7 @@ class _LanguageSettingsDialogState extends State<LanguageSettingsDialog> {
               isExpanded: true,
               decoration: InputDecoration(labelText: strings.appLanguage),
               items: [
-                DropdownMenuItem(
-                  value: 'system',
-                  child: Text(strings.systemDefault),
-                ),
+                DropdownMenuItem(value: 'system', child: Text(strings.systemDefault)),
                 DropdownMenuItem(value: 'en', child: Text(strings.languageEnglish)),
                 DropdownMenuItem(value: 'it', child: Text(strings.languageItalian)),
                 DropdownMenuItem(value: 'es', child: Text(strings.languageSpanish)),
@@ -110,7 +133,7 @@ class _LanguageSettingsDialogState extends State<LanguageSettingsDialog> {
                 DropdownMenuItem(value: 'de', child: Text(strings.languageGerman)),
                 DropdownMenuItem(value: 'pt', child: Text(strings.languagePortuguese)),
               ],
-              onChanged: (value) {
+              onChanged: _transferring ? null : (value) {
                 if (value != null) {
                   setState(() => _selectedLanguage = value);
                   widget.localeController.setLanguageCode(
@@ -120,51 +143,27 @@ class _LanguageSettingsDialogState extends State<LanguageSettingsDialog> {
               },
             ),
             const Divider(height: 28),
-            Text(
-              strings.cardCatalog,
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
+            Text(strings.dataTransfer, style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: 6),
-            Text(
-              _isImporting
-                  ? strings.catalogImporting(_importedPrintings)
-                  : _importCompleted
-                      ? strings.catalogImportCompleted(_importedPrintings)
-                      : '${strings.catalogLocalCount(_existingPrintings)} '
-                          '${strings.catalogImportDescription}',
-            ),
-            if (_isImporting) ...[
-              const SizedBox(height: 10),
-              const LinearProgressIndicator(),
-            ],
-            if (_importError != null) ...[
-              const SizedBox(height: 8),
-              Text(
-                '${strings.catalogImportFailed}: $_importError',
-                style: TextStyle(color: Theme.of(context).colorScheme.error),
-              ),
-            ],
-            const SizedBox(height: 10),
+            Text(strings.dataTransferDescription),
+            const SizedBox(height: 12),
             OutlinedButton.icon(
-              onPressed: _isImporting || widget.database == null
-                  ? null
-                  : _importCatalog,
+              onPressed: _transferring || widget.database == null ? null : _exportData,
+              icon: const Icon(Icons.upload_file_outlined),
+              label: Text(strings.exportData),
+            ),
+            OutlinedButton.icon(
+              onPressed: _transferring || widget.database == null ? null : _importData,
               icon: const Icon(Icons.download_outlined),
-              label: Text(_isImporting
-                  ? strings.catalogImporting(_importedPrintings)
-                  : strings.importCatalogButton),
+              label: Text(strings.importData),
             ),
-            const SizedBox(height: 4),
-            Text(
-              strings.catalogImageNote,
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
+            if (_transferring) const LinearProgressIndicator(),
           ],
         ),
       ),
       actions: [
         TextButton(
-          onPressed: () => Navigator.of(context).pop(),
+          onPressed: _transferring ? null : () => Navigator.of(context).pop(),
           child: Text(MaterialLocalizations.of(context).okButtonLabel),
         ),
       ],

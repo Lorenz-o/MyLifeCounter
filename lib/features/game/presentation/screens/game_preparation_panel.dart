@@ -16,7 +16,6 @@ class GamePreparationPanel extends StatelessWidget {
   final ValueChanged<String>? onManageProfile;
   final void Function(String playerId, int teamIndex)? onTeamChanged;
   final void Function(String playerId, int count)? onCommanderCountChanged;
-  final void Function(String playerId, int slot)? onSelectCommander;
 
   const GamePreparationPanel({
     super.key,
@@ -30,7 +29,6 @@ class GamePreparationPanel extends StatelessWidget {
     this.onManageProfile,
     this.onTeamChanged,
     this.onCommanderCountChanged,
-    this.onSelectCommander,
   });
 
   @override
