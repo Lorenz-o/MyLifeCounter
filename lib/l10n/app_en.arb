@@ -502,5 +502,7 @@
   "languageSpanish": "Spanish",
   "languageFrench": "French",
   "languageGerman": "German",
-  "languagePortuguese": "Portuguese"
+  "languagePortuguese": "Portuguese",
+  "addPlayer": "Add player",
+  "removePlayer": "Remove player"
 }
