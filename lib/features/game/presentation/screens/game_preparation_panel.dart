@@ -90,7 +90,7 @@ class GamePreparationPanel extends StatelessWidget {
                   const SizedBox(height: 24),
                   _PreparationValue(
                     label: strings.formatLabel,
-                    value: _formatName(game.format),
+                    value: _formatName(game.format, strings),
                   ),
                   const SizedBox(height: 14),
                   _PreparationValue(
@@ -380,7 +380,7 @@ class GamePreparationPanel extends StatelessWidget {
     return null;
   }
 
-  String _formatName(GameFormat format) {
+  String _formatName(GameFormat format, AppLocalizations strings) {
     switch (format) {
       case GameFormat.commander:
         return 'Commander';
@@ -409,9 +409,9 @@ class GamePreparationPanel extends StatelessWidget {
       case GameFormat.sealed:
         return 'Sealed';
       case GameFormat.casual:
-        return 'Casual';
+        return strings.casualFormat;
       case GameFormat.custom:
-        return 'Custom';
+        return strings.customFormat;
     }
   }
 }
