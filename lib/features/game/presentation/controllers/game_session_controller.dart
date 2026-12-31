@@ -90,19 +90,26 @@ class GameSessionController extends ChangeNotifier {
   static Future<GameSessionController> initialize({
     required GameSessionRepository repository,
   }) async {
-    // Ogni avvio dell'app parte da una sessione pulita: le partite
-    // interrotte dalla chiusura non vengono ripristinate automaticamente.
-    await repository.clearActiveSessions();
-
     final controller = GameSessionController();
     controller._repository = repository;
 
-    controller._createPreparedGame(
-      format: GameFormat.commander,
-      playerCount: 4,
-    );
+    final recovered = await repository.loadActiveSession();
 
-    controller._schedulePersistence();
+    if (recovered != null) {
+      controller._game = recovered.game;
+      controller._tableConfiguration = recovered.tableConfiguration;
+      controller._actions.addAll(recovered.actions);
+      controller._undoEntries.addAll(recovered.undoEntries);
+      controller._recoveredSession = recovered;
+    } else {
+      controller._createPreparedGame(
+        format: GameFormat.commander,
+        playerCount: 4,
+      );
+
+      controller._schedulePersistence();
+    }
+
     return controller;
   }
 
