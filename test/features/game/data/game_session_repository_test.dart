@@ -285,13 +285,10 @@ void main() {
         createdAt: DateTime(2026, 12, 2),
         targetStatus: GameStatus.inProgress,
       );
-      var preparing = Game.create(
+      final preparing = createGame(
         id: 'preparing-game',
-        format: GameFormat.commander,
         createdAt: DateTime(2026, 12, 3),
-      );
-      preparing = preparing.addPlayer(
-        preparing.createPlayer(id: 'seat-1', displayName: 'Giocatore 1'),
+        targetStatus: GameStatus.inProgress,
       );
 
       await saveGame(completed);
