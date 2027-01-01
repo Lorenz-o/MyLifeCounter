@@ -1137,9 +1137,8 @@ class GamePlayerGrid extends StatelessWidget {
         final topCount = count == 2 ? 1 : (count + 1) ~/ 2;
         final bottomCount = count - topCount;
 
-        // Two-Headed Giant: teammates occupy diagonal seats, not adjacent cards.
-        // The player order is preserved within each team; the second member of
-        // each team is placed on the opposite side of the table.
+        // Two-Headed Giant: teammates sit next to each other on the same
+        // side of the table, facing the opposing team across the table.
         final ordered = List<GamePlayer>.from(players);
         if (game.format.isTwoHeadedGiant && game.teams.length == 2 &&
             game.teams.every((team) => team.playerIds.length == 2)) {
@@ -1149,8 +1148,6 @@ class GamePlayerGrid extends StatelessWidget {
           ordered
             ..clear()
             ..addAll([
-              // Each team sits together on one side of the table:
-              // first team across the top, second team across the bottom.
               member(firstTeam.playerIds[0]),
               member(firstTeam.playerIds[1]),
               member(secondTeam.playerIds[0]),
