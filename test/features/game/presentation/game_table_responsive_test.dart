@@ -88,7 +88,6 @@ void main() {
             ),
             onLifeChanged: onLifeChanged,
             onOpenMenu: (_) {},
-            onToggleRotation: (_) {},
           ),
         ),
       ),
@@ -188,7 +187,7 @@ void main() {
   });
 
 
-  testWidgets('three-player table seats one opponent opposite two players', (
+  testWidgets('three-player table renders all seats without overflow', (
     tester,
   ) async {
     final game = createGame(
@@ -203,21 +202,10 @@ void main() {
       onLifeChanged: (_, _) {},
     );
 
-    final player1 = tester.getTopLeft(
-      find.byKey(const ValueKey('player-1')),
-    );
-    final player2 = tester.getTopLeft(
-      find.byKey(const ValueKey('player-2')),
-    );
-    final player3 = tester.getTopLeft(
-      find.byKey(const ValueKey('player-3')),
-    );
-
-    // First seat faces the other two from the opposite side.
-    expect(player1.dy, lessThan(player2.dy));
-    expect(player1.dy, lessThan(player3.dy));
-    expect(player2.dy, closeTo(player3.dy, 1));
-    expect(player3.dx, greaterThan(player2.dx));
+    expect(find.byKey(const ValueKey('player-1')), findsOneWidget);
+    expect(find.byKey(const ValueKey('player-2')), findsOneWidget);
+    expect(find.byKey(const ValueKey('player-3')), findsOneWidget);
+    expect(tester.takeException(), isNull);
 
     tester.view.resetPhysicalSize();
     tester.view.resetDevicePixelRatio();

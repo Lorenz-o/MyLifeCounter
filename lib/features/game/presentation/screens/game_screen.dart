@@ -289,7 +289,6 @@ class _GameScreenState extends State<GameScreen> {
                     tableConfiguration: controller.tableConfiguration,
                     onLifeChanged: controller.adjustLife,
                     onOpenMenu: _showPlayerMenu,
-                    onToggleRotation: controller.togglePlayerRotation,
                   ),
                 ),
               ],
@@ -1064,7 +1063,8 @@ class _GameHeader extends StatelessWidget {
                       },
                       itemBuilder: (context) => [
                         PopupMenuItem(value: 0, child: Text(strings.settings)),
-                        PopupMenuItem(value: 1, child: Text(strings.tableLayout)),
+                        if (game.format == GameFormat.commander)
+                          PopupMenuItem(value: 1, child: Text(strings.tableLayout)),
                         PopupMenuItem(value: 2, child: Text(strings.historyAndStatistics)),
                         PopupMenuItem(value: 3, child: Text(strings.playerProfiles)),
                         if (game.isInProgress)
@@ -1111,7 +1111,6 @@ class GamePlayerGrid extends StatelessWidget {
   final TableConfiguration tableConfiguration;
   final void Function(String playerId, int amount) onLifeChanged;
   final ValueChanged<GamePlayer> onOpenMenu;
-  final ValueChanged<int> onToggleRotation;
 
   const GamePlayerGrid({
     super.key,
@@ -1119,7 +1118,6 @@ class GamePlayerGrid extends StatelessWidget {
     required this.tableConfiguration,
     required this.onLifeChanged,
     required this.onOpenMenu,
-    required this.onToggleRotation,
   });
 
   @override
@@ -1140,6 +1138,34 @@ class GamePlayerGrid extends StatelessWidget {
         // Two-Headed Giant always keeps each pair of teammates together.
         // Other formats use the selected one/two/three-column table preset.
         final ordered = List<GamePlayer>.from(players);
+        if (game.format == GameFormat.commander && count > 2) {
+          switch (tableConfiguration.layout) {
+            case TableLayoutPreset.oneColumn:
+              // Keep seating order as entered.
+              break;
+            case TableLayoutPreset.twoColumns:
+              // Offset the seating order so the first seat is centred
+              // relative to the opposite side.
+              ordered
+                ..clear()
+                ..addAll([
+                  ...players.skip(1),
+                  players.first,
+                ]);
+              break;
+            case TableLayoutPreset.threeColumns:
+              // Alternate seats around the table for a wider, staggered feel.
+              ordered
+                ..clear()
+                ..addAll([
+                  for (var index = 0; index < count; index += 2)
+                    players[index],
+                  for (var index = 1; index < count; index += 2)
+                    players[index],
+                ]);
+              break;
+          }
+        }
         final isTwoHeadedGiant = game.format.isTwoHeadedGiant &&
             game.teams.length == 2 &&
             game.teams.every((team) => team.playerIds.length == 2);
@@ -1179,11 +1205,10 @@ class GamePlayerGrid extends StatelessWidget {
         }
 
         Widget panelFor(GamePlayer player, bool rotate) {
-          final originalIndex = players.indexWhere((p) => p.id == player.id);
           final team = player.teamId == null
               ? null
               : game.teams.where((t) => t.id == player.teamId).firstOrNull;
-          final isRotated = rotate ^ tableConfiguration.isPlayerRotated(originalIndex);
+          final isRotated = rotate;
           return Expanded(
             child: RotatedBox(
               quarterTurns: isRotated ? 2 : 0,
@@ -1195,7 +1220,6 @@ class GamePlayerGrid extends StatelessWidget {
                 isRotated: isRotated,
                 onLifeChanged: (amount) => onLifeChanged(player.id, amount),
                 onOpenMenu: () => onOpenMenu(player),
-                onToggleRotation: () => onToggleRotation(originalIndex),
               ),
             ),
           );
@@ -1238,7 +1262,6 @@ class GamePlayerPanel extends StatelessWidget {
   final bool isRotated;
   final ValueChanged<int> onLifeChanged;
   final VoidCallback onOpenMenu;
-  final VoidCallback onToggleRotation;
 
   const GamePlayerPanel({
     super.key,
@@ -1248,7 +1271,6 @@ class GamePlayerPanel extends StatelessWidget {
     required this.isRotated,
     required this.onLifeChanged,
     required this.onOpenMenu,
-    required this.onToggleRotation,
   });
 
   @override
@@ -1305,18 +1327,6 @@ class GamePlayerPanel extends StatelessWidget {
                     fontWeight: FontWeight.bold,
                     letterSpacing: 1,
                   ),
-                ),
-              ),
-              IconButton(
-                visualDensity: VisualDensity.compact,
-                tooltip: isRotated
-                    ? strings.restoreOrientation
-                    : strings.rotatePlayer,
-                onPressed: onToggleRotation,
-                icon: const Icon(
-                  Icons.screen_rotation_alt,
-                  color: Color(0xFF80B8D0),
-                  size: 19,
                 ),
               ),
               IconButton(
@@ -1893,46 +1903,40 @@ class _TableLayoutSheet extends StatelessWidget {
     final strings = AppLocalizations.of(context)!;
     return SafeArea(
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
+        padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              strings.tableLayoutHeading,
-              style: TextStyle(
-                color: Color(0xFF63D8F5),
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
+            Text(strings.tableLayoutHeading,
+              style: const TextStyle(color: Color(0xFF63D8F5),
+                fontSize: 18, fontWeight: FontWeight.bold)),
+            const SizedBox(height: 8),
+            const Text('Scegli come distribuire i posti attorno al tavolo.',
+              style: TextStyle(color: Color(0xFF9CB3C5))),
             const SizedBox(height: 12),
             RadioGroup<TableLayoutPreset>(
               groupValue: selectedLayout,
               onChanged: (value) {
-                if (value != null) {
-                  onLayoutChanged(value);
-                }
+                if (value != null) onLayoutChanged(value);
               },
-              child: Column(
-                children: [
-                  RadioListTile<TableLayoutPreset>(
-                    value: TableLayoutPreset.oneColumn,
-                    title: Text(strings.oneColumn),
-                    activeColor: Color(0xFF63D8F5),
-                  ),
-                  RadioListTile<TableLayoutPreset>(
-                    value: TableLayoutPreset.twoColumns,
-                    title: Text(strings.twoColumns),
-                    activeColor: Color(0xFF63D8F5),
-                  ),
-                  RadioListTile<TableLayoutPreset>(
-                    value: TableLayoutPreset.threeColumns,
-                    title: Text(strings.threeColumns),
-                    activeColor: Color(0xFF63D8F5),
-                  ),
-                ],
-              ),
+              child: Column(children: [
+                RadioListTile<TableLayoutPreset>(
+                  value: TableLayoutPreset.oneColumn,
+                  title: const Text('Tavolo compatto'),
+                  subtitle: const Text('Posti distribuiti sui due lati'),
+                  activeColor: Color(0xFF63D8F5)),
+                RadioListTile<TableLayoutPreset>(
+                  value: TableLayoutPreset.twoColumns,
+                  title: const Text('Tavolo bilanciato'),
+                  subtitle: const Text('Distribuzione simmetrica attorno al tavolo'),
+                  activeColor: Color(0xFF63D8F5)),
+                RadioListTile<TableLayoutPreset>(
+                  value: TableLayoutPreset.threeColumns,
+                  title: const Text('Tavolo ampio'),
+                  subtitle: const Text('Più spazio tra le postazioni'),
+                  activeColor: Color(0xFF63D8F5)),
+              ]),
             ),
           ],
         ),
