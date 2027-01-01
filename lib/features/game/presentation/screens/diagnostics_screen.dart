@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
@@ -41,6 +42,7 @@ class _DiagnosticsScreenState extends State<DiagnosticsScreen> {
 
   Future<void> _export() async {
     final content = await AppLogger.readAll();
+    if (!mounted) return;
     if (content.isEmpty) {
       setState(() => _message = 'Non ci sono log da esportare.');
       return;
@@ -51,7 +53,7 @@ class _DiagnosticsScreenState extends State<DiagnosticsScreen> {
         fileName: 'my_life_counter_logs.txt',
         type: FileType.custom,
         allowedExtensions: ['txt'],
-        bytes: utf8.encode(content),
+        bytes: Uint8List.fromList(utf8.encode(content)),
       );
       if (!mounted) return;
       setState(() {
