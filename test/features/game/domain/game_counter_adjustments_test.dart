@@ -43,6 +43,22 @@ void main() {
       expect(updated.players.first.poisonCounters, 2);
     });
 
+
+    test('reverses poison elimination and reopens a completed game', () {
+      final eliminated = game.addPoisonCounters('player-1', 10);
+
+      expect(eliminated.status.name, 'completed');
+      expect(eliminated.players.first.isEliminated, isTrue);
+
+      final restored = eliminated.adjustPoisonCounters('player-1', -1);
+
+      expect(restored.status.name, 'inProgress');
+      expect(restored.players.first.poisonCounters, 9);
+      expect(restored.players.first.isEliminated, isFalse);
+      expect(restored.exitEvents, isEmpty);
+      expect(restored.placements, isEmpty);
+    });
+
     test('does not allow poison counters below zero', () {
       expect(
         () => game.adjustPoisonCounters('player-1', -1),
