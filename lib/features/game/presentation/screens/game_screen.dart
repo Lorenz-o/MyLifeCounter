@@ -947,17 +947,18 @@ class _GameHeader extends StatelessWidget {
                   color: Color(0xFFE78383),
                 ),
               ),
-            IconButton(
-              visualDensity: compact
-                  ? VisualDensity.compact
-                  : VisualDensity.standard,
-              tooltip: AppLocalizations.of(context)!.settings,
-              onPressed: onSettings,
-              icon: const Icon(
-                Icons.settings_outlined,
-                color: Color(0xFF80B8D0),
+            if (!game.isPreparing)
+              IconButton(
+                visualDensity: compact
+                    ? VisualDensity.compact
+                    : VisualDensity.standard,
+                tooltip: strings.settings,
+                onPressed: onSettings,
+                icon: const Icon(
+                  Icons.settings_outlined,
+                  color: Color(0xFF80B8D0),
+                ),
               ),
-            ),
             IconButton(
               visualDensity: compact
                   ? VisualDensity.compact
@@ -1148,10 +1149,12 @@ class GamePlayerGrid extends StatelessWidget {
           ordered
             ..clear()
             ..addAll([
-              member(secondTeam.playerIds[1]),
-              member(firstTeam.playerIds[1]),
+              // Each team sits together on one side of the table:
+              // first team across the top, second team across the bottom.
               member(firstTeam.playerIds[0]),
+              member(firstTeam.playerIds[1]),
               member(secondTeam.playerIds[0]),
+              member(secondTeam.playerIds[1]),
             ]);
         }
 
