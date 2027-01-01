@@ -35,6 +35,7 @@ class _GameScreenState extends State<GameScreen> {
   Object? _initializationError;
   PlayerRepository? _playerRepository;
   bool _recoveryDialogShown = false;
+  bool _showMainMenu = false;
 
   @override
   void initState() {
@@ -229,6 +230,18 @@ class _GameScreenState extends State<GameScreen> {
       animation: controller,
       builder: (context, _) {
         final game = controller.game;
+
+        if (_showMainMenu) {
+          return _MainMenu(
+            onNewGame: () => setState(() => _showMainMenu = false),
+            onPlayers: _showPlayers,
+            onHistory: _showHistoryStatistics,
+            onSettings: () => widget.onOpenSettings(
+              context,
+              _playerRepository?.appDatabase,
+            ),
+          );
+        }
 
         return Scaffold(
           backgroundColor: const Color(0xFF080F18),
@@ -731,7 +744,7 @@ class _GameScreenState extends State<GameScreen> {
 
     if (!mounted || confirmed != true) return;
     controller.abandonCurrentGame();
-    _showNewGameDialog();
+    setState(() => _showMainMenu = true);
   }
 
   void _showNewGameDialog({
@@ -807,6 +820,93 @@ class _GameScreenState extends State<GameScreen> {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => PlayersScreen(repository: repository),
+      ),
+    );
+  }
+}
+
+class _MainMenu extends StatelessWidget {
+  final VoidCallback onNewGame;
+  final VoidCallback onPlayers;
+  final VoidCallback onHistory;
+  final VoidCallback onSettings;
+
+  const _MainMenu({
+    required this.onNewGame,
+    required this.onPlayers,
+    required this.onHistory,
+    required this.onSettings,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context)!;
+    return Scaffold(
+      backgroundColor: const Color(0xFF080F18),
+      body: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(24),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 480),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const Text(
+                    'MY LIFE COUNTER',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: Color(0xFF63D8F5),
+                      fontSize: 25,
+                      fontWeight: FontWeight.bold,
+                      letterSpacing: 2,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  const Text(
+                    'MAGIC: THE GATHERING',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: Color(0xFF8199AD),
+                      fontSize: 12,
+                      letterSpacing: 2,
+                    ),
+                  ),
+                  const SizedBox(height: 44),
+                  FilledButton.icon(
+                    onPressed: onNewGame,
+                    icon: const Icon(Icons.play_arrow_rounded),
+                    label: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                      child: Text(strings.newGame.toUpperCase()),
+                    ),
+                    style: FilledButton.styleFrom(
+                      backgroundColor: const Color(0xFF63D8F5),
+                      foregroundColor: const Color(0xFF081522),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  OutlinedButton.icon(
+                    onPressed: onPlayers,
+                    icon: const Icon(Icons.people_alt_outlined),
+                    label: Text(strings.playerProfiles),
+                  ),
+                  OutlinedButton.icon(
+                    onPressed: onHistory,
+                    icon: const Icon(Icons.query_stats),
+                    label: Text(strings.historyAndStatistics),
+                  ),
+                  OutlinedButton.icon(
+                    onPressed: onSettings,
+                    icon: const Icon(Icons.settings_outlined),
+                    label: Text(strings.settings),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -957,6 +1057,7 @@ class _GameHeader extends StatelessWidget {
                   : VisualDensity.standard,
               tooltip: AppLocalizations.of(context)!.newGame,
               onPressed: onNewGame,
+              tooltip: strings.newGame,
               icon: const Icon(
                 Icons.add_circle_outline,
                 color: Color(0xFF63D8F5),
