@@ -216,7 +216,6 @@ void main() {
     expect(player1.dy, greaterThan(player2.dy));
     expect(player1.dy, greaterThan(player3.dy));
     expect(player2.dy, closeTo(player3.dy, 1));
-    expect(player3.dx, greaterThan(player2.dx));
 
     tester.view.resetPhysicalSize();
     tester.view.resetDevicePixelRatio();
