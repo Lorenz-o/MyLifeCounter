@@ -262,7 +262,6 @@ class _GameScreenState extends State<GameScreen> {
                     context,
                     _playerRepository?.appDatabase,
                   ),
-                  onDiagnostics: _openDiagnostics,
                   canUndo: controller.canUndo,
                 ),
                 if (controller.persistenceError != null)
@@ -933,7 +932,6 @@ class _GameHeader extends StatelessWidget {
   final VoidCallback onHistory;
   final VoidCallback onUndo;
   final VoidCallback onSettings;
-  final VoidCallback onDiagnostics;
   final bool canUndo;
 
   const _GameHeader({
@@ -945,7 +943,6 @@ class _GameHeader extends StatelessWidget {
     required this.onHistory,
     required this.onUndo,
     required this.onSettings,
-    required this.onDiagnostics,
     required this.canUndo,
   });
 
@@ -1018,17 +1015,6 @@ class _GameHeader extends StatelessWidget {
               onPressed: onSettings,
               icon: const Icon(
                 Icons.settings_outlined,
-                color: Color(0xFF80B8D0),
-              ),
-            ),
-            IconButton(
-              visualDensity: compact
-                  ? VisualDensity.compact
-                  : VisualDensity.standard,
-              tooltip: 'Diagnostica e log',
-              onPressed: onDiagnostics,
-              icon: const Icon(
-                Icons.bug_report_outlined,
                 color: Color(0xFF80B8D0),
               ),
             ),
