@@ -1021,58 +1021,58 @@ class GamePlayerGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context)!;
+    final players = game.players;
+    if (players.isEmpty) {
+      return Center(
+        child: Text(strings.noPlayer, style: const TextStyle(color: Colors.white70)),
+      );
+    }
+
     return LayoutBuilder(
       builder: (context, constraints) {
-        final playerCount = game.players.length;
+        final count = players.length;
+        final gap = 8.0;
+        final horizontal = constraints.maxWidth >= 600;
+        final columns = count == 2 ? 1 : (count <= 4 ? 2 : 3);
+        final topCount = count == 2 ? 1 : (count + 1) ~/ 2;
+        final bottomCount = count - topCount;
 
-        if (playerCount == 0) {
-          return Center(
-            child: Text(
-              strings.noPlayer,
-              style: TextStyle(color: Colors.white70),
-            ),
-          );
+        // Two-Headed Giant: teammates occupy diagonal seats, not adjacent cards.
+        // The player order is preserved within each team; the second member of
+        // each team is placed on the opposite side of the table.
+        final ordered = List<GamePlayer>.from(players);
+        if (game.format.isTwoHeadedGiant && game.teams.length == 2 &&
+            game.teams.every((team) => team.playerIds.length == 2)) {
+          final firstTeam = game.teams[0];
+          final secondTeam = game.teams[1];
+          GamePlayer member(String id) => players.firstWhere((p) => p.id == id);
+          ordered
+            ..clear()
+            ..addAll([
+              member(secondTeam.playerIds[1]),
+              member(firstTeam.playerIds[1]),
+              member(firstTeam.playerIds[0]),
+              member(secondTeam.playerIds[0]),
+            ]);
         }
 
-        final columns = tableConfiguration.columns.clamp(1, playerCount);
-        final spacing = 10.0;
-        final rows = (playerCount / columns).ceil();
+        final rows = <List<GamePlayer>>[];
+        if (count == 2) {
+          rows.add([ordered[0]]);
+          rows.add([ordered[1]]);
+        } else {
+          rows.add(ordered.take(topCount).toList());
+          if (bottomCount > 0) rows.add(ordered.skip(topCount).toList());
+        }
 
-        final availableWidth =
-            constraints.maxWidth - 24 - spacing * (columns - 1);
-
-        final availableHeight =
-            constraints.maxHeight - 24 - spacing * (rows - 1);
-
-        final cellWidth = availableWidth / columns;
-        final cellHeight = availableHeight / rows;
-
-        final aspectRatio = cellHeight > 0
-            ? (cellWidth / cellHeight).clamp(0.55, 1.8)
-            : 1.0;
-
-        return GridView.builder(
-          padding: const EdgeInsets.all(12),
-          itemCount: playerCount,
-          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: columns,
-            crossAxisSpacing: spacing,
-            mainAxisSpacing: spacing,
-            childAspectRatio: aspectRatio,
-          ),
-          itemBuilder: (context, index) {
-            final player = game.players[index];
-
-            final team = player.teamId == null
-                ? null
-                : game.teams
-                .where((candidate) => candidate.id == player.teamId)
-                .firstOrNull;
-
-            final isRotated =
-            tableConfiguration.isPlayerRotated(index);
-
-            return RotatedBox(
+        Widget panelFor(GamePlayer player, bool rotate) {
+          final originalIndex = players.indexWhere((p) => p.id == player.id);
+          final team = player.teamId == null
+              ? null
+              : game.teams.where((t) => t.id == player.teamId).firstOrNull;
+          final isRotated = rotate ^ tableConfiguration.isPlayerRotated(originalIndex);
+          return Expanded(
+            child: RotatedBox(
               quarterTurns: isRotated ? 2 : 0,
               child: GamePlayerPanel(
                 key: ValueKey(player.id),
@@ -1080,14 +1080,38 @@ class GamePlayerGrid extends StatelessWidget {
                 player: player,
                 team: team,
                 isRotated: isRotated,
-                onLifeChanged: (amount) {
-                  onLifeChanged(player.id, amount);
-                },
+                onLifeChanged: (amount) => onLifeChanged(player.id, amount),
                 onOpenMenu: () => onOpenMenu(player),
-                onToggleRotation: () => onToggleRotation(index),
+                onToggleRotation: () => onToggleRotation(originalIndex),
               ),
-            );
-          },
+            ),
+          );
+        }
+
+        return Padding(
+          padding: const EdgeInsets.all(8),
+          child: Column(
+            children: [
+              for (var rowIndex = 0; rowIndex < rows.length; rowIndex++) ...[
+                if (rowIndex > 0) SizedBox(height: gap),
+                Expanded(
+                  child: Row(
+                    children: [
+                      for (var columnIndex = 0;
+                          columnIndex < rows[rowIndex].length;
+                          columnIndex++) ...[
+                        if (columnIndex > 0) SizedBox(width: gap),
+                        panelFor(
+                          rows[rowIndex][columnIndex],
+                          rowIndex == 0 && count > 1,
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ],
+            ],
+          ),
         );
       },
     );
