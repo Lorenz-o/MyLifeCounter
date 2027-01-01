@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:my_life_counter/features/game/domain/game.dart';
+import 'package:my_life_counter/features/game/domain/game_counter_adjustments.dart';
 import 'package:my_life_counter/features/game/domain/game_configuration.dart';
 import 'package:my_life_counter/features/game/domain/game_format.dart';
 import 'package:my_life_counter/features/game/domain/game_player.dart';
@@ -213,6 +214,28 @@ void main() {
       expect(updated.players.firstWhere((p) => p.id == 'p2').isEliminated, isTrue);
       expect(updated.status, GameStatus.completed);
       expect(updated.winningTeamIds, {'team-b'});
+    });
+
+
+    test('reverses shared poison elimination for both teammates', () {
+      final eliminated = createGame()
+          .addPoisonCounters('p1', 8)
+          .addPoisonCounters('p2', 7);
+
+      expect(eliminated.status, GameStatus.completed);
+
+      final restored = eliminated.adjustPoisonCounters('p2', -1);
+
+      expect(restored.status, GameStatus.inProgress);
+      expect(restored.teams.first.poisonCountersFor(restored.players), 14);
+      expect(
+        restored.players
+            .where((player) => player.teamId == 'team-a')
+            .every((player) => !player.isEliminated),
+        isTrue,
+      );
+      expect(restored.exitEvents, isEmpty);
+      expect(restored.placements, isEmpty);
     });
 
     test('does not eliminate a team below the shared poison threshold', () {

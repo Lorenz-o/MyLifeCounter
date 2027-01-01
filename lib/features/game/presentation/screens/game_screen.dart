@@ -959,17 +959,18 @@ class _GameHeader extends StatelessWidget {
                   color: Color(0xFF80B8D0),
                 ),
               ),
-            IconButton(
-              visualDensity: compact
-                  ? VisualDensity.compact
-                  : VisualDensity.standard,
-              tooltip: AppLocalizations.of(context)!.undoLastAction,
-              onPressed: canUndo ? onUndo : null,
-              icon: const Icon(
-                Icons.undo_rounded,
-                color: Color(0xFF63D8F5),
+            if (!game.isPreparing)
+              IconButton(
+                visualDensity: compact
+                    ? VisualDensity.compact
+                    : VisualDensity.standard,
+                tooltip: strings.undoLastAction,
+                onPressed: canUndo ? onUndo : null,
+                icon: const Icon(
+                  Icons.undo_rounded,
+                  color: Color(0xFF63D8F5),
+                ),
               ),
-            ),
             IconButton(
               visualDensity: compact
                   ? VisualDensity.compact
@@ -1036,13 +1037,14 @@ class _GameHeader extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
-                    IconButton(
-                      visualDensity: VisualDensity.compact,
-                      tooltip: strings.undoLastAction,
-                      onPressed: canUndo ? onUndo : null,
-                      icon: const Icon(Icons.undo_rounded,
-                          color: Color(0xFF63D8F5)),
-                    ),
+                    if (!game.isPreparing)
+                      IconButton(
+                        visualDensity: VisualDensity.compact,
+                        tooltip: strings.undoLastAction,
+                        onPressed: canUndo ? onUndo : null,
+                        icon: const Icon(Icons.undo_rounded,
+                            color: Color(0xFF63D8F5)),
+                      ),
                     PopupMenuButton<int>(
                       tooltip: strings.settings,
                       icon: const Icon(Icons.more_horiz,
@@ -1133,15 +1135,15 @@ class GamePlayerGrid extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final count = players.length;
-        final gap = 8.0;
-        final topCount = count == 2 ? 1 : (count + 1) ~/ 2;
-        final bottomCount = count - topCount;
+        const gap = 8.0;
 
-        // Two-Headed Giant: teammates sit next to each other on the same
-        // side of the table, facing the opposing team across the table.
+        // Two-Headed Giant always keeps each pair of teammates together.
+        // Other formats use the selected one/two/three-column table preset.
         final ordered = List<GamePlayer>.from(players);
-        if (game.format.isTwoHeadedGiant && game.teams.length == 2 &&
-            game.teams.every((team) => team.playerIds.length == 2)) {
+        final isTwoHeadedGiant = game.format.isTwoHeadedGiant &&
+            game.teams.length == 2 &&
+            game.teams.every((team) => team.playerIds.length == 2);
+        if (isTwoHeadedGiant) {
           final firstTeam = game.teams[0];
           final secondTeam = game.teams[1];
           GamePlayer member(String id) => players.firstWhere((p) => p.id == id);
@@ -1155,13 +1157,23 @@ class GamePlayerGrid extends StatelessWidget {
             ]);
         }
 
+        final isLandscape = constraints.maxWidth > constraints.maxHeight;
+        final columns = isTwoHeadedGiant
+            ? 2
+            : (count == 2
+                ? 1
+                : (isLandscape && count >= 5
+                    ? 3
+                    : tableConfiguration.columns.clamp(1, count).toInt()));
         final rows = <List<GamePlayer>>[];
         if (count == 2) {
-          rows.add([ordered[0]]);
-          rows.add([ordered[1]]);
+          rows
+            ..add([ordered[0]])
+            ..add([ordered[1]]);
         } else {
-          rows.add(ordered.take(topCount).toList());
-          if (bottomCount > 0) rows.add(ordered.skip(topCount).toList());
+          for (var start = 0; start < count; start += columns) {
+            rows.add(ordered.skip(start).take(columns).toList());
+          }
         }
 
         Widget panelFor(GamePlayer player, bool rotate) {

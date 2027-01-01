@@ -187,6 +187,59 @@ void main() {
     tester.view.resetDevicePixelRatio();
   });
 
+
+  testWidgets('selected column preset changes the player grid', (tester) async {
+    final game = createGame(format: GameFormat.commander, playerCount: 6);
+
+    Future<void> pumpWithLayout(TableLayoutPreset layout) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(900, 900);
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: const Locale('it'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: GamePlayerGrid(
+              game: game,
+              tableConfiguration: TableConfiguration(
+                playerCount: 6,
+                layout: layout,
+              ),
+              onLifeChanged: (_, _) {},
+              onOpenMenu: (_) {},
+              onToggleRotation: (_) {},
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+    }
+
+    await pumpWithLayout(TableLayoutPreset.oneColumn);
+    final oneColumnFirst = tester.getTopLeft(
+      find.byKey(const ValueKey('player-1')),
+    );
+    final oneColumnSecond = tester.getTopLeft(
+      find.byKey(const ValueKey('player-2')),
+    );
+    expect(oneColumnSecond.dy, greaterThan(oneColumnFirst.dy));
+
+    await pumpWithLayout(TableLayoutPreset.threeColumns);
+    final threeColumnFirst = tester.getTopLeft(
+      find.byKey(const ValueKey('player-1')),
+    );
+    final threeColumnThird = tester.getTopLeft(
+      find.byKey(const ValueKey('player-3')),
+    );
+    expect(threeColumnThird.dx, greaterThan(threeColumnFirst.dx));
+    expect(threeColumnThird.dy, closeTo(threeColumnFirst.dy, 1));
+
+    tester.view.resetPhysicalSize();
+    tester.view.resetDevicePixelRatio();
+  });
+
   testWidgets('six-player table remains usable in landscape', (tester) async {
     final game = createGame(
       format: GameFormat.casual,
