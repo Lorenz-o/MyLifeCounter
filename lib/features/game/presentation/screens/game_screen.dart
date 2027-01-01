@@ -959,17 +959,18 @@ class _GameHeader extends StatelessWidget {
                   color: Color(0xFF80B8D0),
                 ),
               ),
-            IconButton(
-              visualDensity: compact
-                  ? VisualDensity.compact
-                  : VisualDensity.standard,
-              tooltip: AppLocalizations.of(context)!.undoLastAction,
-              onPressed: canUndo ? onUndo : null,
-              icon: const Icon(
-                Icons.undo_rounded,
-                color: Color(0xFF63D8F5),
+            if (!game.isPreparing)
+              IconButton(
+                visualDensity: compact
+                    ? VisualDensity.compact
+                    : VisualDensity.standard,
+                tooltip: strings.undoLastAction,
+                onPressed: canUndo ? onUndo : null,
+                icon: const Icon(
+                  Icons.undo_rounded,
+                  color: Color(0xFF63D8F5),
+                ),
               ),
-            ),
             IconButton(
               visualDensity: compact
                   ? VisualDensity.compact
@@ -1036,13 +1037,14 @@ class _GameHeader extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
-                    IconButton(
-                      visualDensity: VisualDensity.compact,
-                      tooltip: strings.undoLastAction,
-                      onPressed: canUndo ? onUndo : null,
-                      icon: const Icon(Icons.undo_rounded,
-                          color: Color(0xFF63D8F5)),
-                    ),
+                    if (!game.isPreparing)
+                      IconButton(
+                        visualDensity: VisualDensity.compact,
+                        tooltip: strings.undoLastAction,
+                        onPressed: canUndo ? onUndo : null,
+                        icon: const Icon(Icons.undo_rounded,
+                            color: Color(0xFF63D8F5)),
+                      ),
                     PopupMenuButton<int>(
                       tooltip: strings.settings,
                       icon: const Icon(Icons.more_horiz,
