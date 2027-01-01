@@ -947,17 +947,18 @@ class _GameHeader extends StatelessWidget {
                   color: Color(0xFFE78383),
                 ),
               ),
-            IconButton(
-              visualDensity: compact
-                  ? VisualDensity.compact
-                  : VisualDensity.standard,
-              tooltip: AppLocalizations.of(context)!.settings,
-              onPressed: onSettings,
-              icon: const Icon(
-                Icons.settings_outlined,
-                color: Color(0xFF80B8D0),
+            if (!game.isPreparing)
+              IconButton(
+                visualDensity: compact
+                    ? VisualDensity.compact
+                    : VisualDensity.standard,
+                tooltip: strings.settings,
+                onPressed: onSettings,
+                icon: const Icon(
+                  Icons.settings_outlined,
+                  color: Color(0xFF80B8D0),
+                ),
               ),
-            ),
             IconButton(
               visualDensity: compact
                   ? VisualDensity.compact
