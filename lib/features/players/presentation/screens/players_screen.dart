@@ -92,7 +92,7 @@ class _PlayersScreenState extends State<PlayersScreen> {
       },
     );
 
-    nameController.dispose();
+    // showDialog completes as soon as pop starts; the reverse transition can\n    // still have EditableText listeners attached for a short time.\n    await Future<void>.delayed(const Duration(milliseconds: 300));\n    nameController.dispose();
 
     if (name == null || !mounted) return;
 
