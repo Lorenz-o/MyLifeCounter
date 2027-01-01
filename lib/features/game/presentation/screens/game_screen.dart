@@ -1157,8 +1157,6 @@ class GamePlayerGrid extends StatelessWidget {
             ]);
         }
 
-        final isLandscape = constraints.maxWidth > constraints.maxHeight;
-
         // Seat players on two opposite sides of the table, not in a
         // top-to-bottom list. The near side gets the extra seat when odd.
         // This keeps every opponent facing the centre of the table.
