@@ -1205,7 +1205,6 @@ class GamePlayerGrid extends StatelessWidget {
         }
 
         Widget panelFor(GamePlayer player, bool rotate) {
-          final originalIndex = players.indexWhere((p) => p.id == player.id);
           final team = player.teamId == null
               ? null
               : game.teams.where((t) => t.id == player.teamId).firstOrNull;
