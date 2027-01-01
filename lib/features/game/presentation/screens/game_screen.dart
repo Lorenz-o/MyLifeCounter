@@ -1136,7 +1136,6 @@ class GamePlayerGrid extends StatelessWidget {
       builder: (context, constraints) {
         final count = players.length;
         final gap = 8.0;
-        final columns = count == 2 ? 1 : (count <= 4 ? 2 : 3);
         final topCount = count == 2 ? 1 : (count + 1) ~/ 2;
         final bottomCount = count - topCount;
 
