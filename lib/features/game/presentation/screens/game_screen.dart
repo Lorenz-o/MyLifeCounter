@@ -1157,9 +1157,14 @@ class GamePlayerGrid extends StatelessWidget {
             ]);
         }
 
+        final isLandscape = constraints.maxWidth > constraints.maxHeight;
         final columns = isTwoHeadedGiant
             ? 2
-            : (count == 2 ? 1 : tableConfiguration.columns.clamp(1, count).toInt());
+            : (count == 2
+                ? 1
+                : (isLandscape && count >= 5
+                    ? 3
+                    : tableConfiguration.columns.clamp(1, count).toInt()));
         final rows = <List<GamePlayer>>[];
         if (count == 2) {
           rows
