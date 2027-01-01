@@ -39,12 +39,12 @@ class GamePreparationPanel extends StatelessWidget {
     return SafeArea(
       child: Center(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(20),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 620),
+            constraints: const BoxConstraints(maxWidth: 560),
             child: Container(
               width: double.infinity,
-              padding: const EdgeInsets.all(22),
+              padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
                 color: const Color(0xFF142235),
                 borderRadius: BorderRadius.circular(22),
@@ -85,7 +85,7 @@ class GamePreparationPanel extends StatelessWidget {
                       fontSize: 13,
                     ),
                   ),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: 18),
                   _PreparationValue(
                     label: strings.formatLabel,
                     value: _formatName(game.format, strings),
@@ -283,7 +283,7 @@ class GamePreparationPanel extends StatelessWidget {
                               teamIndex,
                             ),
                     ),
-                  const SizedBox(height: 26),
+                  const SizedBox(height: 18),
                   SizedBox(
                     width: double.infinity,
                     child: FilledButton.icon(
