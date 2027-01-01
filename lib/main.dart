@@ -10,7 +10,11 @@ import 'core/logging/app_logger.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  await AppLogger.initialize();
+  try {
+    await AppLogger.initialize();
+  } catch (error, stack) {
+    debugPrint('Could not initialize app logger: $error\\n$stack');
+  }
 
   FlutterError.onError = (details) {
     FlutterError.presentError(details);
