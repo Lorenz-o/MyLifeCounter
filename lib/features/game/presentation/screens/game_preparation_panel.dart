@@ -35,16 +35,21 @@ class GamePreparationPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final configuration = game.configuration;
     final strings = AppLocalizations.of(context)!;
+    final compact = MediaQuery.sizeOf(context).height < 760;
+    final sectionGap = compact ? 14.0 : 20.0;
 
     return SafeArea(
       child: Center(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+          padding: EdgeInsets.symmetric(
+            horizontal: compact ? 8 : 16,
+            vertical: compact ? 8 : 14,
+          ),
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 560),
             child: Container(
               width: double.infinity,
-              padding: const EdgeInsets.all(16),
+              padding: EdgeInsets.all(compact ? 12 : 18),
               decoration: BoxDecoration(
                 color: const Color(0xFF142235),
                 borderRadius: BorderRadius.circular(22),
@@ -85,7 +90,7 @@ class GamePreparationPanel extends StatelessWidget {
                       fontSize: 13,
                     ),
                   ),
-                  const SizedBox(height: 18),
+                  SizedBox(height: sectionGap),
                   _PreparationValue(
                     label: strings.formatLabel,
                     value: _formatName(game.format, strings),
@@ -101,7 +106,7 @@ class GamePreparationPanel extends StatelessWidget {
                     value: '${configuration.startingLife}',
                   ),
                   if (game.format == GameFormat.casual || game.format == GameFormat.custom) ...[
-                    const SizedBox(height: 22),
+                    SizedBox(height: sectionGap),
                     Text(
                       game.format == GameFormat.casual
                           ? strings.customizeCasual
@@ -238,7 +243,7 @@ class GamePreparationPanel extends StatelessWidget {
                       value: strings.enabled,
                     ),
                   ],
-                  const SizedBox(height: 24),
+                  SizedBox(height: sectionGap + 2),
                   Text(
                     strings.playersLabel.toUpperCase(),
                     style: TextStyle(
@@ -248,7 +253,7 @@ class GamePreparationPanel extends StatelessWidget {
                       letterSpacing: 1.2,
                     ),
                   ),
-                  const SizedBox(height: 10),
+                  SizedBox(height: compact ? 6 : 10),
                   for (var index = 0;
                   index < game.players.length;
                   index++)
@@ -283,7 +288,7 @@ class GamePreparationPanel extends StatelessWidget {
                               teamIndex,
                             ),
                     ),
-                  const SizedBox(height: 18),
+                  SizedBox(height: compact ? 12 : 18),
                   SizedBox(
                     width: double.infinity,
                     child: FilledButton.icon(
