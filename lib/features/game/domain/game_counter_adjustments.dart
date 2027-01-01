@@ -30,8 +30,13 @@ extension GameCounterAdjustments on Game {
 
     final updatedPlayer = player.copyWith(
       poisonCounters: updatedPoison,
-      clearEliminationReason:
-          amount < 0 && player.eliminationReason == EliminationReason.poison,
+      clearEliminationReason: amount < 0 &&
+          (player.eliminationReason == EliminationReason.poison ||
+              exitEvents.any(
+                (event) =>
+                    event.playerId == playerId &&
+                    event.reason == EliminationReason.poison,
+              )),
     );
     final updatedPlayers = players.map((candidate) {
       return candidate.id == playerId ? updatedPlayer : candidate;
@@ -59,7 +64,11 @@ extension GameCounterAdjustments on Game {
         );
       }
     } else if (updatedPoison < GamePlayer.poisonEliminationThreshold &&
-        player.eliminationReason == EliminationReason.poison) {
+        exitEvents.any(
+          (event) =>
+              event.playerId == playerId &&
+              event.reason == EliminationReason.poison,
+        )) {
       return _restoreAfterPoisonElimination(
         updatedPlayers,
         {playerId},
