@@ -1063,7 +1063,8 @@ class _GameHeader extends StatelessWidget {
                       },
                       itemBuilder: (context) => [
                         PopupMenuItem(value: 0, child: Text(strings.settings)),
-                        PopupMenuItem(value: 1, child: Text(strings.tableLayout)),
+                        if (game.format == GameFormat.commander)
+                          PopupMenuItem(value: 1, child: Text(strings.tableLayout)),
                         PopupMenuItem(value: 2, child: Text(strings.historyAndStatistics)),
                         PopupMenuItem(value: 3, child: Text(strings.playerProfiles)),
                         if (game.isInProgress)
