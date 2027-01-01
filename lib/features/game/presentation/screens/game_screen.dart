@@ -1876,46 +1876,40 @@ class _TableLayoutSheet extends StatelessWidget {
     final strings = AppLocalizations.of(context)!;
     return SafeArea(
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
+        padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              strings.tableLayoutHeading,
-              style: TextStyle(
-                color: Color(0xFF63D8F5),
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
+            Text(strings.tableLayoutHeading,
+              style: const TextStyle(color: Color(0xFF63D8F5),
+                fontSize: 18, fontWeight: FontWeight.bold)),
+            const SizedBox(height: 8),
+            const Text('Scegli come distribuire i posti attorno al tavolo.',
+              style: TextStyle(color: Color(0xFF9CB3C5))),
             const SizedBox(height: 12),
             RadioGroup<TableLayoutPreset>(
               groupValue: selectedLayout,
               onChanged: (value) {
-                if (value != null) {
-                  onLayoutChanged(value);
-                }
+                if (value != null) onLayoutChanged(value);
               },
-              child: Column(
-                children: [
-                  RadioListTile<TableLayoutPreset>(
-                    value: TableLayoutPreset.oneColumn,
-                    title: Text(strings.oneColumn),
-                    activeColor: Color(0xFF63D8F5),
-                  ),
-                  RadioListTile<TableLayoutPreset>(
-                    value: TableLayoutPreset.twoColumns,
-                    title: Text(strings.twoColumns),
-                    activeColor: Color(0xFF63D8F5),
-                  ),
-                  RadioListTile<TableLayoutPreset>(
-                    value: TableLayoutPreset.threeColumns,
-                    title: Text(strings.threeColumns),
-                    activeColor: Color(0xFF63D8F5),
-                  ),
-                ],
-              ),
+              child: Column(children: [
+                RadioListTile<TableLayoutPreset>(
+                  value: TableLayoutPreset.oneColumn,
+                  title: const Text('Tavolo compatto'),
+                  subtitle: const Text('Posti distribuiti sui due lati'),
+                  activeColor: Color(0xFF63D8F5)),
+                RadioListTile<TableLayoutPreset>(
+                  value: TableLayoutPreset.twoColumns,
+                  title: const Text('Tavolo bilanciato'),
+                  subtitle: const Text('Distribuzione simmetrica attorno al tavolo'),
+                  activeColor: Color(0xFF63D8F5)),
+                RadioListTile<TableLayoutPreset>(
+                  value: TableLayoutPreset.threeColumns,
+                  title: const Text('Tavolo ampio'),
+                  subtitle: const Text('Più spazio tra le postazioni'),
+                  activeColor: Color(0xFF63D8F5)),
+              ]),
             ),
           ],
         ),
