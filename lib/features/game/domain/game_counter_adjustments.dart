@@ -49,7 +49,7 @@ extension GameCounterAdjustments on Game {
       }
       final team = teams.firstWhere((candidate) => candidate.id == teamId);
       final totalPoison = team.poisonCountersFor(updatedPlayers);
-      if (totalPoison < twoHeadedGiantPoisonThreshold) {
+      if (totalPoison < Game.twoHeadedGiantPoisonThreshold) {
         final restoredIds = team.playerIds.toSet();
         final restoredPlayers = updatedPlayers.map((candidate) {
           if (!restoredIds.contains(candidate.id) ||
