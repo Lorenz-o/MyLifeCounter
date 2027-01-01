@@ -289,7 +289,6 @@ class _GameScreenState extends State<GameScreen> {
                     tableConfiguration: controller.tableConfiguration,
                     onLifeChanged: controller.adjustLife,
                     onOpenMenu: _showPlayerMenu,
-                    onToggleRotation: controller.togglePlayerRotation,
                   ),
                 ),
               ],
@@ -1111,7 +1110,6 @@ class GamePlayerGrid extends StatelessWidget {
   final TableConfiguration tableConfiguration;
   final void Function(String playerId, int amount) onLifeChanged;
   final ValueChanged<GamePlayer> onOpenMenu;
-  final ValueChanged<int> onToggleRotation;
 
   const GamePlayerGrid({
     super.key,
@@ -1119,7 +1117,6 @@ class GamePlayerGrid extends StatelessWidget {
     required this.tableConfiguration,
     required this.onLifeChanged,
     required this.onOpenMenu,
-    required this.onToggleRotation,
   });
 
   @override
@@ -1183,7 +1180,7 @@ class GamePlayerGrid extends StatelessWidget {
           final team = player.teamId == null
               ? null
               : game.teams.where((t) => t.id == player.teamId).firstOrNull;
-          final isRotated = rotate ^ tableConfiguration.isPlayerRotated(originalIndex);
+          final isRotated = rotate;
           return Expanded(
             child: RotatedBox(
               quarterTurns: isRotated ? 2 : 0,
@@ -1195,7 +1192,6 @@ class GamePlayerGrid extends StatelessWidget {
                 isRotated: isRotated,
                 onLifeChanged: (amount) => onLifeChanged(player.id, amount),
                 onOpenMenu: () => onOpenMenu(player),
-                onToggleRotation: () => onToggleRotation(originalIndex),
               ),
             ),
           );
@@ -1238,7 +1234,6 @@ class GamePlayerPanel extends StatelessWidget {
   final bool isRotated;
   final ValueChanged<int> onLifeChanged;
   final VoidCallback onOpenMenu;
-  final VoidCallback onToggleRotation;
 
   const GamePlayerPanel({
     super.key,
@@ -1248,7 +1243,6 @@ class GamePlayerPanel extends StatelessWidget {
     required this.isRotated,
     required this.onLifeChanged,
     required this.onOpenMenu,
-    required this.onToggleRotation,
   });
 
   @override
@@ -1305,18 +1299,6 @@ class GamePlayerPanel extends StatelessWidget {
                     fontWeight: FontWeight.bold,
                     letterSpacing: 1,
                   ),
-                ),
-              ),
-              IconButton(
-                visualDensity: VisualDensity.compact,
-                tooltip: isRotated
-                    ? strings.restoreOrientation
-                    : strings.rotatePlayer,
-                onPressed: onToggleRotation,
-                icon: const Icon(
-                  Icons.screen_rotation_alt,
-                  color: Color(0xFF80B8D0),
-                  size: 19,
                 ),
               ),
               IconButton(
