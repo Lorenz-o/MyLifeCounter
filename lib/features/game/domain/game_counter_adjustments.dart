@@ -162,7 +162,10 @@ extension GameCounterAdjustments on Game {
   }
 
   void _requireCounterAdjustmentAllowed() {
-    if (status != GameStatus.inProgress) {
+    final canUndoPoisonElimination =
+        status == GameStatus.completed &&
+        exitEvents.any((event) => event.reason == EliminationReason.poison);
+    if (status != GameStatus.inProgress && !canUndoPoisonElimination) {
       throw StateError('Counter adjustments require an active game.');
     }
   }
