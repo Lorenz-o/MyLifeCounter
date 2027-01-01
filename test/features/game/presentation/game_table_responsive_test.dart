@@ -212,9 +212,9 @@ void main() {
       find.byKey(const ValueKey('player-3')),
     );
 
-    // First seat faces the other two from the opposite side.
-    expect(player1.dy, lessThan(player2.dy));
-    expect(player1.dy, lessThan(player3.dy));
+    // One seat is on the opposite side; the other two share a row.
+    expect(player1.dy, greaterThan(player2.dy));
+    expect(player1.dy, greaterThan(player3.dy));
     expect(player2.dy, closeTo(player3.dy, 1));
     expect(player3.dx, greaterThan(player2.dx));
 
