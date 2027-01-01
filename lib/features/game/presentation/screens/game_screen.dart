@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 
 
 import '../../../../core/database/app_database.dart';
+import '../../../../core/logging/app_logger.dart';
 import '../../../players/data/player_repository.dart';
 import '../../../players/presentation/screens/players_screen.dart';
 import '../../../statistics/presentation/screens/history_statistics_screen.dart';
@@ -75,7 +76,8 @@ class _GameScreenState extends State<GameScreen> {
           _showRecoveryDialog();
         });
       }
-    } catch (error) {
+    } catch (error, stack) {
+      unawaited(AppLogger.error('Game screen initialization failed', error, stack));
       if (database != null) {
         await database.close();
       }
@@ -448,7 +450,8 @@ class _GameScreenState extends State<GameScreen> {
 
     try {
       profiles = await repository.loadAll();
-    } catch (error) {
+    } catch (error, stack) {
+      unawaited(AppLogger.error('Loading player profiles failed', error, stack));
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
@@ -1032,7 +1035,6 @@ class GamePlayerGrid extends StatelessWidget {
       builder: (context, constraints) {
         final count = players.length;
         final gap = 8.0;
-        final horizontal = constraints.maxWidth >= 600;
         final columns = count == 2 ? 1 : (count <= 4 ? 2 : 3);
         final topCount = count == 2 ? 1 : (count + 1) ~/ 2;
         final bottomCount = count - topCount;
