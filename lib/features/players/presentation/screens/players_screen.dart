@@ -33,14 +33,11 @@ class _PlayersScreenState extends State<PlayersScreen> {
   }
 
   Future<void> _editPlayer([Player? player]) async {
-    final nameController = TextEditingController(
-      text: player?.name ?? '',
-    );
-
     final name = await showDialog<String>(
       context: context,
       builder: (dialogContext) {
         var showNameError = false;
+        var enteredName = player?.name ?? '';
         return StatefulBuilder(
           builder: (dialogContext, setDialogState) => AlertDialog(
             title: Text(
@@ -49,7 +46,6 @@ class _PlayersScreenState extends State<PlayersScreen> {
                   : strings.editPlayerProfile,
             ),
             content: TextField(
-              controller: nameController,
               autofocus: true,
               maxLength: 30,
               textCapitalization: TextCapitalization.words,
@@ -57,11 +53,7 @@ class _PlayersScreenState extends State<PlayersScreen> {
                 labelText: strings.playerName,
                 errorText: showNameError ? strings.playerNameRequired : null,
               ),
-              onChanged: (value) {
-                if (showNameError && value.trim().isNotEmpty) {
-                  setDialogState(() => showNameError = false);
-                }
-              },
+              onChanged: (value) => enteredName = value,
               onSubmitted: (value) {
                 if (value.trim().isNotEmpty) {
                   Navigator.pop(dialogContext, value.trim());
@@ -77,7 +69,7 @@ class _PlayersScreenState extends State<PlayersScreen> {
               ),
               FilledButton(
                 onPressed: () {
-                  final value = nameController.text.trim();
+                  final value = enteredName.trim();
                   if (value.isNotEmpty) {
                     Navigator.pop(dialogContext, value);
                   } else {
@@ -91,8 +83,6 @@ class _PlayersScreenState extends State<PlayersScreen> {
         );
       },
     );
-
-    // showDialog completes as soon as pop starts; the reverse transition can\n    // still have EditableText listeners attached for a short time.\n    await Future<void>.delayed(const Duration(milliseconds: 300));\n    nameController.dispose();
 
     if (name == null || !mounted) return;
 

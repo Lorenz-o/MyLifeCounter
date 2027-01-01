@@ -35,7 +35,6 @@ class _GameScreenState extends State<GameScreen> {
   GameSessionController? _controller;
   Object? _initializationError;
   PlayerRepository? _playerRepository;
-  bool _recoveryDialogShown = false;
   bool _showMainMenu = true;
 
   @override
@@ -73,11 +72,6 @@ class _GameScreenState extends State<GameScreen> {
         _playerRepository = playerRepository;
       });
 
-      if (controller.hasRecoverableSession) {
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          _showRecoveryDialog();
-        });
-      }
     } catch (error, stack) {
       unawaited(AppLogger.error('Game screen initialization failed', error, stack));
       if (database != null) {
@@ -92,65 +86,6 @@ class _GameScreenState extends State<GameScreen> {
     }
   }
 
-  Future<void> _showRecoveryDialog() async {
-    final controller = _controller;
-
-    if (!mounted ||
-        controller == null ||
-        !controller.hasRecoverableSession ||
-        _recoveryDialogShown) {
-      return;
-    }
-
-    _recoveryDialogShown = true;
-
-    final isPreparing = controller.game.isPreparing;
-
-    final resume = await showDialog<bool>(
-      context: context,
-      barrierDismissible: false,
-      builder: (dialogContext) {
-        return AlertDialog(
-          title: Text(
-            isPreparing
-                ? strings.recoveryPreparationTitle
-                : strings.recoveryGameTitle,
-          ),
-          content: Text(
-            isPreparing
-                ? strings.recoveryPreparationMessage
-                : strings.recoveryGameMessage,
-          ),
-          actions: [
-            TextButton(
-              onPressed: () {
-                Navigator.pop(dialogContext, false);
-              },
-              child: Text(strings.newGame),
-            ),
-            FilledButton(
-              onPressed: () {
-                Navigator.pop(dialogContext, true);
-              },
-              child: Text(
-                isPreparing ? strings.resumePreparation : strings.resumeGame,
-              ),
-            ),
-          ],
-        );
-      },
-    );
-
-    if (!mounted) return;
-
-    if (resume == true) {
-      controller.resumeRecoveredSession();
-    } else {
-      _showNewGameDialog(
-        replacingRecoveredSession: true,
-      );
-    }
-  }
   @override
   void dispose() {
     final controller = _controller;
@@ -234,7 +169,11 @@ class _GameScreenState extends State<GameScreen> {
 
         if (_showMainMenu) {
           return _MainMenu(
-            onNewGame: () => setState(() => _showMainMenu = false),
+            onNewGame: () {
+              _showNewGameDialog(
+                replacingRecoveredSession: controller.hasRecoverableSession,
+              );
+            },
             onPlayers: _showPlayers,
             onHistory: _showHistoryStatistics,
             onSettings: () => widget.onOpenSettings(
@@ -777,6 +716,7 @@ class _GameScreenState extends State<GameScreen> {
             }
 
             Navigator.pop(sheetContext);
+            if (mounted) setState(() => _showMainMenu = false);
           },
         );
       },
@@ -1091,9 +1031,55 @@ class _GameHeader extends StatelessWidget {
                     Flexible(child: format),
                   ],
                 ),
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: actions,
+                const SizedBox(height: 4),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    IconButton(
+                      visualDensity: VisualDensity.compact,
+                      tooltip: strings.undoLastAction,
+                      onPressed: canUndo ? onUndo : null,
+                      icon: const Icon(Icons.undo_rounded,
+                          color: Color(0xFF63D8F5)),
+                    ),
+                    PopupMenuButton<int>(
+                      tooltip: strings.settings,
+                      icon: const Icon(Icons.more_horiz,
+                          color: Color(0xFF80B8D0)),
+                      onSelected: (value) {
+                        if (value == 0) {
+                          onSettings();
+                        } else if (value == 1) {
+                          onTableSettings();
+                        } else if (value == 2) {
+                          onHistory();
+                        } else if (value == 3) {
+                          onPlayers();
+                        } else if (value == 4) {
+                          onCancelGame();
+                        }
+                      },
+                      itemBuilder: (context) => [
+                        PopupMenuItem(value: 0, child: Text(strings.settings)),
+                        PopupMenuItem(value: 1, child: Text(strings.tableLayout)),
+                        PopupMenuItem(value: 2, child: Text(strings.historyAndStatistics)),
+                        PopupMenuItem(value: 3, child: Text(strings.playerProfiles)),
+                        if (game.isInProgress)
+                          PopupMenuItem(value: 4, child: Text(strings.cancelGameTooltip)),
+                      ],
+                    ),
+                    const SizedBox(width: 4),
+                    FilledButton.tonalIcon(
+                      onPressed: onNewGame,
+                      icon: const Icon(Icons.add_rounded, size: 18),
+                      label: Text(strings.newGame),
+                      style: FilledButton.styleFrom(
+                        foregroundColor: const Color(0xFF63D8F5),
+                        visualDensity: VisualDensity.compact,
+                        padding: const EdgeInsets.symmetric(horizontal: 10),
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),
