@@ -1138,6 +1138,34 @@ class GamePlayerGrid extends StatelessWidget {
         // Two-Headed Giant always keeps each pair of teammates together.
         // Other formats use the selected one/two/three-column table preset.
         final ordered = List<GamePlayer>.from(players);
+        if (game.format == GameFormat.commander && count > 2) {
+          switch (tableConfiguration.layout) {
+            case TableLayoutPreset.oneColumn:
+              // Keep seating order as entered.
+              break;
+            case TableLayoutPreset.twoColumns:
+              // Offset the seating order so the first seat is centred
+              // relative to the opposite side.
+              ordered
+                ..clear()
+                ..addAll([
+                  ...players.skip(1),
+                  players.first,
+                ]);
+              break;
+            case TableLayoutPreset.threeColumns:
+              // Alternate seats around the table for a wider, staggered feel.
+              ordered
+                ..clear()
+                ..addAll([
+                  for (var index = 0; index < count; index += 2)
+                    players[index],
+                  for (var index = 1; index < count; index += 2)
+                    players[index],
+                ]);
+              break;
+          }
+        }
         final isTwoHeadedGiant = game.format.isTwoHeadedGiant &&
             game.teams.length == 2 &&
             game.teams.every((team) => team.playerIds.length == 2);
