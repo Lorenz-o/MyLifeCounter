@@ -88,7 +88,6 @@ void main() {
             ),
             onLifeChanged: onLifeChanged,
             onOpenMenu: (_) {},
-            onToggleRotation: (_) {},
           ),
         ),
       ),
