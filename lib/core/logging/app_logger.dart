@@ -56,14 +56,27 @@ class AppLogger {
 
   static Future<String> readAll() async {
     final file = _file;
-    if (file == null || !await file.exists()) return '';
+    if (file == null) return '';
     await _pendingWrites;
-    return file.readAsString();
+    final previous = File('${file.path}.1');
+    final sections = <String>[];
+    if (await previous.exists()) {
+      sections.add('--- LOG PRECEDENTE ---\\n${await previous.readAsString()}');
+    }
+    if (await file.exists()) {
+      sections.add('--- LOG CORRENTE ---\\n${await file.readAsString()}');
+    }
+    return sections.join('\\n\\n');
   }
 
   static Future<void> clear() async {
+    await _pendingWrites;
     final file = _file;
-    if (file != null && await file.exists()) await file.writeAsString('');
+    if (file == null) return;
+    for (final candidate in [file, File('${file.path}.1')]) {
+      if (await candidate.exists()) await candidate.delete();
+    }
+    await info('Log cancellato dalla diagnostica');
   }
 
   static String? get logPath => _file?.path;
