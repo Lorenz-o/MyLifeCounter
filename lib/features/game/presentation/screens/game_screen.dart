@@ -1157,23 +1157,25 @@ class GamePlayerGrid extends StatelessWidget {
             ]);
         }
 
-        final isLandscape = constraints.maxWidth > constraints.maxHeight;
-        final columns = isTwoHeadedGiant
-            ? 2
-            : (count == 2
-                ? 1
-                : (isLandscape && count >= 5
-                    ? 3
-                    : tableConfiguration.columns.clamp(1, count).toInt()));
+        // Seat players on two opposite sides of the table, not in a
+        // top-to-bottom list. The near side gets the extra seat when odd.
+        // This keeps every opponent facing the centre of the table.
         final rows = <List<GamePlayer>>[];
-        if (count == 2) {
+        if (count == 1) {
+          rows.add([ordered.first]);
+        } else if (count == 2) {
           rows
             ..add([ordered[0]])
             ..add([ordered[1]]);
         } else {
-          for (var start = 0; start < count; start += columns) {
-            rows.add(ordered.skip(start).take(columns).toList());
-          }
+          final nearCount = (count + 1) ~/ 2;
+          final farCount = count - nearCount;
+          final farSide = ordered.take(farCount).toList();
+          final nearSide = ordered.skip(farCount).toList();
+
+          rows
+            ..add(farSide)
+            ..add(nearSide);
         }
 
         Widget panelFor(GamePlayer player, bool rotate) {

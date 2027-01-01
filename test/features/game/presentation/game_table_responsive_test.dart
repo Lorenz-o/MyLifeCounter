@@ -188,53 +188,36 @@ void main() {
   });
 
 
-  testWidgets('selected column preset changes the player grid', (tester) async {
-    final game = createGame(format: GameFormat.commander, playerCount: 6);
+  testWidgets('three-player table seats one opponent opposite two players', (
+    tester,
+  ) async {
+    final game = createGame(
+      format: GameFormat.commander,
+      playerCount: 3,
+    );
 
-    Future<void> pumpWithLayout(TableLayoutPreset layout) async {
-      tester.view.devicePixelRatio = 1;
-      tester.view.physicalSize = const Size(900, 900);
-      await tester.pumpWidget(
-        MaterialApp(
-          locale: const Locale('it'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: Scaffold(
-            body: GamePlayerGrid(
-              game: game,
-              tableConfiguration: TableConfiguration(
-                playerCount: 6,
-                layout: layout,
-              ),
-              onLifeChanged: (_, _) {},
-              onOpenMenu: (_) {},
-              onToggleRotation: (_) {},
-            ),
-          ),
-        ),
-      );
-      await tester.pumpAndSettle();
-      expect(tester.takeException(), isNull);
-    }
+    await pumpTable(
+      tester,
+      size: const Size(480, 800),
+      game: game,
+      onLifeChanged: (_, _) {},
+    );
 
-    await pumpWithLayout(TableLayoutPreset.oneColumn);
-    final oneColumnFirst = tester.getTopLeft(
+    final player1 = tester.getTopLeft(
       find.byKey(const ValueKey('player-1')),
     );
-    final oneColumnSecond = tester.getTopLeft(
+    final player2 = tester.getTopLeft(
       find.byKey(const ValueKey('player-2')),
     );
-    expect(oneColumnSecond.dy, greaterThan(oneColumnFirst.dy));
-
-    await pumpWithLayout(TableLayoutPreset.threeColumns);
-    final threeColumnFirst = tester.getTopLeft(
-      find.byKey(const ValueKey('player-1')),
-    );
-    final threeColumnThird = tester.getTopLeft(
+    final player3 = tester.getTopLeft(
       find.byKey(const ValueKey('player-3')),
     );
-    expect(threeColumnThird.dx, greaterThan(threeColumnFirst.dx));
-    expect(threeColumnThird.dy, closeTo(threeColumnFirst.dy, 1));
+
+    // First seat faces the other two from the opposite side.
+    expect(player1.dy, lessThan(player2.dy));
+    expect(player1.dy, lessThan(player3.dy));
+    expect(player2.dy, closeTo(player3.dy, 1));
+    expect(player3.dx, greaterThan(player2.dx));
 
     tester.view.resetPhysicalSize();
     tester.view.resetDevicePixelRatio();
