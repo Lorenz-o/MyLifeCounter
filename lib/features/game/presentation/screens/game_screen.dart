@@ -36,7 +36,7 @@ class _GameScreenState extends State<GameScreen> {
   Object? _initializationError;
   PlayerRepository? _playerRepository;
   bool _recoveryDialogShown = false;
-  bool _showMainMenu = false;
+  bool _showMainMenu = true;
 
   @override
   void initState() {

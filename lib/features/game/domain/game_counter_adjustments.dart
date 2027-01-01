@@ -103,10 +103,6 @@ extension GameCounterAdjustments on Game {
 
     final result = player.first;
 
-    if (result.isOutOfGame) {
-      throw StateError('Player is no longer active');
-    }
-
     return result;
   }
 
