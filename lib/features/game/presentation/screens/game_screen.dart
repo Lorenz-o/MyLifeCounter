@@ -1091,9 +1091,56 @@ class _GameHeader extends StatelessWidget {
                     Flexible(child: format),
                   ],
                 ),
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: actions,
+                const SizedBox(height: 4),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    IconButton(
+                      visualDensity: VisualDensity.compact,
+                      tooltip: strings.undoLastAction,
+                      onPressed: canUndo ? onUndo : null,
+                      icon: const Icon(Icons.undo_rounded,
+                          color: Color(0xFF63D8F5)),
+                    ),
+                    PopupMenuButton<int>(
+                      tooltip: strings.settings,
+                      icon: const Icon(Icons.more_horiz,
+                          color: Color(0xFF80B8D0)),
+                      onSelected: (value) {
+                        switch (value) {
+                          case 0:
+                            onSettings();
+                          case 1:
+                            onTableSettings();
+                          case 2:
+                            onHistory();
+                          case 3:
+                            onPlayers();
+                          case 4:
+                            onCancelGame();
+                        }
+                      },
+                      itemBuilder: (context) => [
+                        PopupMenuItem(value: 0, child: Text(strings.settings)),
+                        PopupMenuItem(value: 1, child: Text(strings.tableLayout)),
+                        PopupMenuItem(value: 2, child: Text(strings.historyAndStatistics)),
+                        PopupMenuItem(value: 3, child: Text(strings.playerProfiles)),
+                        if (game.isInProgress)
+                          PopupMenuItem(value: 4, child: Text(strings.cancelGameTooltip)),
+                      ],
+                    ),
+                    const SizedBox(width: 4),
+                    FilledButton.tonalIcon(
+                      onPressed: onNewGame,
+                      icon: const Icon(Icons.add_rounded, size: 18),
+                      label: Text(strings.newGame),
+                      style: FilledButton.styleFrom(
+                        foregroundColor: const Color(0xFF63D8F5),
+                        visualDensity: VisualDensity.compact,
+                        padding: const EdgeInsets.symmetric(horizontal: 10),
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),
