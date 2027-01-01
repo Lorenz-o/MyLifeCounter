@@ -28,12 +28,67 @@ extension GameCounterAdjustments on Game {
     final actionTime = occurredAt ?? DateTime.now();
     _validateCounterActionTime(actionTime);
 
-    final updatedPlayer = player.copyWith(poisonCounters: updatedPoison);
+    final updatedPlayer = player.copyWith(
+      poisonCounters: updatedPoison,
+      clearEliminationReason:
+          amount < 0 && player.eliminationReason == EliminationReason.poison,
+    );
+    final updatedPlayers = players.map((candidate) {
+      return candidate.id == playerId ? updatedPlayer : candidate;
+    }).toList();
 
-    return _copyWithPlayers(
-      players.map((candidate) {
-        return candidate.id == playerId ? updatedPlayer : candidate;
-      }).toList(),
+    if (usesSharedTeamPoison) {
+      final teamId = player.teamId;
+      if (teamId == null) {
+        throw StateError('Player is not assigned to a team');
+      }
+      final team = teams.firstWhere((candidate) => candidate.id == teamId);
+      final totalPoison = team.poisonCountersFor(updatedPlayers);
+      if (totalPoison < twoHeadedGiantPoisonThreshold) {
+        final restoredIds = team.playerIds.toSet();
+        final restoredPlayers = updatedPlayers.map((candidate) {
+          if (!restoredIds.contains(candidate.id) ||
+              candidate.eliminationReason != EliminationReason.poison) {
+            return candidate;
+          }
+          return candidate.copyWith(clearEliminationReason: true);
+        }).toList();
+        return _restoreAfterPoisonElimination(
+          restoredPlayers,
+          restoredIds,
+        );
+      }
+    } else if (updatedPoison < GamePlayer.poisonEliminationThreshold &&
+        player.eliminationReason == EliminationReason.poison) {
+      return _restoreAfterPoisonElimination(
+        updatedPlayers,
+        {playerId},
+      );
+    }
+
+    return _copyWithPlayers(updatedPlayers);
+  }
+
+  Game _restoreAfterPoisonElimination(
+    List<GamePlayer> updatedPlayers,
+    Set<String> restoredPlayerIds,
+  ) {
+    final updatedEvents = exitEvents.where(
+      (event) => !restoredPlayerIds.contains(event.playerId),
+    ).toList();
+
+    // A poison elimination may have completed the match. If it is reversed,
+    // reopen the match and discard the now-invalid final placements.
+    return Game(
+      id: id,
+      format: format,
+      configuration: configuration,
+      players: updatedPlayers,
+      teams: teams,
+      exitEvents: updatedEvents,
+      createdAt: createdAt,
+      startedAt: startedAt,
+      status: GameStatus.inProgress,
     );
   }
 
