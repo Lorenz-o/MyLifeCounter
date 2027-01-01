@@ -1,12 +1,14 @@
 import '../../../../generated/l10n/app_localizations.dart';
 import '../../../../l10n/default_name_localizer.dart';
 import 'game_preparation_panel.dart';
+import 'diagnostics_screen.dart';
 import 'dart:async';
 import '../../../players/domain/player.dart';
 import 'package:material_ui/material_ui.dart';
 
 
 import '../../../../core/database/app_database.dart';
+import '../../../../core/logging/app_logger.dart';
 import '../../../players/data/player_repository.dart';
 import '../../../players/presentation/screens/players_screen.dart';
 import '../../../statistics/presentation/screens/history_statistics_screen.dart';
@@ -34,6 +36,7 @@ class _GameScreenState extends State<GameScreen> {
   Object? _initializationError;
   PlayerRepository? _playerRepository;
   bool _recoveryDialogShown = false;
+  bool _showMainMenu = false;
 
   @override
   void initState() {
@@ -75,7 +78,8 @@ class _GameScreenState extends State<GameScreen> {
           _showRecoveryDialog();
         });
       }
-    } catch (error) {
+    } catch (error, stack) {
+      unawaited(AppLogger.error('Game screen initialization failed', error, stack));
       if (database != null) {
         await database.close();
       }
@@ -228,6 +232,19 @@ class _GameScreenState extends State<GameScreen> {
       builder: (context, _) {
         final game = controller.game;
 
+        if (_showMainMenu) {
+          return _MainMenu(
+            onNewGame: () => setState(() => _showMainMenu = false),
+            onPlayers: _showPlayers,
+            onHistory: _showHistoryStatistics,
+            onSettings: () => widget.onOpenSettings(
+              context,
+              _playerRepository?.appDatabase,
+            ),
+            onDiagnostics: _openDiagnostics,
+          );
+        }
+
         return Scaffold(
           backgroundColor: const Color(0xFF080F18),
           body: SafeArea(
@@ -323,13 +340,7 @@ class _GameScreenState extends State<GameScreen> {
                         : null,
                     onCancel: () {
                       controller.cancelPreparedGame();
-
-                      // Dopo l'annullamento si torna alla preparazione
-                      // iniziale, pronta per creare una nuova partita.
-                      controller.prepareNewGame(
-                        format: GameFormat.commander,
-                        playerCount: 4,
-                      );
+                      setState(() => _showMainMenu = true);
                     },
                   )
                       : game.isCompleted
@@ -347,6 +358,14 @@ class _GameScreenState extends State<GameScreen> {
           ),
         );
       },
+    );
+  }
+
+  void _openDiagnostics() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => const DiagnosticsScreen(),
+      ),
     );
   }
 
@@ -448,7 +467,8 @@ class _GameScreenState extends State<GameScreen> {
 
     try {
       profiles = await repository.loadAll();
-    } catch (error) {
+    } catch (error, stack) {
+      unawaited(AppLogger.error('Loading player profiles failed', error, stack));
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
@@ -728,7 +748,7 @@ class _GameScreenState extends State<GameScreen> {
 
     if (!mounted || confirmed != true) return;
     controller.abandonCurrentGame();
-    _showNewGameDialog();
+    setState(() => _showMainMenu = true);
   }
 
   void _showNewGameDialog({
@@ -804,6 +824,100 @@ class _GameScreenState extends State<GameScreen> {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => PlayersScreen(repository: repository),
+      ),
+    );
+  }
+}
+
+class _MainMenu extends StatelessWidget {
+  final VoidCallback onNewGame;
+  final VoidCallback onPlayers;
+  final VoidCallback onHistory;
+  final VoidCallback onSettings;
+  final VoidCallback onDiagnostics;
+
+  const _MainMenu({
+    required this.onNewGame,
+    required this.onPlayers,
+    required this.onHistory,
+    required this.onSettings,
+    required this.onDiagnostics,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context)!;
+    return Scaffold(
+      backgroundColor: const Color(0xFF080F18),
+      body: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(24),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 480),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const Text(
+                    'MY LIFE COUNTER',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: Color(0xFF63D8F5),
+                      fontSize: 25,
+                      fontWeight: FontWeight.bold,
+                      letterSpacing: 2,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  const Text(
+                    'MAGIC: THE GATHERING',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: Color(0xFF8199AD),
+                      fontSize: 12,
+                      letterSpacing: 2,
+                    ),
+                  ),
+                  const SizedBox(height: 44),
+                  FilledButton.icon(
+                    onPressed: onNewGame,
+                    icon: const Icon(Icons.play_arrow_rounded),
+                    label: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                      child: Text(strings.newGame.toUpperCase()),
+                    ),
+                    style: FilledButton.styleFrom(
+                      backgroundColor: const Color(0xFF63D8F5),
+                      foregroundColor: const Color(0xFF081522),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  OutlinedButton.icon(
+                    onPressed: onPlayers,
+                    icon: const Icon(Icons.people_alt_outlined),
+                    label: Text(strings.playerProfiles),
+                  ),
+                  OutlinedButton.icon(
+                    onPressed: onHistory,
+                    icon: const Icon(Icons.query_stats),
+                    label: Text(strings.historyAndStatistics),
+                  ),
+                  OutlinedButton.icon(
+                    onPressed: onSettings,
+                    icon: const Icon(Icons.settings_outlined),
+                    label: Text(strings.settings),
+                  ),
+                  OutlinedButton.icon(
+                    onPressed: onDiagnostics,
+                    icon: const Icon(Icons.bug_report_outlined),
+                    label: const Text('Diagnostica e log'),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -948,15 +1062,16 @@ class _GameHeader extends StatelessWidget {
                 color: Color(0xFF80B8D0),
               ),
             ),
-            IconButton(
-              visualDensity: compact
-                  ? VisualDensity.compact
-                  : VisualDensity.standard,
-              tooltip: AppLocalizations.of(context)!.newGame,
+            FilledButton.tonalIcon(
               onPressed: onNewGame,
-              icon: const Icon(
-                Icons.add_circle_outline,
-                color: Color(0xFF63D8F5),
+              icon: const Icon(Icons.add_rounded, size: 18),
+              label: Text(strings.newGame),
+              style: FilledButton.styleFrom(
+                foregroundColor: const Color(0xFF63D8F5),
+                visualDensity: VisualDensity.compact,
+                padding: EdgeInsets.symmetric(
+                  horizontal: compact ? 9 : 12,
+                ),
               ),
             ),
           ],
@@ -1021,58 +1136,56 @@ class GamePlayerGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context)!;
+    final players = game.players;
+    if (players.isEmpty) {
+      return Center(
+        child: Text(strings.noPlayer, style: const TextStyle(color: Colors.white70)),
+      );
+    }
+
     return LayoutBuilder(
       builder: (context, constraints) {
-        final playerCount = game.players.length;
+        final count = players.length;
+        final gap = 8.0;
+        final topCount = count == 2 ? 1 : (count + 1) ~/ 2;
+        final bottomCount = count - topCount;
 
-        if (playerCount == 0) {
-          return Center(
-            child: Text(
-              strings.noPlayer,
-              style: TextStyle(color: Colors.white70),
-            ),
-          );
+        // Two-Headed Giant: teammates occupy diagonal seats, not adjacent cards.
+        // The player order is preserved within each team; the second member of
+        // each team is placed on the opposite side of the table.
+        final ordered = List<GamePlayer>.from(players);
+        if (game.format.isTwoHeadedGiant && game.teams.length == 2 &&
+            game.teams.every((team) => team.playerIds.length == 2)) {
+          final firstTeam = game.teams[0];
+          final secondTeam = game.teams[1];
+          GamePlayer member(String id) => players.firstWhere((p) => p.id == id);
+          ordered
+            ..clear()
+            ..addAll([
+              member(secondTeam.playerIds[1]),
+              member(firstTeam.playerIds[1]),
+              member(firstTeam.playerIds[0]),
+              member(secondTeam.playerIds[0]),
+            ]);
         }
 
-        final columns = tableConfiguration.columns.clamp(1, playerCount);
-        final spacing = 10.0;
-        final rows = (playerCount / columns).ceil();
+        final rows = <List<GamePlayer>>[];
+        if (count == 2) {
+          rows.add([ordered[0]]);
+          rows.add([ordered[1]]);
+        } else {
+          rows.add(ordered.take(topCount).toList());
+          if (bottomCount > 0) rows.add(ordered.skip(topCount).toList());
+        }
 
-        final availableWidth =
-            constraints.maxWidth - 24 - spacing * (columns - 1);
-
-        final availableHeight =
-            constraints.maxHeight - 24 - spacing * (rows - 1);
-
-        final cellWidth = availableWidth / columns;
-        final cellHeight = availableHeight / rows;
-
-        final aspectRatio = cellHeight > 0
-            ? (cellWidth / cellHeight).clamp(0.55, 1.8)
-            : 1.0;
-
-        return GridView.builder(
-          padding: const EdgeInsets.all(12),
-          itemCount: playerCount,
-          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: columns,
-            crossAxisSpacing: spacing,
-            mainAxisSpacing: spacing,
-            childAspectRatio: aspectRatio,
-          ),
-          itemBuilder: (context, index) {
-            final player = game.players[index];
-
-            final team = player.teamId == null
-                ? null
-                : game.teams
-                .where((candidate) => candidate.id == player.teamId)
-                .firstOrNull;
-
-            final isRotated =
-            tableConfiguration.isPlayerRotated(index);
-
-            return RotatedBox(
+        Widget panelFor(GamePlayer player, bool rotate) {
+          final originalIndex = players.indexWhere((p) => p.id == player.id);
+          final team = player.teamId == null
+              ? null
+              : game.teams.where((t) => t.id == player.teamId).firstOrNull;
+          final isRotated = rotate ^ tableConfiguration.isPlayerRotated(originalIndex);
+          return Expanded(
+            child: RotatedBox(
               quarterTurns: isRotated ? 2 : 0,
               child: GamePlayerPanel(
                 key: ValueKey(player.id),
@@ -1080,14 +1193,38 @@ class GamePlayerGrid extends StatelessWidget {
                 player: player,
                 team: team,
                 isRotated: isRotated,
-                onLifeChanged: (amount) {
-                  onLifeChanged(player.id, amount);
-                },
+                onLifeChanged: (amount) => onLifeChanged(player.id, amount),
                 onOpenMenu: () => onOpenMenu(player),
-                onToggleRotation: () => onToggleRotation(index),
+                onToggleRotation: () => onToggleRotation(originalIndex),
               ),
-            );
-          },
+            ),
+          );
+        }
+
+        return Padding(
+          padding: const EdgeInsets.all(8),
+          child: Column(
+            children: [
+              for (var rowIndex = 0; rowIndex < rows.length; rowIndex++) ...[
+                if (rowIndex > 0) SizedBox(height: gap),
+                Expanded(
+                  child: Row(
+                    children: [
+                      for (var columnIndex = 0;
+                          columnIndex < rows[rowIndex].length;
+                          columnIndex++) ...[
+                        if (columnIndex > 0) SizedBox(width: gap),
+                        panelFor(
+                          rows[rowIndex][columnIndex],
+                          rowIndex == 0 && count > 1,
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ],
+            ],
+          ),
         );
       },
     );
