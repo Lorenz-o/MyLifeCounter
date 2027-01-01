@@ -1133,15 +1133,15 @@ class GamePlayerGrid extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final count = players.length;
-        final gap = 8.0;
-        final topCount = count == 2 ? 1 : (count + 1) ~/ 2;
-        final bottomCount = count - topCount;
+        const gap = 8.0;
 
-        // Two-Headed Giant: teammates sit next to each other on the same
-        // side of the table, facing the opposing team across the table.
+        // Two-Headed Giant always keeps each pair of teammates together.
+        // Other formats use the selected one/two/three-column table preset.
         final ordered = List<GamePlayer>.from(players);
-        if (game.format.isTwoHeadedGiant && game.teams.length == 2 &&
-            game.teams.every((team) => team.playerIds.length == 2)) {
+        final isTwoHeadedGiant = game.format.isTwoHeadedGiant &&
+            game.teams.length == 2 &&
+            game.teams.every((team) => team.playerIds.length == 2);
+        if (isTwoHeadedGiant) {
           final firstTeam = game.teams[0];
           final secondTeam = game.teams[1];
           GamePlayer member(String id) => players.firstWhere((p) => p.id == id);
@@ -1155,13 +1155,18 @@ class GamePlayerGrid extends StatelessWidget {
             ]);
         }
 
+        final columns = isTwoHeadedGiant
+            ? 2
+            : (count == 2 ? 1 : tableConfiguration.columns.clamp(1, count));
         final rows = <List<GamePlayer>>[];
         if (count == 2) {
-          rows.add([ordered[0]]);
-          rows.add([ordered[1]]);
+          rows
+            ..add([ordered[0]])
+            ..add([ordered[1]]);
         } else {
-          rows.add(ordered.take(topCount).toList());
-          if (bottomCount > 0) rows.add(ordered.skip(topCount).toList());
+          for (var start = 0; start < count; start += columns) {
+            rows.add(ordered.skip(start).take(columns).toList());
+          }
         }
 
         Widget panelFor(GamePlayer player, bool rotate) {
