@@ -1051,16 +1051,16 @@ class _GameHeader extends StatelessWidget {
                 color: Color(0xFF80B8D0),
               ),
             ),
-            IconButton(
-              visualDensity: compact
-                  ? VisualDensity.compact
-                  : VisualDensity.standard,
-              tooltip: AppLocalizations.of(context)!.newGame,
+            FilledButton.tonalIcon(
               onPressed: onNewGame,
-              tooltip: strings.newGame,
-              icon: const Icon(
-                Icons.add_circle_outline,
-                color: Color(0xFF63D8F5),
+              icon: const Icon(Icons.add_rounded, size: 18),
+              label: Text(strings.newGame),
+              style: FilledButton.styleFrom(
+                foregroundColor: const Color(0xFF63D8F5),
+                visualDensity: VisualDensity.compact,
+                padding: EdgeInsets.symmetric(
+                  horizontal: compact ? 9 : 12,
+                ),
               ),
             ),
           ],
