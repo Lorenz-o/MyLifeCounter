@@ -444,54 +444,82 @@ class _PlayerPreparationRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context)!;
-    final identity = Row(
-      children: [
-        Container(
-          width: 30,
-          height: 30,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: const Color(0xFF203B53),
-            borderRadius: BorderRadius.circular(9),
+    final identity = LayoutBuilder(
+      builder: (context, constraints) {
+        final profileButton = onManageProfile == null
+            ? null
+            : TextButton.icon(
+          onPressed: onManageProfile,
+          icon: Icon(
+            hasProfile ? Icons.person : Icons.person_add_alt_1,
+            size: 17,
           ),
-          child: Text(
-            '$number',
-            style: const TextStyle(
-              color: Color(0xFF63D8F5),
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Text(
-            name,
+          label: Text(
+            hasProfile ? strings.editProfile : strings.linkProfile,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(color: Colors.white, fontSize: 14),
           ),
-        ),
-        if (onManageProfile != null)
-          TextButton.icon(
-            onPressed: onManageProfile,
-            icon: Icon(
-              hasProfile ? Icons.person : Icons.person_add_alt_1,
-              size: 17,
-            ),
-            label: Text(
-              hasProfile ? strings.editProfile : strings.linkProfile,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-            style: TextButton.styleFrom(
-              foregroundColor: const Color(0xFF63D8F5),
-              visualDensity: VisualDensity.compact,
-              padding: const EdgeInsets.symmetric(horizontal: 8),
-            ),
+          style: TextButton.styleFrom(
+            foregroundColor: const Color(0xFF63D8F5),
+            visualDensity: VisualDensity.compact,
+            padding: const EdgeInsets.symmetric(horizontal: 8),
           ),
-      ],
-    );
+        );
 
+        final playerInfo = Row(
+          children: [
+            Container(
+              width: 30,
+              height: 30,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: const Color(0xFF203B53),
+                borderRadius: BorderRadius.circular(9),
+              ),
+              child: Text(
+                '$number',
+                style: const TextStyle(
+                  color: Color(0xFF63D8F5),
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 14,
+                ),
+              ),
+            ),
+          ],
+        );
+
+        if (constraints.maxWidth < 320 && profileButton != null) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              playerInfo,
+              Align(
+                alignment: Alignment.centerRight,
+                child: profileButton,
+              ),
+            ],
+          );
+        }
+
+        return Row(
+          children: [
+            Expanded(child: playerInfo),
+            ?profileButton,
+          ],
+        );
+      },
+    );
     final commanderControl = onCommanderCountChanged == null
         ? null
         : DropdownButton<int>(
