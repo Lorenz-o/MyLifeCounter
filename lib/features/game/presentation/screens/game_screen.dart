@@ -1,6 +1,7 @@
 import '../../../../generated/l10n/app_localizations.dart';
 import '../../../../l10n/default_name_localizer.dart';
 import 'game_preparation_panel.dart';
+import 'diagnostics_screen.dart';
 import 'dart:async';
 import '../../../players/domain/player.dart';
 import 'package:material_ui/material_ui.dart';
@@ -240,6 +241,7 @@ class _GameScreenState extends State<GameScreen> {
               context,
               _playerRepository?.appDatabase,
             ),
+            onDiagnostics: _openDiagnostics,
           );
         }
 
@@ -260,6 +262,7 @@ class _GameScreenState extends State<GameScreen> {
                     context,
                     _playerRepository?.appDatabase,
                   ),
+                  onDiagnostics: _openDiagnostics,
                   canUndo: controller.canUndo,
                 ),
                 if (controller.persistenceError != null)
@@ -338,13 +341,7 @@ class _GameScreenState extends State<GameScreen> {
                         : null,
                     onCancel: () {
                       controller.cancelPreparedGame();
-
-                      // Dopo l'annullamento si torna alla preparazione
-                      // iniziale, pronta per creare una nuova partita.
-                      controller.prepareNewGame(
-                        format: GameFormat.commander,
-                        playerCount: 4,
-                      );
+                      setState(() => _showMainMenu = true);
                     },
                   )
                       : game.isCompleted
@@ -362,6 +359,14 @@ class _GameScreenState extends State<GameScreen> {
           ),
         );
       },
+    );
+  }
+
+  void _openDiagnostics() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => const DiagnosticsScreen(),
+      ),
     );
   }
 
@@ -830,12 +835,14 @@ class _MainMenu extends StatelessWidget {
   final VoidCallback onPlayers;
   final VoidCallback onHistory;
   final VoidCallback onSettings;
+  final VoidCallback onDiagnostics;
 
   const _MainMenu({
     required this.onNewGame,
     required this.onPlayers,
     required this.onHistory,
     required this.onSettings,
+    required this.onDiagnostics,
   });
 
   @override
@@ -902,6 +909,11 @@ class _MainMenu extends StatelessWidget {
                     icon: const Icon(Icons.settings_outlined),
                     label: Text(strings.settings),
                   ),
+                  OutlinedButton.icon(
+                    onPressed: onDiagnostics,
+                    icon: const Icon(Icons.bug_report_outlined),
+                    label: const Text('Diagnostica e log'),
+                  ),
                 ],
               ),
             ),
@@ -921,6 +933,7 @@ class _GameHeader extends StatelessWidget {
   final VoidCallback onHistory;
   final VoidCallback onUndo;
   final VoidCallback onSettings;
+  final VoidCallback onDiagnostics;
   final bool canUndo;
 
   const _GameHeader({
@@ -932,6 +945,7 @@ class _GameHeader extends StatelessWidget {
     required this.onHistory,
     required this.onUndo,
     required this.onSettings,
+    required this.onDiagnostics,
     required this.canUndo,
   });
 
@@ -1004,6 +1018,17 @@ class _GameHeader extends StatelessWidget {
               onPressed: onSettings,
               icon: const Icon(
                 Icons.settings_outlined,
+                color: Color(0xFF80B8D0),
+              ),
+            ),
+            IconButton(
+              visualDensity: compact
+                  ? VisualDensity.compact
+                  : VisualDensity.standard,
+              tooltip: 'Diagnostica e log',
+              onPressed: onDiagnostics,
+              icon: const Icon(
+                Icons.bug_report_outlined,
                 color: Color(0xFF80B8D0),
               ),
             ),
