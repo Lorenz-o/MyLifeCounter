@@ -1402,11 +1402,11 @@ class GamePlayerPanel extends StatelessWidget {
             ],
           ),
           Expanded(
-            child: Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  FittedBox(
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                Center(
+                  child: FittedBox(
                     fit: BoxFit.scaleDown,
                     child: Text(
                       eliminated ? strings.eliminated : '$life',
@@ -1419,35 +1419,40 @@ class GamePlayerPanel extends StatelessWidget {
                       ),
                     ),
                   ),
-                  if (!eliminated && lifeDelta != 0) ...[
-                    const SizedBox(height: 2),
-                    DecoratedBox(
-                      decoration: BoxDecoration(
-                        color: lifeDelta > 0
-                            ? const Color(0xFF214936)
-                            : const Color(0xFF4A2933),
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 9,
-                          vertical: 3,
+                ),
+                if (!eliminated && lifeDelta != 0)
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    child: Center(
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: lifeDelta > 0
+                              ? const Color(0xFF214936)
+                              : const Color(0xFF4A2933),
+                          borderRadius: BorderRadius.circular(20),
                         ),
-                        child: Text(
-                          '${lifeDelta > 0 ? '+' : ''}$lifeDelta',
-                          style: TextStyle(
-                            color: lifeDelta > 0
-                                ? const Color(0xFF9BE0A7)
-                                : const Color(0xFFFFA1A1),
-                            fontSize: 13,
-                            fontWeight: FontWeight.w700,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 9,
+                            vertical: 3,
+                          ),
+                          child: Text(
+                            '${lifeDelta > 0 ? '+' : ''}$lifeDelta',
+                            style: TextStyle(
+                              color: lifeDelta > 0
+                                  ? const Color(0xFF9BE0A7)
+                                  : const Color(0xFFFFA1A1),
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
                         ),
                       ),
                     ),
-                  ],
-                ],
-              ),
+                  ),
+              ],
             ),
           ),
           Row(
