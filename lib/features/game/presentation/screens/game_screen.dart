@@ -818,7 +818,34 @@ class _MainMenu extends StatelessWidget {
                       letterSpacing: 2,
                     ),
                   ),
-                  const SizedBox(height: 44),
+                  const SizedBox(height: 18),
+                  Center(
+                    child: SizedBox(
+                      width: 190,
+                      child: Row(
+                        children: [
+                          for (final manaColor in const [
+                            Color(0xFFF2E6C8),
+                            Color(0xFF55B9E8),
+                            Color(0xFF9A83C7),
+                            Color(0xFFE47757),
+                            Color(0xFF78B77A),
+                          ])
+                            Expanded(
+                              child: Container(
+                                height: 3,
+                                margin: const EdgeInsets.symmetric(horizontal: 2),
+                                decoration: BoxDecoration(
+                                  color: manaColor,
+                                  borderRadius: BorderRadius.circular(4),
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 26),
                   FilledButton.icon(
                     onPressed: onNewGame,
                     icon: const Icon(Icons.play_arrow_rounded),
