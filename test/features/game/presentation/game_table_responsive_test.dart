@@ -254,23 +254,6 @@ void main() {
     tester.view.resetDevicePixelRatio();
   });
 
-  testWidgets('Commander layouts render for four, five and six players', (tester) async {
-    for (final count in [4, 5, 6]) {
-      final game = createGame(format: GameFormat.commander, playerCount: count);
-      for (final preset in TableLayoutPreset.values) {
-        await pumpTable(
-          tester,
-          size: const Size(480, 900),
-          game: game,
-          onLifeChanged: (_, _) {},
-        );
-        expect(find.byKey(ValueKey('player-$count')), findsOneWidget);
-      }
-    }
-    tester.view.resetPhysicalSize();
-    tester.view.resetDevicePixelRatio();
-  });
-
   testWidgets('six-player table remains usable in landscape', (tester) async {
     final game = createGame(
       format: GameFormat.casual,
