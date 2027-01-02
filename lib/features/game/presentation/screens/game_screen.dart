@@ -1158,6 +1158,11 @@ class GamePlayerGrid extends StatelessWidget {
         List<int> rowSizes;
         if (count <= 2 || isTwoHeadedGiant || game.format != GameFormat.commander) {
           rowSizes = count == 2 ? [1, 1] : [ (count / 2).ceil(), count ~/ 2 ];
+        } else if (constraints.maxHeight < 500 && count >= 4) {
+          // In landscape, keep the table to two rows so each player panel
+          // retains enough height for life, name and commander counters.
+          final firstRow = (count / 2).ceil();
+          rowSizes = [firstRow, count - firstRow];
         } else {
           switch (count) {
             case 3:
