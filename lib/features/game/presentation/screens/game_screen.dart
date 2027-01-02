@@ -5,6 +5,7 @@ import 'diagnostics_screen.dart';
 import 'dart:async';
 import '../../../players/domain/player.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
 
