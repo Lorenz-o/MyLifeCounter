@@ -119,7 +119,11 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     if (_screenAwakeEnabled == true) {
-      unawaited(WakelockPlus.disable().catchError((Object error) {}));
+      unawaited(
+        WakelockPlus.disable().catchError((Object error, StackTrace stack) {
+          unawaited(AppLogger.error('Could not release screen wakelock', error, stack));
+        }),
+      );
     }
     final controller = _controller;
 
@@ -395,6 +399,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
                 refreshAfterCounterChange();
               },
               onAddCommanderDamage: (commanderId, amount) {
+                unawaited(HapticFeedback.selectionClick());
                 final team = currentPlayer.teamId == null
                     ? null
                     : currentGame.teams.firstWhere(
