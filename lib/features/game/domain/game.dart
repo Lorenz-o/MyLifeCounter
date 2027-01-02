@@ -834,29 +834,45 @@ class Game {
       amount: amount,
     );
 
-    // Nei formati individuali il danno resta associato al giocatore.
+    // In Commander il danno da comandante riduce anche i punti vita.
+    // Le due modifiche restano nella stessa azione, quindi Undo le annulla
+    // entrambe insieme.
     if (!format.isTwoHeadedGiant) {
       return _updatePlayer(
-        updatedPlayer,
+        updatedPlayer.adjustLife(-amount),
         occurredAt: actionTime,
       );
     }
 
-    // Nel 2HG si sommano i danni dello stesso Commander
-    // ricevuti dai due componenti della squadra.
+    // Nel 2HG vita e danni da comandante sono condivisi a livello di squadra.
     final updatedPlayers = players.map((candidate) {
       return candidate.id == playerId ? updatedPlayer : candidate;
     }).toList();
 
-    var updatedGame = _copyWith(players: updatedPlayers);
+    final team = _teamForPlayer(updatedPlayer);
+    final updatedTeam = team.adjustLife(-amount);
+    final updatedTeams = teams.map((candidate) {
+      return candidate.id == team.id ? updatedTeam : candidate;
+    }).toList();
 
-    final team = updatedGame._teamForPlayer(updatedPlayer);
+    var updatedGame = _copyWith(
+      players: updatedPlayers,
+      teams: updatedTeams,
+    );
+
     final teamDamage =
         updatedGame.commanderDamageForTeam(team.id)[commanderId] ?? 0;
 
-    if (teamDamage >= GamePlayer.commanderDamageEliminationThreshold) {
+    if (updatedTeam.isEliminated) {
       updatedGame = updatedGame._eliminateTeam(
-        team,
+        updatedTeam,
+        reason: EliminationReason.life,
+        occurredAt: actionTime,
+      );
+    } else if (teamDamage >=
+        GamePlayer.commanderDamageEliminationThreshold) {
+      updatedGame = updatedGame._eliminateTeam(
+        updatedTeam,
         reason: EliminationReason.commanderDamage,
         occurredAt: actionTime,
       );
