@@ -1,4 +1,5 @@
 import 'game.dart';
+import 'game_format.dart';
 import 'game_player.dart';
 import 'game_status.dart';
 import 'game_team.dart';
