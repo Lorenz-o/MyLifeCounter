@@ -303,7 +303,7 @@ void main() {
                 layout: preset,
               ),
               onLifeChanged: (_, _) {},
-              onOpenMenu: (_) {},
+              onOpenMenu: (_, _) {},
             ),
           ),
         ),
