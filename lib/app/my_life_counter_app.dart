@@ -12,35 +12,54 @@ class MyLifeCounterApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const accent = Color(0xFF63D8F5);
+    const accent = Color(0xFF75D9F3);
+    const deepInk = Color(0xFF080D17);
+    const panel = Color(0xFF142235);
 
     return AnimatedBuilder(
       animation: localeController,
       builder: (context, _) => MaterialApp(
         locale: localeController.locale,
-      onGenerateTitle: (context) => AppLocalizations.of(context)!.appTitle,
-      debugShowCheckedModeBanner: false,
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-      theme: ThemeData(
-        useMaterial3: true,
-        brightness: Brightness.dark,
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: accent,
+        onGenerateTitle: (context) => AppLocalizations.of(context)!.appTitle,
+        debugShowCheckedModeBanner: false,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        theme: ThemeData(
+          useMaterial3: true,
           brightness: Brightness.dark,
-          surface: const Color(0xFF122235),
+          colorScheme: ColorScheme.fromSeed(
+            seedColor: accent,
+            brightness: Brightness.dark,
+            surface: panel,
+          ).copyWith(
+            primary: accent,
+            secondary: const Color(0xFFD8B16A),
+            tertiary: const Color(0xFF75B98A),
+            surface: panel,
+          ),
+          scaffoldBackgroundColor: deepInk,
+          cardColor: panel,
+          dividerColor: const Color(0xFF34465D),
+          appBarTheme: const AppBarTheme(
+            backgroundColor: deepInk,
+            foregroundColor: Color(0xFFE8EEF7),
+            surfaceTintColor: Colors.transparent,
+          ),
+          dialogTheme: const DialogThemeData(
+            backgroundColor: Color(0xFF17283C),
+            surfaceTintColor: Colors.transparent,
+          ),
         ),
-        scaffoldBackgroundColor: const Color(0xFF080F18),
-      ),
-      home: GameScreen(
-        onOpenSettings: (settingsContext, database) => showDialog<void>(
-          context: settingsContext,
-          builder: (_) => LanguageSettingsDialog(
-            localeController: localeController,
-            database: database,
+        home: GameScreen(
+          onOpenSettings: (settingsContext, database) => showDialog<void>(
+            context: settingsContext,
+            builder: (_) => LanguageSettingsDialog(
+              localeController: localeController,
+              database: database,
+            ),
           ),
         ),
       ),
-    ));
+    );
   }
 }
