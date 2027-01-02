@@ -818,7 +818,34 @@ class _MainMenu extends StatelessWidget {
                       letterSpacing: 2,
                     ),
                   ),
-                  const SizedBox(height: 44),
+                  const SizedBox(height: 18),
+                  Center(
+                    child: SizedBox(
+                      width: 190,
+                      child: Row(
+                        children: [
+                          for (final manaColor in const [
+                            Color(0xFFF2E6C8),
+                            Color(0xFF55B9E8),
+                            Color(0xFF9A83C7),
+                            Color(0xFFE47757),
+                            Color(0xFF78B77A),
+                          ])
+                            Expanded(
+                              child: Container(
+                                height: 3,
+                                margin: const EdgeInsets.symmetric(horizontal: 2),
+                                decoration: BoxDecoration(
+                                  color: manaColor,
+                                  borderRadius: BorderRadius.circular(4),
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 26),
                   FilledButton.icon(
                     onPressed: onNewGame,
                     icon: const Icon(Icons.play_arrow_rounded),
@@ -1208,10 +1235,19 @@ class GamePlayerGrid extends StatelessWidget {
           }
         }
 
+        const manaAccents = <Color>[
+          Color(0xFFF2E6C8), // white
+          Color(0xFF55B9E8), // blue
+          Color(0xFF9A83C7), // black
+          Color(0xFFE47757), // red
+          Color(0xFF78B77A), // green
+        ];
+
         Widget panelFor(GamePlayer player, bool rotate) {
           final team = player.teamId == null
               ? null
               : game.teams.where((t) => t.id == player.teamId).firstOrNull;
+          final manaAccent = manaAccents[ordered.indexOf(player) % manaAccents.length];
           return Expanded(
             child: RotatedBox(
               quarterTurns: rotate ? 2 : 0,
@@ -1220,6 +1256,7 @@ class GamePlayerGrid extends StatelessWidget {
                 game: game,
                 player: player,
                 team: team,
+                manaAccent: manaAccent,
                 isRotated: rotate,
                 onLifeChanged: (amount) => onLifeChanged(player.id, amount),
                 onOpenMenu: () => onOpenMenu(player),
@@ -1262,6 +1299,7 @@ class GamePlayerPanel extends StatelessWidget {
   final Game game;
   final GamePlayer player;
   final GameTeam? team;
+  final Color manaAccent;
   final bool isRotated;
   final ValueChanged<int> onLifeChanged;
   final VoidCallback onOpenMenu;
@@ -1271,6 +1309,7 @@ class GamePlayerPanel extends StatelessWidget {
     required this.game,
     required this.player,
     required this.team,
+    required this.manaAccent,
     required this.isRotated,
     required this.onLifeChanged,
     required this.onOpenMenu,
@@ -1305,14 +1344,28 @@ class GamePlayerPanel extends StatelessWidget {
 
     return Container(
       decoration: BoxDecoration(
-        color: const Color(0xFF142235),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            Color.lerp(const Color(0xFF142235), manaAccent, 0.13)!,
+            const Color(0xFF101B2B),
+          ],
+        ),
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
           color: eliminated
               ? const Color(0xFF8C4651)
-              : const Color(0xFF31536B),
-          width: 1.3,
+              : Color.lerp(const Color(0xFF31536B), manaAccent, 0.48)!,
+          width: 1.5,
         ),
+        boxShadow: [
+          BoxShadow(
+            color: manaAccent.withValues(alpha: 0.08),
+            blurRadius: 12,
+            spreadRadius: 1,
+          ),
+        ],
       ),
       padding: const EdgeInsets.all(10),
       child: Column(
