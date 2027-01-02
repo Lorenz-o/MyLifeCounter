@@ -78,22 +78,21 @@ extension GameCounterAdjustments on Game {
     return _copyWithPlayers(updatedPlayers);
   }
 
-  Game _restoreAfterPoisonElimination(
+  Game _restoreAfterCounterElimination(
     List<GamePlayer> updatedPlayers,
-    Set<String> restoredPlayerIds,
-  ) {
+    Set<String> restoredPlayerIds, {
+    List<GameTeam>? updatedTeams,
+  }) {
     final updatedEvents = exitEvents.where(
       (event) => !restoredPlayerIds.contains(event.playerId),
     ).toList();
 
-    // A poison elimination may have completed the match. If it is reversed,
-    // reopen the match and discard the now-invalid final placements.
     return Game(
       id: id,
       format: format,
       configuration: configuration,
       players: updatedPlayers,
-      teams: teams,
+      teams: updatedTeams ?? teams,
       exitEvents: updatedEvents,
       createdAt: createdAt,
       startedAt: startedAt,
@@ -102,6 +101,8 @@ extension GameCounterAdjustments on Game {
   }
 
   Game adjustCommanderDamage({
+    required String playerId,
+    required String commanderId,  Game adjustCommanderDamage({
     required String playerId,
     required String commanderId,
     required int amount,
@@ -140,7 +141,6 @@ extension GameCounterAdjustments on Game {
     final updatedDamageMap = Map<String, int>.from(
       player.commanderDamageReceived,
     );
-
     if (updatedDamage == 0) {
       updatedDamageMap.remove(commanderId);
     } else {
@@ -148,18 +148,75 @@ extension GameCounterAdjustments on Game {
     }
 
     final updatedPlayer = player.copyWith(
+      life: format.isTwoHeadedGiant ? player.life : player.life - amount,
       commanderDamageReceived: updatedDamageMap,
     );
+    final updatedPlayers = players.map((candidate) {
+      return candidate.id == playerId ? updatedPlayer : candidate;
+    }).toList();
 
-    return _copyWithPlayers(
-      players.map((candidate) {
-        return candidate.id == playerId ? updatedPlayer : candidate;
-      }).toList(),
-    );
+    if (!format.isTwoHeadedGiant) {
+      if (player.isEliminated && !updatedPlayer.isEliminated) {
+        return _restoreAfterCounterElimination(
+          updatedPlayers,
+          {playerId},
+        );
+      void _requireCounterAdjustmentAllowed() {
+    final canUndoCounterElimination =
+        status == GameStatus.completed &&
+        exitEvents.any(
+          (event) =>
+              event.reason == EliminationReason.poison ||
+              event.reason == EliminationReason.life ||
+              event.reason == EliminationReason.commanderDamage,
+        );
+    if (status != GameStatus.inProgress && !canUndoCounterElimination) {
+      throw StateError('Counter adjustments require an active game.');
+    }
+  }((candidate) {
+      return candidate.id == teamId ? updatedTeam : candidate;
+    }).toList();
+
+    final previousTeamDamage =
+        commanderDamageForTeam(teamId)[commanderId] ?? 0;
+    final updatedTeamDamage = updatedPlayers
+        .where((candidate) => team.containsPlayer(candidate.id))
+        .fold<int>(
+          0,
+          (total, candidate) =>
+              total + (candidate.commanderDamageReceived[commanderId] ?? 0),
+        );
+    final updatedTeamPoison = team.poisonCountersFor(updatedPlayers);
+
+    final teamWasOut = team.isEliminated ||
+        previousTeamDamage >= GamePlayer.commanderDamageEliminationThreshold ||
+        team.poisonCountersFor(players) >= Game.twoHeadedGiantPoisonThreshold;
+    final teamRemainsOut = updatedTeam.isEliminated ||
+        updatedTeamDamage >= GamePlayer.commanderDamageEliminationThreshold ||
+        updatedTeamPoison >= Game.twoHeadedGiantPoisonThreshold;
+
+    if (teamWasOut && !teamRemainsOut) {
+      final restoredIds = team.playerIds.toSet();
+      final restoredPlayers = updatedPlayers.map((candidate) {
+        if (!restoredIds.contains(candidate.id) ||
+            (candidate.eliminationReason != EliminationReason.life &&
+                candidate.eliminationReason !=
+                    EliminationReason.commanderDamage)) {
+          return candidate;
+        }
+        return candidate.copyWith(clearEliminationReason: true);
+      }).toList();
+
+      return _restoreAfterCounterElimination(
+        restoredPlayers,
+        restoredIds,
+        updatedTeams: updatedTeams,
+      );
+    }
+
+    return _copyWithState(updatedPlayers, updatedTeams: updatedTeams);
   }
-
-  GamePlayer _activePlayer(String playerId) {
-    final player = players.where((candidate) => candidate.id == playerId);
+> candidate.id == playerId);
 
     if (player.isEmpty) {
       throw ArgumentError('Player not found');
@@ -177,6 +234,26 @@ extension GameCounterAdjustments on Game {
     if (status != GameStatus.inProgress && !canUndoPoisonElimination) {
       throw StateError('Counter adjustments require an active game.');
     }
+  }
+
+  Game _copyWithState(
+    List<GamePlayer> updatedPlayers, {
+    List<GameTeam>? updatedTeams,
+  }) {
+    return Game(
+      id: id,
+      format: format,
+      configuration: configuration,
+      players: updatedPlayers,
+      teams: updatedTeams ?? teams,
+      exitEvents: exitEvents,
+      createdAt: createdAt,
+      startedAt: startedAt,
+      finishedAt: finishedAt,
+      status: status,
+      placements: placements,
+      teamPlacements: teamPlacements,
+    );
   }
 
   void _validateCounterActionTime(DateTime actionTime) {
