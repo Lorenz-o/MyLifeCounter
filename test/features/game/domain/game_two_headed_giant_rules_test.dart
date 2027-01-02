@@ -121,6 +121,51 @@ void main() {
       );
     });
 
+    test('Commander damage also lowers shared team life and correction restores it', () {
+      final initial = createGame(
+        format: GameFormat.twoHeadedGiantCommander,
+      );
+      final startingLife = initial.teams.firstWhere(
+        (team) => team.id == 'team-a',
+      ).life;
+
+      final eliminated = initial.addCommanderDamage(
+        playerId: 'p1',
+        commanderId: 'commander-p3',
+        amount: 21,
+      );
+
+      expect(
+        eliminated.teams.firstWhere((team) => team.id == 'team-a').life,
+        startingLife - 21,
+      );
+      expect(eliminated.status, GameStatus.completed);
+
+      final corrected = eliminated.adjustCommanderDamage(
+        playerId: 'p1',
+        commanderId: 'commander-p3',
+        amount: -1,
+      );
+
+      expect(
+        corrected.teams.firstWhere((team) => team.id == 'team-a').life,
+        startingLife - 20,
+      );
+      expect(
+        corrected.commanderDamageForTeam('team-a')['commander-p3'],
+        20,
+      );
+      expect(corrected.status, GameStatus.inProgress);
+      expect(
+        corrected.players
+            .where((player) => player.teamId == 'team-a')
+            .every((player) => !player.isEliminated),
+        isTrue,
+      );
+      expect(corrected.exitEvents, isEmpty);
+      expect(corrected.placements, isEmpty);
+    });
+
     test('does not combine damage from different commanders across teammates', () {
       final updated = createGame(
         format: GameFormat.twoHeadedGiantCommander,
