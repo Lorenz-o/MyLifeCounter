@@ -399,7 +399,9 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
                 refreshAfterCounterChange();
               },
               onAddCommanderDamage: (commanderId, amount) {
-                unawaited(HapticFeedback.selectionClick());
+                unawaited(
+                  HapticFeedback.selectionClick().catchError((Object _) {}),
+                );
                 final team = currentPlayer.teamId == null
                     ? null
                     : currentGame.teams.firstWhere(
@@ -1323,9 +1325,10 @@ class GamePlayerPanel extends StatelessWidget {
 
   void _changeLife(int amount, {bool longPress = false}) {
     unawaited(
-      longPress
-          ? HapticFeedback.mediumImpact()
-          : HapticFeedback.selectionClick(),
+      (longPress
+              ? HapticFeedback.mediumImpact()
+              : HapticFeedback.selectionClick())
+          .catchError((Object _) {}),
     );
     onLifeChanged(amount);
   }
