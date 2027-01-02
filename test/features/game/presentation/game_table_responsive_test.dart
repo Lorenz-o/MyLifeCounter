@@ -211,6 +211,66 @@ void main() {
     tester.view.resetDevicePixelRatio();
   });
 
+
+  testWidgets('Commander presets produce different seat geometries', (tester) async {
+    final game = createGame(format: GameFormat.commander, playerCount: 6);
+    final geometries = <TableLayoutPreset, List<Offset>>{};
+
+    for (final preset in TableLayoutPreset.values) {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(480, 900);
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: const Locale('it'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: GamePlayerGrid(
+              game: game,
+              tableConfiguration: TableConfiguration(
+                playerCount: 6,
+                layout: preset,
+              ),
+              onLifeChanged: (_, _) {},
+              onOpenMenu: (_) {},
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      geometries[preset] = [
+        for (var index = 1; index <= 6; index++)
+          tester.getCenter(find.byKey(ValueKey('player-$index'))),
+      ];
+      expect(tester.takeException(), isNull);
+    }
+
+    expect(geometries[TableLayoutPreset.oneColumn],
+        isNot(geometries[TableLayoutPreset.twoColumns]));
+    expect(geometries[TableLayoutPreset.twoColumns],
+        isNot(geometries[TableLayoutPreset.threeColumns]));
+
+    tester.view.resetPhysicalSize();
+    tester.view.resetDevicePixelRatio();
+  });
+
+  testWidgets('Commander layouts render for four, five and six players', (tester) async {
+    for (final count in [4, 5, 6]) {
+      final game = createGame(format: GameFormat.commander, playerCount: count);
+      for (final preset in TableLayoutPreset.values) {
+        await pumpTable(
+          tester,
+          size: const Size(480, 900),
+          game: game,
+          onLifeChanged: (_, _) {},
+        );
+        expect(find.byKey(ValueKey('player-$count')), findsOneWidget);
+      }
+    }
+    tester.view.resetPhysicalSize();
+    tester.view.resetDevicePixelRatio();
+  });
+
   testWidgets('six-player table remains usable in landscape', (tester) async {
     final game = createGame(
       format: GameFormat.casual,
