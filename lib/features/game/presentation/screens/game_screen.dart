@@ -1134,41 +1134,11 @@ class GamePlayerGrid extends StatelessWidget {
       builder: (context, constraints) {
         final count = players.length;
         const gap = 8.0;
-
-        // Two-Headed Giant always keeps each pair of teammates together.
-        // Other formats use the selected one/two/three-column table preset.
         final ordered = List<GamePlayer>.from(players);
-        if (game.format == GameFormat.commander && count > 2) {
-          switch (tableConfiguration.layout) {
-            case TableLayoutPreset.oneColumn:
-              // Keep seating order as entered.
-              break;
-            case TableLayoutPreset.twoColumns:
-              // Offset the seating order so the first seat is centred
-              // relative to the opposite side.
-              ordered
-                ..clear()
-                ..addAll([
-                  ...players.skip(1),
-                  players.first,
-                ]);
-              break;
-            case TableLayoutPreset.threeColumns:
-              // Alternate seats around the table for a wider, staggered feel.
-              ordered
-                ..clear()
-                ..addAll([
-                  for (var index = 0; index < count; index += 2)
-                    players[index],
-                  for (var index = 1; index < count; index += 2)
-                    players[index],
-                ]);
-              break;
-          }
-        }
         final isTwoHeadedGiant = game.format.isTwoHeadedGiant &&
             game.teams.length == 2 &&
             game.teams.every((team) => team.playerIds.length == 2);
+
         if (isTwoHeadedGiant) {
           final firstTeam = game.teams[0];
           final secondTeam = game.teams[1];
@@ -1183,41 +1153,74 @@ class GamePlayerGrid extends StatelessWidget {
             ]);
         }
 
-        // Seat players on two opposite sides of the table, not in a
-        // top-to-bottom list. The near side gets the extra seat when odd.
-        // This keeps every opponent facing the centre of the table.
-        final rows = <List<GamePlayer>>[];
-        if (count == 1) {
-          rows.add([ordered.first]);
-        } else if (count == 2) {
-          rows
-            ..add([ordered[0]])
-            ..add([ordered[1]]);
+        // Commander seating presets inspired by LifeTap's table arrangements.
+        // Each inner list is one physical side/row of the table.
+        List<int> rowSizes;
+        if (count <= 2 || isTwoHeadedGiant || game.format != GameFormat.commander) {
+          rowSizes = count == 2 ? [1, 1] : [ (count / 2).ceil(), count ~/ 2 ];
+        } else if (constraints.maxHeight < 500 && count >= 4) {
+          // In landscape, keep the table to two rows so each player panel
+          // retains enough height for life, name and commander counters.
+          final firstRow = (count / 2).ceil();
+          rowSizes = [firstRow, count - firstRow];
         } else {
-          final nearCount = (count + 1) ~/ 2;
-          final farCount = count - nearCount;
-          final farSide = ordered.take(farCount).toList();
-          final nearSide = ordered.skip(farCount).toList();
+          switch (count) {
+            case 3:
+              rowSizes = switch (tableConfiguration.layout) {
+                TableLayoutPreset.oneColumn => [1, 2],
+                TableLayoutPreset.twoColumns => [2, 1],
+                TableLayoutPreset.threeColumns => [1, 1, 1],
+              };
+            case 4:
+              rowSizes = switch (tableConfiguration.layout) {
+                TableLayoutPreset.oneColumn => [2, 2],
+                TableLayoutPreset.twoColumns => [1, 2, 1],
+                TableLayoutPreset.threeColumns => [1, 1, 1, 1],
+              };
+            case 5:
+              rowSizes = switch (tableConfiguration.layout) {
+                TableLayoutPreset.oneColumn => [1, 2, 2],
+                TableLayoutPreset.twoColumns => [2, 1, 2],
+                TableLayoutPreset.threeColumns => [2, 2, 1],
+              };
+            default:
+              rowSizes = switch (tableConfiguration.layout) {
+                TableLayoutPreset.oneColumn => [2, 2, 2],
+                TableLayoutPreset.twoColumns => [1, 2, 2, 1],
+                TableLayoutPreset.threeColumns => [3, 3],
+              };
+          }
+        }
 
-          rows
-            ..add(farSide)
-            ..add(nearSide);
+        final rows = <List<GamePlayer>>[];
+        var offset = 0;
+        for (final size in rowSizes) {
+          if (offset >= ordered.length) break;
+          final end = (offset + size).clamp(0, ordered.length);
+          rows.add(ordered.sublist(offset, end));
+          offset = end;
+        }
+        if (offset < ordered.length) {
+          if (rows.isEmpty) {
+            rows.add(ordered.sublist(offset));
+          } else {
+            rows.last.addAll(ordered.sublist(offset));
+          }
         }
 
         Widget panelFor(GamePlayer player, bool rotate) {
           final team = player.teamId == null
               ? null
               : game.teams.where((t) => t.id == player.teamId).firstOrNull;
-          final isRotated = rotate;
           return Expanded(
             child: RotatedBox(
-              quarterTurns: isRotated ? 2 : 0,
+              quarterTurns: rotate ? 2 : 0,
               child: GamePlayerPanel(
                 key: ValueKey(player.id),
                 game: game,
                 player: player,
                 team: team,
-                isRotated: isRotated,
+                isRotated: rotate,
                 onLifeChanged: (amount) => onLifeChanged(player.id, amount),
                 onOpenMenu: () => onOpenMenu(player),
               ),
@@ -1230,17 +1233,17 @@ class GamePlayerGrid extends StatelessWidget {
           child: Column(
             children: [
               for (var rowIndex = 0; rowIndex < rows.length; rowIndex++) ...[
-                if (rowIndex > 0) SizedBox(height: gap),
+                if (rowIndex > 0) const SizedBox(height: gap),
                 Expanded(
                   child: Row(
                     children: [
                       for (var columnIndex = 0;
                           columnIndex < rows[rowIndex].length;
                           columnIndex++) ...[
-                        if (columnIndex > 0) SizedBox(width: gap),
+                        if (columnIndex > 0) const SizedBox(width: gap),
                         panelFor(
                           rows[rowIndex][columnIndex],
-                          rowIndex == 0 && count > 1,
+                          rowIndex.isEven && count > 1,
                         ),
                       ],
                     ],
