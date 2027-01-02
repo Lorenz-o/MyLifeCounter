@@ -87,7 +87,7 @@ void main() {
               layout: TableLayoutPreset.twoColumns,
             ),
             onLifeChanged: onLifeChanged,
-            onOpenMenu: (_) {},
+            onOpenMenu: (_, _) {},
           ),
         ),
       ),
@@ -116,6 +116,77 @@ void main() {
         onLifeChanged: (_, _) {},
       );
     }
+
+    tester.view.resetPhysicalSize();
+    tester.view.resetDevicePixelRatio();
+  });
+
+  testWidgets('player on the far side opens a menu facing that player', (
+    tester,
+  ) async {
+    final game = createGame(
+      format: GameFormat.commander,
+      playerCount: 4,
+    );
+    final rotations = <bool>[];
+
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(480, 800);
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('it'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: GamePlayerGrid(
+            game: game,
+            tableConfiguration: TableConfiguration(
+              playerCount: 4,
+              layout: TableLayoutPreset.twoColumns,
+            ),
+            onLifeChanged: (_, _) {},
+            onOpenMenu: (_, isRotated) => rotations.add(isRotated),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final farSidePanel = find.byKey(const ValueKey('player-1'));
+    final farSideMenu = find.descendant(
+      of: farSidePanel,
+      matching: find.byType(IconButton),
+    );
+    await tester.tap(farSideMenu);
+    expect(rotations, [true]);
+
+    tester.view.resetPhysicalSize();
+    tester.view.resetDevicePixelRatio();
+  });
+
+  testWidgets('player panel shows accumulated life change from starting total', (
+    tester,
+  ) async {
+    final initial = createGame(
+      format: GameFormat.commander,
+      playerCount: 4,
+    );
+    final updated = initial.adjustPlayerLife('player-1', 3);
+
+    await pumpTable(
+      tester,
+      size: const Size(480, 800),
+      game: updated,
+      onLifeChanged: (_, _) {},
+    );
+
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('player-1')),
+        matching: find.text('+3'),
+      ),
+      findsOneWidget,
+    );
 
     tester.view.resetPhysicalSize();
     tester.view.resetDevicePixelRatio();
@@ -232,7 +303,7 @@ void main() {
                 layout: preset,
               ),
               onLifeChanged: (_, _) {},
-              onOpenMenu: (_) {},
+              onOpenMenu: (_, _) {},
             ),
           ),
         ),

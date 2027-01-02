@@ -5,6 +5,8 @@ import 'diagnostics_screen.dart';
 import 'dart:async';
 import '../../../players/domain/player.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart';
+import 'package:wakelock_plus/wakelock_plus.dart';
 
 
 import '../../../../core/database/app_database.dart';
@@ -30,17 +32,44 @@ class GameScreen extends StatefulWidget {
 }
 
 
-class _GameScreenState extends State<GameScreen> {
+class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
   AppLocalizations get strings => AppLocalizations.of(context)!;
   GameSessionController? _controller;
   Object? _initializationError;
   PlayerRepository? _playerRepository;
   bool _showMainMenu = true;
+  bool _gameRequiresAwake = false;
+  bool? _screenAwakeEnabled;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _initialize();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    _syncScreenAwake();
+  }
+
+  void _syncScreenAwake() {
+    final isForeground =
+        WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed;
+    final shouldEnable = _gameRequiresAwake && isForeground;
+    if (_screenAwakeEnabled == shouldEnable) return;
+
+    _screenAwakeEnabled = shouldEnable;
+    unawaited(
+      WakelockPlus.toggle(enable: shouldEnable).catchError(
+        (Object error, StackTrace stack) {
+          _screenAwakeEnabled = null;
+          unawaited(
+            AppLogger.error('Could not update screen-awake state', error, stack),
+          );
+        },
+      ),
+    );
   }
 
   Future<void> _initialize() async {
@@ -88,6 +117,14 @@ class _GameScreenState extends State<GameScreen> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    if (_screenAwakeEnabled == true) {
+      unawaited(
+        WakelockPlus.disable().catchError((Object error, StackTrace stack) {
+          unawaited(AppLogger.error('Could not release screen wakelock', error, stack));
+        }),
+      );
+    }
     final controller = _controller;
 
     if (controller != null) {
@@ -166,6 +203,10 @@ class _GameScreenState extends State<GameScreen> {
       animation: controller,
       builder: (context, _) {
         final game = controller.game;
+        _gameRequiresAwake = !_showMainMenu && game.isInProgress;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) _syncScreenAwake();
+        });
 
         if (_showMainMenu) {
           return _MainMenu(
@@ -307,7 +348,7 @@ class _GameScreenState extends State<GameScreen> {
     );
   }
 
-  void _showPlayerMenu(GamePlayer player) {
+  void _showPlayerMenu(GamePlayer player, bool isRotated) {
     final controller = _controller;
     if (controller == null) return;
 
@@ -316,7 +357,9 @@ class _GameScreenState extends State<GameScreen> {
       isScrollControlled: true,
       backgroundColor: const Color(0xFF142235),
       builder: (sheetContext) {
-        return StatefulBuilder(
+        return RotatedBox(
+          quarterTurns: isRotated ? 2 : 0,
+          child: StatefulBuilder(
           builder: (context, setSheetState) {
             final currentGame = controller.game;
 
@@ -356,6 +399,9 @@ class _GameScreenState extends State<GameScreen> {
                 refreshAfterCounterChange();
               },
               onAddCommanderDamage: (commanderId, amount) {
+                unawaited(
+                  HapticFeedback.selectionClick().catchError((Object _) {}),
+                );
                 final team = currentPlayer.teamId == null
                     ? null
                     : currentGame.teams.firstWhere(
@@ -388,6 +434,7 @@ class _GameScreenState extends State<GameScreen> {
               },
             );
           },
+          ),
         );
       },
     );
@@ -1110,7 +1157,7 @@ class GamePlayerGrid extends StatelessWidget {
   final Game game;
   final TableConfiguration tableConfiguration;
   final void Function(String playerId, int amount) onLifeChanged;
-  final ValueChanged<GamePlayer> onOpenMenu;
+  final void Function(GamePlayer player, bool isRotated) onOpenMenu;
 
   const GamePlayerGrid({
     super.key,
@@ -1222,7 +1269,7 @@ class GamePlayerGrid extends StatelessWidget {
                 team: team,
                 isRotated: rotate,
                 onLifeChanged: (amount) => onLifeChanged(player.id, amount),
-                onOpenMenu: () => onOpenMenu(player),
+                onOpenMenu: () => onOpenMenu(player, rotate),
               ),
             ),
           );
@@ -1276,11 +1323,22 @@ class GamePlayerPanel extends StatelessWidget {
     required this.onOpenMenu,
   });
 
+  void _changeLife(int amount, {bool longPress = false}) {
+    unawaited(
+      (longPress
+              ? HapticFeedback.mediumImpact()
+              : HapticFeedback.selectionClick())
+          .catchError((Object _) {}),
+    );
+    onLifeChanged(amount);
+  }
+
   @override
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context)!;
     final sharedLife = game.usesSharedTeamLife && team != null;
     final life = sharedLife ? team!.life : player.life;
+    final lifeDelta = life - game.configuration.startingLife;
 
     final sharedPoison = game.usesSharedTeamPoison && team != null;
     final poison = sharedPoison
@@ -1344,20 +1402,57 @@ class GamePlayerPanel extends StatelessWidget {
             ],
           ),
           Expanded(
-            child: Center(
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(
-                  eliminated ? strings.eliminated : '$life',
-                  style: TextStyle(
-                    color: eliminated
-                        ? const Color(0xFFE78383)
-                        : Colors.white,
-                    fontSize: 76,
-                    fontWeight: FontWeight.bold,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                Center(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      eliminated ? strings.eliminated : '$life',
+                      style: TextStyle(
+                        color: eliminated
+                            ? const Color(0xFFE78383)
+                            : Colors.white,
+                        fontSize: 76,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
                   ),
                 ),
-              ),
+                if (!eliminated && lifeDelta != 0)
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    child: Center(
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: lifeDelta > 0
+                              ? const Color(0xFF214936)
+                              : const Color(0xFF4A2933),
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 9,
+                            vertical: 3,
+                          ),
+                          child: Text(
+                            '${lifeDelta > 0 ? '+' : ''}$lifeDelta',
+                            style: TextStyle(
+                              color: lifeDelta > 0
+                                  ? const Color(0xFF9BE0A7)
+                                  : const Color(0xFFFFA1A1),
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
             ),
           ),
           Row(
@@ -1366,8 +1461,8 @@ class GamePlayerPanel extends StatelessWidget {
                 child: _LifeButton(
                   symbol: '−',
                   enabled: true,
-                  onTap: () => onLifeChanged(-1),
-                  onLongPress: () => onLifeChanged(-10),
+                  onTap: () => _changeLife(-1),
+                  onLongPress: () => _changeLife(-10, longPress: true),
                 ),
               ),
               const SizedBox(width: 8),
@@ -1375,8 +1470,8 @@ class GamePlayerPanel extends StatelessWidget {
                 child: _LifeButton(
                   symbol: '+',
                   enabled: true,
-                  onTap: () => onLifeChanged(1),
-                  onLongPress: () => onLifeChanged(10),
+                  onTap: () => _changeLife(1),
+                  onLongPress: () => _changeLife(10, longPress: true),
                 ),
               ),
             ],
