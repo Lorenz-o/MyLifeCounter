@@ -80,6 +80,36 @@ void main() {
           );
 
       expect(updated.players.first.commanderDamageReceived['commander-2'], 5);
+      expect(
+        updated.players.first.life,
+        game.configuration.startingLife - 5,
+      );
+    });
+
+    test('Commander damage also reduces life and a correction restores it', () {
+      final damaged = game.adjustCommanderDamage(
+        playerId: 'player-1',
+        commanderId: 'commander-2',
+        amount: 21,
+      );
+
+      expect(damaged.players.first.life, game.configuration.startingLife - 21);
+      expect(damaged.players.first.commanderDamageReceived['commander-2'], 21);
+      expect(damaged.players.first.isEliminated, isTrue);
+      expect(damaged.status.name, 'completed');
+
+      final corrected = damaged.adjustCommanderDamage(
+        playerId: 'player-1',
+        commanderId: 'commander-2',
+        amount: -1,
+      );
+
+      expect(corrected.players.first.life, game.configuration.startingLife - 20);
+      expect(corrected.players.first.commanderDamageReceived['commander-2'], 20);
+      expect(corrected.players.first.isEliminated, isFalse);
+      expect(corrected.status.name, 'inProgress');
+      expect(corrected.exitEvents, isEmpty);
+      expect(corrected.placements, isEmpty);
     });
 
     test('keeps damage from different commanders separate', () {
